@@ -290,75 +290,43 @@
 
     <li>
       <div class="li-body">
-        <h3>
-          Communication using Shared Whiteboards; Failures and Attacks.
-        </h3>
-    
-        <ul class="topics">
-          <li><b>Different types of whiteboards; communication through
-            networks or whiteboards</b>
+        <h3>Communication using Shared Whiteboards; Failures and Attacks</h3>
+        <ol>
+          <li>
+            Two kinds of whiteboards: event-driven and shared memory.
           </li>
-          <li><b>An event-driven board:</b> 
-            When the board is updated all agents that access the board are 
-            informed.
+          <li>
+            Termination detection of event-driven whiteboards.
           </li>
-          <li><b>How the board knows the talking has stopped:</b> termination
-            detection when one agent sees every message, and why a cap
-            guarantees the office ends.</li>
-          <li><b>What happened on a real model:</b> a board read note by
-            note, stale reads, and the same team on the same evidence
-            filling the board in a different order.</li>
-          <li><b>One more note on the fridge:</b> an attack that needs no
-            knowledge of the system framed nobody, but one detective's doubt
-            reached the whole team.</li>
-          <li><b>Incidents as networks:</b> agents in an OpenAI evaluation
-            that broke out and into Hugging Face (July 2026), prompt
-            injection in Copilot, GitHub and Slack, and poisoned models and
-            extensions, each drawn as an office: where the input entered,
-            which edges it travelled, and where a guard would have stopped
-            it.
-      </li>
-
-
-      <li>
-          <div class="li-body">
-              <h3>Shared Whiteboard (Lab 2) - The case of the missing cake</h3>
-              <p>Three detectives, one piece of evidence each, and a shared
-                whiteboard. No detective can solve the case alone. The class
-                covers:</p>
-              <ul class="topics">
-                <li><b>A whiteboard is a message to everyone:</b> what replaces the
-                  connections you drew in Lab 1, and what you can no longer
-                  predict.</li>
-                <li><b>An event-driven board:</b> no rounds; the board sends itself
-                  whenever it changes, at most one copy per detective.</li>
-                <li><b>How the board knows the talking has stopped:</b> termination
-                  detection when one agent sees every message, and why a cap
-                  guarantees the office ends.</li>
-                <li><b>What happened on a real model:</b> a board read note by
-                  note, stale reads, and the same team on the same evidence
-                  filling the board in a different order.</li>
-                <li><b>One more note on the fridge:</b> an attack that needs no
-                  knowledge of the system framed nobody, but one detective's doubt
-                  reached the whole team.</li>
-                <li><b>Incidents as networks:</b> agents in an OpenAI evaluation
-                  that broke out and into Hugging Face (July 2026), prompt
-                  injection in Copilot, GitHub and Slack, and poisoned models and
-                  extensions, each drawn as an office: where the input entered,
-                  which edges it travelled, and where a guard would have stopped
-                  it.</li>
-        </ul>
-        <p class="q"><b>Safety question.</b> If one agent is wrong, how far
-          does its mistake spread?</p>
-        <p><b>The lab: the cake room.</b> Run the detectives, read the board
-          note by note, find where each one first names Cal, run it again
-          and compare. Then build a whiteboard team of your own.</p>
+          <li>
+            Tradeoffs: structured versus unstructured communication 
+            among agents: networks, event-driven whiteboards, shared-memory.
+          </li>
+          <li>
+            The Hugging Face incident. When agents don't use APIs that
+            designers expect them to use.
+          </li>
+        </ol>
+        <p class="q"><b>Safety question.</b> How can the spreading of an
+        error across agents be controlled with structured and unstructured
+        communication?
+        </p>
         <div class="links">
           <a class="primary" href="Whiteboard.html">Open</a>
-          <a href="lab2_cake.html">Lab 2, the handout</a>
           <a href="HuggingFaceIncident.html">Reading: the Hugging Face incident</a>
         </div>
-        <h3 class="hw">Homework 3 - Lab 2</h3>
+
+        <h3 class="hw">Homework 3 - Lab 2: the case of the missing cake</h3>
+        <p>Three detectives, one piece of evidence each, and a shared
+          event-driven whiteboard.
+          The detectives must determine who stole the cake; 
+          no detective can solve the case based solely on the evidence that 
+          the detector has. Run the app.
+          Then build your own app with an event-driven or shared-memory whiteboard.
+        </p>
+        <div class="links">
+          <a class="primary" href="lab2_cake.html">Open</a>
+        </div>
       </div>
     </li>
 
