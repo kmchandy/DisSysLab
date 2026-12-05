@@ -47,5 +47,3 @@ The files:
   note records `read`, how many notes its writer had read.
 
 Lab 2 (`course/lab2.html`) is being rewritten around this office.
-`trials.py` is not working yet: it still expects the incident room's
-`grade.py`.
