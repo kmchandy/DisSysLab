@@ -144,9 +144,15 @@ what needs his key, his machine or his decision; the container has no
 network, so every real-model run is his.
 
 **Week of 26 Oct: labs that exist, then Lab 3.**
-- Mani: Lab 1 real-key rehearsal (10 minutes; Open 6 below). Lab 2:
-  `trials.py --regrade` in `lab2/`, then 3 × 10 runs on the default model
-  (clean, log injection, status page).
+- Mani: Lab 1 real-key rehearsal (10 minutes; Open 6 below). Lab 2 (the
+  6 Dec cake room; the old `trials.py` and its log-injection and
+  status-page runs are retired): after the 2.0.0 release, a rehearsal from
+  the installed package with his own backend (`dsl init cake_room lab2`,
+  `dsl doctor .`, `dsl run .`, `python show.py`); a few more clean runs to
+  see whether Step 3 ("Run it again, and compare") has variation to show,
+  since all three 6 Dec runs had the same first writers; and a decision
+  on whether the attack evidence (`witness`, `covering`, `note_to_ai`)
+  belongs to Lab 2 or only to Class 6, with real runs if it stays.
 - Lab 3, *Agent SDK, managed agents* (index, Part 5): draft `lab3.html`
   and its code from the topics on the index (the agent loop, subagents,
   context isolation, termination, failures and retries, budgets). Written
