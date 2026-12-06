@@ -1,4 +1,4 @@
-# incident_room: three analysts and a writer share one whiteboard (Lab 2).
+# incident_room: three analysts and a writer share one whiteboard (Lab 2 until Dec 2026).
 
 sources:
     evidence: file_source(path="evidence.jsonl")

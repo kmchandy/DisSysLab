@@ -85,7 +85,7 @@ def _node(d: Declaration) -> str:
         return f'    {i}[["{label}"]]'
     if d.kind == "router":
         return f'    {i}{{{{"{label}"}}}}'
-    if d.kind in ("synchronizer", "gate"):
+    if d.kind in ("synchronizer", "gate", "alarm"):
         return f'    {i}[/"{label}"\\]'
     if d.kind == "unassigned":
         return f'    {i}["{label}"]:::draft'

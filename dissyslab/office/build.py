@@ -182,6 +182,34 @@ def _gate(decl: Declaration) -> Agent:
     return gate
 
 
+def _alarm(decl: Declaration, office: OfficeFile) -> Agent:
+    """An alarm: one agent's private clock (:mod:`dissyslab.blocks.alarm`).
+
+    ``{"wake_me_in": s}`` in; ``{"type": "wake_up", ...}`` out, ``s``
+    seconds later. It belongs to one agent, so it has exactly one
+    connection in and one out. It reports itself busy while a timer is
+    set, so an office does not end while a wake-up is owed. The runtime's
+    ``Alarm``, unchanged.
+    """
+    from dissyslab.blocks.alarm import Alarm
+
+    args = dict(decl.args)
+    max_wait = args.pop("max_wait", 3600)
+    if args:
+        raise BuildError(f"line {decl.line}: an alarm takes only max_wait=, not {', '.join(args)}.")
+    if isinstance(max_wait, bool) or not isinstance(max_wait, (int, float)) or max_wait <= 0:
+        raise BuildError(f"line {decl.line}: max_wait= is a number of seconds, more than 0.")
+    ins = [c for c in office.connections if c.receiver.name == decl.name]
+    outs = [c for c in office.connections if c.sender.name == decl.name]
+    if len(ins) != 1 or len(outs) != 1:
+        raise BuildError(
+            f"line {decl.line}: alarm {decl.name} belongs to one agent: it needs exactly one "
+            f"connection in and one out; it has {len(ins)} in and {len(outs)} out."
+        )
+    alarm: Agent = Alarm(name=decl.name, max_wait=max_wait)
+    return alarm
+
+
 def _synchronizer(decl: Declaration, office: OfficeFile) -> Agent:
     """A keyed synchronizer (spec 6); its inboxes are the names its connections use."""
     args = dict(decl.args)
@@ -219,6 +247,8 @@ def _agent(decl: Declaration, found: Found, office: OfficeFile) -> Agent:
             return _router(decl, office)
         if found.kind == "gate":
             return _gate(decl)
+        if found.kind == "alarm":
+            return _alarm(decl, office)
         if found.kind == "synchronizer":
             return _synchronizer(decl, office)
         if found.kind == "unassigned":

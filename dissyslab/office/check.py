@@ -48,6 +48,7 @@ from typing import Callable
 from dissyslab.agents.python_role import missing_packages
 from dissyslab.office.build import (
     BuildError,
+    _alarm,
     _gate,
     _Ports,
     _router,
@@ -102,10 +103,11 @@ def _file_problems(decl: Declaration, found: Found, office_dir: Path) -> list[st
 
 
 def _reserved_problem(decl: Declaration, found: Found, office: OfficeFile) -> str | None:
-    """Build a router, synchronizer or gate (cheap, nothing outside) to check its args."""
+    """Build a router, synchronizer, gate or alarm (cheap, nothing outside) to check its args."""
     build = {"router": lambda: _router(decl, office),
              "synchronizer": lambda: _synchronizer(decl, office),
-             "gate": lambda: _gate(decl)}.get(found.kind)
+             "gate": lambda: _gate(decl),
+             "alarm": lambda: _alarm(decl, office)}.get(found.kind)
     if build is None:
         return None
     try:

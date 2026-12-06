@@ -1,8 +1,9 @@
 # incident_room
 
 Customers cannot pay at checkout. Three analysts and a writer find out
-why, on a shared **whiteboard**. It is the office for **Lab 2**: how much
-power a whiteboard gives a team of LLM agents, and what it costs in safety.
+why, on a shared **whiteboard**. It was the office for Lab 2 until
+December 2026 (Lab 2 now uses `cake_room`): how much power a whiteboard
+gives a team of LLM agents, and what it costs in safety.
 
     evidence -> Board -> Rex
     Rex.logs -> Lena -> Board
@@ -53,5 +54,6 @@ The files:
   processor, or repeats the claim; a wrong report without the claim is
   counted apart; spread counts the notes on the board that repeat it.
 
-Lab 2 (`course/lab2.html`) asks you to build two more designs and measure
-all of them.
+The retired Lab 2 handout asked for two more designs, measured against
+this one; their references are in `tests/e2e/incident_room_pipeline/`,
+`_guarded/` and `_bounded_logs/`.

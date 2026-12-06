@@ -74,6 +74,7 @@ The agent declarations:
 | `Name: role(ai="openai")` | an English role, naming the model behind this agent |
 | `Name: router(on="field")` | a router ([Routers](#routers)) |
 | `Name: synchronizer(on="field")`, `Name: gate` | coordinators ([Coordinators](#coordinators)) |
+| `Name: alarm` | one agent's private clock ([Alarms](#alarms)) |
 | `Name: office(path="../other")` | a nested office |
 | `Name: unassigned` | an agent whose role is not decided yet ([Drafts](#drafts)) |
 
@@ -83,7 +84,7 @@ default model (`DSL_BACKEND`, normally Anthropic's).
 
 ## How a kind is found
 
-`router`, `synchronizer`, `gate`, `office` and `unassigned` are reserved
+`router`, `synchronizer`, `gate`, `alarm`, `office` and `unassigned` are reserved
 words. Every other kind -- a role, source or sink -- is looked for first in
 the office's own folder (`roles/`, `sources/`, `sinks/`), then among the
 built-ins (`dsl roles`, `dsl grammar sources`).
@@ -192,6 +193,30 @@ connections:
     Rex.approve -> jsonl_recorder, Gate.done
     Rex.escalate -> Manager -> jsonl_recorder, Gate.done
 ```
+
+## Alarms
+
+An agent acts only when a message arrives, so there is no `sleep`. An
+agent that wants to be woken later asks its own **`alarm`**:
+`{"wake_me_in": 30}` in, and 30 seconds later `{"type": "wake_up", ...}`
+out, on the agent's inbox like any other message.
+
+```
+agents:
+    Pip: member(name="Pip")
+    PipOut: router(on="send")
+    Pip_alarm: alarm
+connections:
+    Pip -> PipOut
+    PipOut.alarm -> Pip_alarm -> Pip
+```
+
+- An alarm belongs to one agent: exactly one connection in, one out.
+- One timer at a time. A second request while one is set is an error,
+  counted in the run summary.
+- `alarm(max_wait=600)` refuses longer requests (default 3600 seconds).
+- An office does not end while a timer is set: an alarm with a wake-up
+  still to send counts as busy, though it is waiting.
 
 ## Nested offices
 

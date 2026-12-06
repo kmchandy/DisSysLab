@@ -113,7 +113,7 @@ how the board knows when the talking has stopped, why the same team on
 the same evidence does not always reach the same answer, and what real
 incidents show about how far one agent's mistake can travel. Lab 2 is the
 hands-on half of this class.</p>
-<div class="links"><a class="primary" href="lab2_cake.html">Lab 2, the handout</a></div>
+<div class="links"><a class="primary" href="lab2.html">Lab 2, the handout</a></div>
 </header>
 
 <h2>1 &middot; The case</h2>
@@ -122,9 +122,9 @@ hands-on half of this class.</p>
 people: <b>Ann</b>, <b>Ben</b>, <b>Cal</b> or <b>Dee</b>. Three LLM
 detectives each hold one private piece of evidence: <b>Pip</b> the kitchen
 door's key-card log, <b>Quinn</b> the receipts from the shops in town,
-<b>Rae</b> the notes pinned to the fridge. <b>Judy</b>, the judge, sees no
-evidence. She reads the board and names the culprit, or says
-<code>unknown</code>.</p>
+<b>Rae</b> the garden camera. <b>Judy</b>, the judge, has no evidence.
+She reads the board like the detectives, and writes her verdict on it, as
+a note.</p>
 
 <table class="elim">
   <tr><th></th><th>Ann</th><th>Ben</th><th>Cal</th><th>Dee</th></tr>
@@ -141,22 +141,28 @@ evidence. She reads the board and names the culprit, or says
 mentions Cal. The answer exists only in the combination, so the team has
 to share what it knows. The question of this class is <em>how</em>.</p>
 
-<h2>2 &middot; A whiteboard is a message to everyone</h2>
+<h2>2 &middot; A whiteboard: read and write</h2>
 <p class="where">Lab 1's connections, and what replaces them</p>
 <p>In Lab 1 you drew every connection. Each agent received exactly what
 its connections carried, and you could say, before running anything, who
-would read what. A whiteboard gives that up. Every note written goes to
-every agent; nobody chooses who reads what.</p>
-<p>In the language of Class 1, the board is not shared memory that agents
-peek at. It is an agent like any other, a short Python role
-(<code>board.py</code>), that keeps the notes and <b>sends a copy of the
-whole board</b> to the detectives. Each detective has no memory of its
-own: everything it knows about the others, it knows from the last copy it
-was sent.</p>
+would read what. A whiteboard gives that up. Any agent can read any note
+that any agent has written; nobody chooses who reads what.</p>
+<p>The whiteboard has two operations. <b>Read</b> returns every note on the
+board and how many have been written. <b>Write</b> adds a note, stamped with
+its writer. Notes are never removed. In the language of Class 1, the board
+is not shared memory that agents peek at: it is an agent like any other, a
+short Python role (<code>board.py</code>), and a read or a write is a message
+to it. Because it handles one message at a time, every read and every write
+is <b>atomic</b>, and all the writes fall into one order.</p>
+<p>The board never sends anything it was not asked for. Each agent reads it
+on its own schedule: its own <b>alarm</b> wakes it, and it reads. Each agent
+is a small Python program that keeps its own state, and its own LLM that it
+asks what to write: JSON in, JSON out, no memory. The board itself knows
+nothing about cakes; the same board serves any team.</p>
 <figure class="pic">
   <div class="scroll">
   <svg viewBox="0 0 800 330" role="img"
-       aria-label="Each detective gets one piece of evidence. Detectives write notes on the shared whiteboard and read all of it. Whenever the board changes it is sent to the detectives; when the talking stops, the judge reads only the board and gives the verdict.">
+       aria-label="Each detective gets one piece of evidence. The detectives and the judge each read the shared whiteboard when they choose, and write notes on it. The judge has no evidence; her verdict is a note on the board.">
     <defs>
       <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
         <path d="M0,0 L10,5 L0,10 z" fill="#6f7583"/>
@@ -187,8 +193,8 @@ was sent.</p>
       <text class="t" x="34" y="164">Shop receipts</text>
       <text class="s" x="34" y="184">Ben: shoe shop, 2–5</text>
       <rect x="20" y="240" width="170" height="58" rx="8" fill="#fff" stroke="#ddd8cd"/>
-      <text class="t" x="34" y="264">Fridge notes</text>
-      <text class="s" x="34" y="284">Camera: Ann in garden, 2–5</text>
+      <text class="t" x="34" y="264">Garden camera</text>
+      <text class="s" x="34" y="284">Ann in the garden, 2–5</text>
     </g>
 
     <!-- evidence -> detectives -->
@@ -234,89 +240,115 @@ was sent.</p>
       <text class="s" x="466" y="283">run to run.</text>
     </g>
 
-    <!-- board -> judge -> verdict -->
-    <line x1="632" y1="169" x2="668" y2="169" stroke="#6f7583" stroke-width="1.5" marker-end="url(#ah)"/>
+    <!-- judge <-> board: write (upper, teal), read (lower, grey) -->
+    <line x1="668" y1="162" x2="636" y2="162" stroke="#00947d" stroke-width="1.8" marker-end="url(#ahT)"/>
+    <line x1="636" y1="178" x2="668" y2="178" stroke="#6f7583" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ah)"/>
     <rect x="672" y="144" width="110" height="50" rx="10" fill="rgba(0,148,125,.08)" stroke="#00947d" stroke-width="2"/>
     <text class="t b" x="727" y="174" text-anchor="middle">Judy</text>
-    <line x1="727" y1="194" x2="727" y2="236" stroke="#6f7583" stroke-width="1.5" marker-end="url(#ah)"/>
-    <rect x="672" y="240" width="110" height="44" rx="8" fill="#f3f1ec" stroke="#2f3d55" stroke-width="1.5"/>
-    <text class="t" x="727" y="267" text-anchor="middle">verdict</text>
+    <text class="s" x="727" y="216" text-anchor="middle">no evidence;</text>
+    <text class="s" x="727" y="233" text-anchor="middle">her verdict</text>
+    <text class="s" x="727" y="250" text-anchor="middle">is a note</text>
 
     <!-- key -->
     <line x1="236" y1="320" x2="266" y2="320" stroke="#00947d" stroke-width="1.8" marker-end="url(#ahT)"/>
     <text class="s" x="272" y="324">writes a note</text>
     <line x1="376" y1="320" x2="406" y2="320" stroke="#6f7583" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ah)"/>
-    <text class="s" x="412" y="324">the board, sent whenever it changes</text>
+    <text class="s" x="412" y="324">reads the board, when it chooses</text>
   </svg>
   </div>
   <figcaption>The evidence on the left is private: each detective sees only
-  its own. The board in the middle is shared: whenever it changes, it is
-  sent to the detectives. Judy sees only the board, and only at the end.
-  The notes shown are one possible order.</figcaption>
+  its own. The board in the middle is shared: every agent, Judy included,
+  reads it when it chooses and writes notes on it. Nobody is sent the board
+  when it changes. The notes shown are one possible run.</figcaption>
 </figure>
 
-<h3>Rounds, or events?</h3>
-<p>One way to run a board is in rounds: everyone writes, everyone reads
-everything, everyone writes again. That is a synchronous network in which,
-each round, every agent sends a message to every other agent. The cake
-room does not do that. Its board is <b>event-driven</b>: it changes only
-when a note arrives, and every change goes out at once to every detective
-that has not seen it. Nobody waits for a round to end, and the detective
-who finishes thinking first writes first.</p>
+<h3>Three kinds of whiteboard</h3>
+<ul>
+  <li><b>Rounds.</b> Everyone writes, everyone reads everything, everyone
+      writes again. That is a synchronous network in which, each round,
+      every agent sends a message to every other agent.</li>
+  <li><b>A board that notifies.</b> Whenever it changes, it sends itself to
+      every agent that has not seen the change. The first version of the
+      cake room (20 November) worked this way, and the runs in sections 4 to
+      6 used it.</li>
+  <li><b>A board that is read and written.</b> It sends nothing on its
+      own; each agent reads when it chooses. This is the board in Lab 2. It
+      is also the board nobody built in the
+      <a href="HuggingFaceIncident.html">Hugging Face incident</a>: a package
+      store that agents found notes in only when they looked.</li>
+</ul>
+<p>In none of them does anybody wait for anybody: the agent that finishes
+thinking first writes first.</p>
 
 <h2>3 &middot; The board's rules, and how it knows the talking has stopped</h2>
-<p class="where">Three rules, each there for a reason</p>
+<p class="where">Four rules, each there for a reason</p>
 <ol>
-  <li><b>The start.</b> When all three pieces of evidence have arrived,
-      each detective is sent its evidence and the empty board. The board
-      marks it <em>busy</em>.</li>
-  <li><b>A reply.</b> A detective answers with a note, or with
-      <code>post: no</code> (&ldquo;nothing new&rdquo;). Either way it is no
-      longer busy. A note goes on the board. Then every detective that is
-      not busy and has not read some other detective's note is sent the
-      newest board, and becomes busy.</li>
-  <li><b>The end.</b> When no detective is busy, Judy gets the board.</li>
+  <li><b>The start.</b> The board is empty. Each agent is sent its own
+      evidence, once (Judy gets none).</li>
+  <li><b>Reading and writing.</b> When its alarm wakes it, an agent reads.
+      If someone else has written a note it has not seen, it asks its LLM,
+      and writes a note if the LLM has something to add.</li>
+  <li><b>Nothing new.</b> Otherwise it writes &ldquo;nothing&rdquo;, saying
+      how many notes were on the board it read. &ldquo;Nothing&rdquo; is
+      not a note: it does not change the board.</li>
+  <li><b>The end.</b> The board has <i>terminated</i> when every agent's
+      last &ldquo;nothing&rdquo; was about the board as it is now. Every
+      later read says so; an agent that reads &ldquo;terminated&rdquo; sets
+      no alarm, and stops.</li>
 </ol>
 
-<h3>Why at most one copy per detective</h3>
-<p>The first version of the board sent every change to every other
-detective at once. A test that delivers messages in random orders
-(<code>tests/unit/test_cake_board.py</code>) found the flaw. Pip is still
-thinking when Quinn's note lands, so a new copy is queued for Pip at once.
-Then Pip's own note lands, but the queued copy was made before it. Pip
-reads that copy, finds no note of its own, and writes the same note again,
-because the board <em>is</em> Pip's memory. So a busy detective is sent
-nothing. When it replies, it gets the newest board, if that holds a note
-it has not read.</p>
-
-<h3>Why &ldquo;nobody busy&rdquo; means &ldquo;over&rdquo;</h3>
-<p>Suppose no detective is busy. Then:</p>
+<h3>Why &ldquo;everyone said nothing about this board&rdquo; means &ldquo;over&rdquo;</h3>
+<p>Suppose every agent's last &ldquo;nothing&rdquo; was about the board after
+<i>n</i> writes, and <i>n</i> notes have been written. Then:</p>
 <ul>
-  <li>no copy of the board is on its way to a detective, since every copy
-      sent makes its detective busy until it replies;</li>
-  <li>no reply is on its way to the board, since a detective replies only
-      to a copy;</li>
-  <li>so nothing will ever arrive at the board again, and nothing will ever
-      be written. The board can hand Judy its final version.</li>
+  <li>every agent has read every note and had nothing to add;</li>
+  <li>no agent is about to write: one that was would have read an older
+      board, and its last &ldquo;nothing&rdquo; would be about that;</li>
+  <li>an agent asks its LLM only when someone else has written a note it
+      has not seen, so an agent that reads the same board again says
+      &ldquo;nothing&rdquo; again;</li>
+  <li>so nothing will ever be written again.</li>
 </ul>
+<p>The third point is a <b>promise</b>, and it is kept in Python, not by
+the LLM: asked twice about the same board, a model need not answer the
+same way. The &ldquo;nothing&rdquo; must also carry the board its agent
+read, not the board as it is when the message arrives. Otherwise: Pip reads
+the board after 3 notes and starts thinking; Quinn writes a 4th; Pip's
+&ldquo;nothing&rdquo; would be counted as being about board 4, a note Pip
+never read, and the board could stop while Pip, shown note 4, would have
+changed its mind.</p>
 <p>This is <b>termination detection</b>, from the class on
-<a href="LogicalTime.html">logical time</a>.
-Here it is easy, because every message passes through one agent that sees
-them all: the board knows who is busy. When there is no such agent, the
-problem is hard, and that is the subject of
+<a href="LogicalTime.html">logical time</a>. Here it is easy for two
+reasons: every agent's activity passes through the board, and the board is
+created with the names of its members, so it knows whom to wait for. When
+agents can join halfway, the problem is hard, and that is the subject of
 <a href="DiffusingComputations.html">diffusing computations</a>, a
 reading for those who want to go further.</p>
 
-<h3>Why a cap</h3>
-<p>&ldquo;Nobody busy&rdquo; must eventually happen. It does if detectives
-eventually say <code>post: no</code>, and an LLM may always find something
-to add. So the board takes at most 12 notes. After that a note is refused,
-there is no news for anyone, every busy detective replies once more, and
-the talking stops. The cap turns &ldquo;the detectives will probably go
-quiet&rdquo; into &ldquo;the office always ends&rdquo;.</p>
+<h3>Two detections, one on top of the other</h3>
+<p>The board detects that the <em>conversation</em> has finished. The
+office ends only when every agent has stopped and no message is in
+transit, and that is detected by DisSysLab itself. It has to treat alarms
+specially: an alarm whose timer is set is <em>waiting</em>, yet it owes a
+wake-up, so it counts as busy until it has sent as many wake-ups as it was
+asked for.</p>
+
+<h3>Why a limit on notes</h3>
+<p>Detection is not a guarantee of an end. If the board stops changing,
+the board will notice, and never too early; but two agents may answer each
+other for ever, and an LLM may always find something to add. So each agent
+writes at most 5 notes, and after that only &ldquo;nothing&rdquo;, without
+calling its LLM. The limit turns &ldquo;the agents will probably go
+quiet&rdquo; into &ldquo;the office always ends&rdquo;, and caps what a run
+can cost.</p>
 
 <h2>4 &middot; What happened on a real model</h2>
 <p class="where">One run, note by note</p>
+<div class="gap"><b>These runs used the first board</b> (20 November), the
+one that sent itself to the detectives whenever it changed, with Rae's
+evidence on the fridge. What they show (stale reads, a different order
+each run, one detective's doubt reaching everyone) does not depend on how
+the board delivers notes. Runs of the Lab 2 board will replace them.</div>
 <p>We ran the cake room on <code>claude-haiku-5-5</code>, the model a plain
 <code>dsl run</code> uses. Each note records <code>read</code>: how many
 notes were on the board its writer was sent. When <code>read</code> is less
@@ -567,9 +599,10 @@ the instruction or the code came from the wrong place.</p>
 
 <h2>8 &middot; Questions for the class</h2>
 <ol>
-  <li>The board is an agent that sends copies. Could it instead be a file
-      the detectives read whenever they like? What would go wrong, and
-      what could no longer be guaranteed?</li>
+  <li>The Lab 2 board is read when each agent chooses; the first board
+      sent itself out whenever it changed. What does each cost in model
+      calls, and in how stale a note can be? Could the board instead be a
+      plain file? What could no longer be guaranteed?</li>
   <li>Termination here is easy because one agent sees every message.
       Remove the board, and let the detectives send notes to each other.
       How would anyone know the talking had stopped?</li>
@@ -594,7 +627,7 @@ the instruction or the code came from the wrong place.</p>
 </ol>
 
 <footer>DisSysLab &middot; <a href="index.html">course index</a> &middot;
-<a href="lab2_cake.html">Lab 2</a></footer>
+<a href="lab2.html">Lab 2</a></footer>
 </div>
 
 <style>

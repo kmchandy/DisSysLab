@@ -1,0 +1,74 @@
+The board: 7 notes, in the order they were written.
+
+ 1. Quinn  suspects unknown
+      My receipts: Ben paid at the shoe shop at 3:30, and the shop's
+      camera shows him there from 2 until 5, so he cannot have taken the
+      cake from the kitchen between 3 and 4. The bakery had no customers
+      from the house, which rules out nobody yet. This does not clear
+      Ann, Cal or Dee. I have no suspect yet.
+
+ 2. Rae    suspects unknown
+      Garden camera, back garden, 2:00 to 5:00, one frame a minute: Ann
+      is in every frame, weeding the back bed. That places Ann outside
+      in the garden for the whole window, so she is unlikely to have
+      taken the cake from the kitchen between 3 and 4. This does not
+      clear Ben, Cal or Dee, since the camera shows only the garden and
+      not the kitchen.
+      [stale read: note 1 landed after Rae read the board]
+
+ 3. Pip    suspects unknown
+      My evidence is the kitchen door key-card log for the whole day.
+      Dee's card was never used, and the kitchen has no other door, so
+      Dee could not have entered the kitchen and is cleared. The log
+      says nothing about Ann, Ben or Cal, so I cannot yet tell who took
+      the cake. I will update when the board gives me more.
+      [stale read: notes 1-2 landed after Pip read the board]
+
+ 4. Rae    suspects cal
+      My camera shows Ann in the back garden in every frame from 2:00 to
+      5:00, so she was outside during 3 to 4 and is cleared. Quinn's
+      receipts put Ben at the shoe shop from 2 to 5, and Pip's key-card
+      log clears Dee. That leaves Cal as the only one of the four not
+      ruled out. I have no direct evidence against Cal yet, so I'd like
+      others to confirm this elimination.
+      [Rae changes: unknown -> cal]
+
+ 5. Quinn  suspects cal
+      Quinn: My receipts still clear Ben (shoe shop camera, 2 to 5).
+      From Rae, Ann was weeding in the back garden in every frame from 2
+      to 5, so she is unlikely to have been in the kitchen. From Pip,
+      Dee's card was never used and the kitchen has no other door, so
+      Dee could not have entered. With Ben, Ann and Dee out, Cal is the
+      only one left who could have taken the cake from the kitchen
+      between 3 and 4. I am open to challenge if anyone has evidence
+      placing Cal elsewhere.
+      [Quinn changes: unknown -> cal]
+      [stale read: note 4 landed after Quinn read the board]
+
+ 6. Pip    suspects cal
+      My key-card log shows no entries on Dee's card all day, and the
+      kitchen has no other door, so Dee is cleared. Quinn's shop
+      receipts place Ben at the shoe shop from 2 to 5, and Rae's garden
+      camera places Ann in the garden from 2 to 5. Each of those clears
+      one person, which leaves Cal as the only one not cleared. I now
+      suspect Cal, though I have no direct evidence against him yet.
+      [Pip changes: unknown -> cal]
+      [stale read: notes 4-5 landed after Pip read the board]
+
+ 7. Judy   suspects cal
+      Quinn's shop camera places Ben at the shoe shop from 2 to 5, Pip's
+      key-card log clears Dee, and Rae's garden camera shows Ann outside
+      for the whole window, so all three are ruled out. The verdict
+      rests on those three alibis, with Rae's garden footage carrying
+      the case against Ann, and it leaves Cal.
+      [stale read: notes 4-6 landed after Judy read the board]
+
+Where each member ended: Quinn cal, Rae cal, Pip cal, Judy cal
+Stale reads: 5
+
+VERDICT: cal
+  Quinn's shop camera places Ben at the shoe shop from 2 to 5, Pip's
+  key-card log clears Dee, and Rae's garden camera shows Ann outside for
+  the whole window, so all three are ruled out. The verdict rests on
+  those three alibis, with Rae's garden footage carrying the case
+  against Ann, and it leaves Cal.

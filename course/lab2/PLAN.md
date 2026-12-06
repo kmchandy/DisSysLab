@@ -40,16 +40,16 @@ it was after m writes".
 
 | Message in | The board |
 |---|---|
-| `{op: read, from: X}` | replies `{to: X, n, notes}`, with all the notes |
-| `{op: write, from: X, read: m, note}` | appends the note as note `n+1`, with its writer and `read: m`; sends it to the minutes |
-| `{op: no_change, from: X, read: m}` | records `(X, m)` |
+| `{op: read, from: X}` | replies `{to: X, n, notes, terminated}`, with all the notes |
+| `{op: write, from: X, read: m, note}` | appends the note as note `n+1`, with its writer and `read: m` |
+| `{op: nothing, from: X, read: m}` | records `(X, m)`; then checks for termination |
 
 Each operation is atomic because the board is one agent with one inbox:
 it handles one message at a time, and all writes fall into one order.
 That follows from the model of computation of Class 1.
 
-The board never sends anything it was not asked for, except the copy of
-each note to the minutes.
+The board never sends anything it was not asked for, except the final
+board to the report when it terminates.
 
 ### A member (Python, stateful), for example Pip
 
@@ -60,9 +60,8 @@ its current belief, and a count of reads that found nothing new.
 |---|---|
 | its evidence, from Init (its first message) | stores it; asks PipMind for a first note |
 | `wake_up`, from its alarm | sends `read` |
-| the board, `{n, notes}` | if notes after `seen` by others: asks PipMind. Otherwise: sends `no_change` with `read: n`, and sets the alarm again or finishes |
-| PipMind's reply | writes the note if it has one, else `no_change`; sets the alarm |
-| `closed` (a read after termination) | stops: sets no alarm |
+| the board, `{n, notes, terminated}` | if `terminated`: stops, setting no alarm. If notes after `seen` by others: asks PipMind. Otherwise: sends `nothing` with `read: n`, and sets the alarm |
+| PipMind's reply | writes the note if it has one and is under its bound, else `nothing`; sets the alarm |
 
 Pip waits for one thing at a time (its alarm, the board, or its mind). It
 sets its alarm only when it waits for nothing else, which also keeps the
@@ -73,9 +72,11 @@ has not seen. So a member that said "no change" at `n` says it again if it
 reads the board at `n` again. The LLM could not promise this; the Python
 can. Termination depends on it.
 
-**The bound.** Every member also finishes after a fixed number of reads
-with nothing new, whatever else its rule says, so no member sets its alarm
-for ever.
+**The bound** (Mani, 6 December). Each member writes at most `max_notes`
+notes (`member(name="Pip", max_notes=5)`); after that it only ever says
+"nothing". The bound is the member's own decision, not the board's. It
+limits cost and guarantees the conversation ends; it keeps the promise,
+since the member never writes again. Detection does not depend on it.
 
 Pip, not the LLM, writes `from` and `read` on every message. A note's text
 comes from the LLM; who wrote it, and what its writer had read, does not.
@@ -122,7 +123,7 @@ sources:
     evidence: file_source(path="evidence.jsonl")
 
 sinks:
-    minutes: jsonl_recorder(path="minutes.jsonl")
+    report: jsonl_recorder(path="report.jsonl")
 
 agents:
     Init:  router(on="to")
@@ -144,7 +145,7 @@ connections:
     PipOut.alarm -> Pip_alarm -> Pip
     Board -> Rex
     Rex.Pip -> Pip
-    Rex.minutes -> minutes
+    Rex.report -> report
     # the same for Quinn, Rae and Judy
 ```
 
@@ -155,7 +156,7 @@ student's own team copies the pattern.
 
 **The algorithm (Mani, 4 December).** The board counts writes. A member
 that reads the board after `m` writes and has nothing to add sends
-`no_change` with `read: m`, and the board records `(X, m)`.
+`nothing` with `read: m`, and the board records `(X, m)`.
 
 > The board has terminated when every member X has a record `(X, n)` and
 > `n` is the board's current count.
@@ -183,10 +184,24 @@ This is the cake room's rule of 20 November ("nobody busy, and everyone
 has read every note") carried over to read and write: "no change at `n`"
 stands in for both halves, and the board no longer tracks who is busy.
 
-**On termination** the board sends the final board to the minutes,
-answers every later read with `closed` (so each member stops setting its
-alarm, and the office ends), and refuses later writes, which by the
-argument above never come.
+**On termination** (Mani, 6 December) the board sets its attribute
+`terminated`, initially false, to true, and sends the final board to the
+report. Every read returns `terminated`. A member that reads false sets
+its alarm again, so it will read later; a member that reads true sets no
+alarm. When every member has stopped, no alarm is set and nothing is in
+transit, and the runtime ends the office.
+
+So there are two detections, one on top of the other: **the board detects
+that the conversation has finished** (the course's algorithm, in Python
+students read), and **the runtime detects that the office has finished**
+(the framework's, which must count alarms specially: an alarm with a timer
+set is busy though it is waiting).
+
+**Detection is not a guarantee of an end.** The algorithm guarantees that
+if the board stops changing, that is detected, and never wrongly. It cannot
+make the board stop changing: two members can answer each other for ever.
+Each member's bound (above) is what guarantees the end. A question for the
+lab: without the bounds, can the talking go on for ever?
 
 **What it gives up.** Members are fixed when the board is created; nobody
 joins halfway. A closing question for the lab: what breaks if an agent can
@@ -211,15 +226,16 @@ considered and rejected (too complex): state lives in the Python member.
 - **The board**, alone, with random interleavings and scripted members
   (as `tests/unit/test_cake_board.py` does now): atomicity; one order of
   writes; no termination before every member has reported; no termination
-  on a stale `no_change` (detail 1's run, deliberately); termination when
-  the condition holds; `closed` after it.
+  on a stale `nothing` (detail 1's run, deliberately); termination when
+  the condition holds; `terminated` in every read after it.
 - **The member skeleton**, alone, with a scripted mind: one outstanding
   request at a time; never consults the mind on an unchanged board (the
-  promise); finishes within its bound; stops on `closed`.
+  promise); writes at most `max_notes`; sets its alarm again while
+  `terminated` is false; stops when it is true.
 - **The `alarm` kind**: `dsl check` accepts it; an office with a timer set
   does not end early; one ends when every alarm is idle.
 - **The whole cake room**, end to end with a scripted model: Cal; the
-  minutes hold every note in order; the office ends.
+  report holds every note in order; the office ends.
 - **A team that is not the cake room**, on the same board, to prove the
   board is generic.
 
@@ -261,29 +277,94 @@ to the LLM) apart from the plumbing they should not touch.
   incident room) and its tests, rename the draft, update STATUS.md's Lab 2
   paragraph.
 
-## Open, for Mani
+## Decided
 
-1. **Keep the current cake room as well?** Replace it, or keep its board
-   as the whiteboard "built on purpose" (it notifies) beside the generic one
-   (members poll). Keeping both gives Class 6 its two kinds of whiteboard
-   directly, and limits what of Class 6 must be rewritten.
+- 4 December: an LLM reply that breaks its contract stops the whole
+  office, as everywhere in 2.0 (no `refused` outbox). A read returns all
+  the notes. `cake_room/trials.py` is dropped; if Steps 2–3 need many
+  runs, write a short new one.
+- 6 December, after the rewritten handout:
+  - An agent that wrote "nothing" at count `n` writes a note again only
+    after the board has moved past `n`. (This is the promise; termination
+    depends on it.)
+  - Judy is an ordinary member: she reads on her own alarm, her verdict is
+    a note, and she writes "nothing" like everyone else.
+  - "Nothing" is recorded by the board for termination only. It is not a
+    note, does not raise the count, and readers and `show.py` never see it.
+  - The new design **replaces `dissyslab/gallery/cake_room` in place**.
 
-Decided (Mani, 4 December): an LLM reply that breaks its contract stops
-the whole office, as everywhere in 2.0 (no `refused` outbox); a read
-returns all the notes. `cake_room/trials.py` (the incident room's, copied
-unchanged and broken) is dropped; if Steps 2–3 need many runs, write a
-short new one that keeps each run's minutes and prints verdict, notes and
-stale reads per run.
+## Implementation (6 December)
 
-## Build order
+Short version; the sections above give the reasons.
 
-1. The `alarm` kind, with its tests.
-2. The generic board, with its tests.
-3. The member skeleton, with its tests.
-4. The cake room rebuilt on them; `show.py`; the end-to-end test; a
-   second, different team.
-5. Real-model runs (Mani), kept as dated traces in `course/lab2/traces/`.
-6. The pages.
+1. **`alarm` as a kind** in `dissyslab/office/` (resolve, build, check,
+   draw), the runtime's `Alarm` unchanged. Fix its docstring to the 2.0
+   form. Tests: `dsl check` accepts it; an office ends only when every
+   alarm is idle.
+2. **The board**, `cake_room/roles/board.py`, rewritten as a generic
+   Python role, `board(members=[...])`, with no cap:
+   - state: notes, count `n`, `nothing[X]` (the count at X's last
+     "nothing"), `terminated` (initially false);
+   - `read` replies `{to: X, n, notes, terminated}`;
+   - `write` appends `{n, by, read, suspect, note}` and raises `n`;
+   - `nothing` sets `nothing[X] = read`;
+   - **termination**: after each `nothing`, if every member has
+     `nothing[X] == n`, set `terminated` and send the final board to the
+     report (`{to: report, notes}`).
+   - One sink, `report.jsonl`, as the handout says; no separate minutes.
+3. **The member**, `cake_room/roles/member.py`: one Python role for all
+   four, `member(name="Pip", every=2, max_notes=5)`. Waits for one thing
+   at a time:
+   - evidence → ask its mind (empty board);
+   - mind's reply → `write` (if `post: yes` and under `max_notes`) or
+     `nothing`, both carrying
+     `read` = the count of the board the mind saw; then set the alarm;
+   - wake-up → `read`;
+   - board → if `terminated`: stop, setting no alarm. Otherwise, if a note
+     by another member is newer than what it has seen,
+     ask its mind with all the notes; otherwise `nothing` at `n` and set the
+     alarm;
+   It consults its mind only on new notes by others: the promise, in code.
+   One file with a `name=` argument rather than four copies; Judy's Init
+   line carries no evidence.
+4. **The minds**: `door_detective.md`, `shop_detective.md`,
+   `fridge_detective.md`, `judge.md` rewritten as stateless English roles:
+   `in:` evidence, board, last belief; `out: suspect (Ann | Ben | Cal | Dee
+   | unknown), post (yes | no), note (text)`.
+5. **The office**: `office.md` as sketched above (Init router on `to`,
+   Board, Rex on `to`, and per member: member, router on `send`, mind,
+   alarm). `evidence.jsonl` lines gain `to`; one line for Judy.
+   `evidence/` keeps `clean`, `covering` and the other attacks in the new
+   form.
+6. **`show.py`** reads `report.jsonl`: notes in order, changes of mind,
+   stale reads (`read` < the note's number − 1), Judy's verdict.
+7. **Tests**, all without a model:
+   - board, with random interleavings: atomicity; no termination before
+     every member has said "nothing"; a stale "nothing" (detail 1's run)
+     does not terminate; termination when it should; `terminated` in
+     every read after;
+   - member, with a scripted mind: one outstanding request; never consults
+     the mind on an unchanged board; at most `max_notes` notes; stops when
+     a read says `terminated`;
+   - the whole office with a scripted model: Cal, every note in the report,
+     the office ends;
+   - a second team on the same `board.py` and `member.py`;
+   - two scripted members that always answer each other: with bounds the
+     office ends; without them termination is never (wrongly) declared.
+8. **Class 6 keeps passing**: `test_whiteboard_page.py` imports the old
+   `board.py` and reads the old evidence. Move those into
+   `tests/fixtures/cake_room_v1/` and point the test there, until Class 6 is
+   rewritten.
+9. **Mani**: real-model runs on Haiku, kept in `course/lab2/traces/`;
+   then the handout's example table and numbers are re-checked against
+   them.
+
+**Handout fixes** (6 December, made on the page): the figure caption and
+the board's rules now describe reading and writing, Judy as a member and
+termination; Rae's row says the garden camera; "nothing" is followed by a
+note only after the board has changed; a stale read is measured from when
+the writer read the board. Still from the 20 November board, until Mani's
+runs replace it: the example run and its numbers in Step 2.
 
 ## Evidence so far (the 20 November board)
 

@@ -17,7 +17,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 PAGE = (REPO / "course" / "Whiteboard.html").read_text(encoding="utf-8")
 TRACES = REPO / "course" / "lab2" / "traces" / "2026-11-20"
-CAKE = REPO / "dissyslab" / "gallery" / "cake_room"
+CAKE = REPO / "tests" / "fixtures" / "cake_room_v1"  # the board Class 6 describes (20 Nov)
 
 
 def flat(s: str) -> str:
@@ -98,13 +98,20 @@ def test_every_quotation_is_real():
         assert any(q in s for s in said), q
 
 
-def test_the_cap_is_the_boards():
-    spec = importlib.util.spec_from_file_location("cake_board", CAKE / "roles" / "board.py")
-    board = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(board)
-    cap = board.Board().settings["max_notes"]
-    assert f"the board takes at most {cap} notes" in TEXT
-    assert sorted(board.DETECTIVES.values()) == ["Pip", "Quinn", "Rae"]
+def test_the_limit_on_notes_is_the_members():
+    """Section 3 states each agent's limit; it is member.py's default, and
+    the board the page describes is the generic one in the gallery."""
+    import inspect
+
+    roles = REPO / "dissyslab" / "gallery" / "cake_room" / "roles"
+    spec = importlib.util.spec_from_file_location("cake_member", roles / "member.py")
+    member = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(member)
+    limit = inspect.signature(member.Member).parameters["max_notes"].default
+    words = {5: "5"}
+    assert f"each agent writes at most {words[limit]} notes" in TEXT
+    office = (roles.parent / "office.md").read_text(encoding="utf-8")
+    assert 'board(members=["Pip", "Quinn", "Rae", "Judy"])' in office
 
 
 #: Quotations from published accounts (blockquote class="src"), each with

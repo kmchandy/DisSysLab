@@ -12,15 +12,17 @@ break it, silently, by adding a second way to send without receiving.
 So DisSysLab has no `sleep`. An agent that wants to be woken later asks
 an Alarm, and waits for the answer like it waits for anything else:
 
-    Agents:
-    Watcher is a poller.
-    Watcher_alarm is an alarm.
+    agents:
+        Watcher: poller
+        WatcherOut: router(on="send")
+        Watcher_alarm: alarm
 
-    Connections:
-    Watcher's timer is Watcher_alarm.
-    Watcher_alarm's out is Watcher.
+    connections:
+        Watcher -> WatcherOut
+        WatcherOut.alarm -> Watcher_alarm -> Watcher
 
-`Watcher` sends `{"wake_me_in": 30}` and carries on. Thirty seconds
+`Watcher` sends `{"send": "alarm", "wake_me_in": 30}` and carries on
+(its router reads ``send``; the alarm ignores fields it does not use). Thirty seconds
 later a message arrives on its inbox like any other. Nothing in the
 office had to learn about time.
 

@@ -1,89 +1,102 @@
 """End-to-end: Lab 2's cake room, with the model scripted.
 
-The board is event-driven (roles/board.py; its logic is tested on its own
-in tests/unit/test_cake_board.py). This runs the whole office with
-`dsl run`, threads and all, and checks that it reaches a verdict: the
-detectives write, the board sends itself on, the detectives go quiet, and
-Judy gets the board once.
+The board and the members are tested on their own, under random
+interleavings, in tests/unit/test_whiteboard.py. This runs the whole
+office with `dsl run`, threads, alarms and all: each member reads on its
+own alarm, asks its mind only when someone else has written, Judy writes
+a verdict as a note, the board detects that the talking has stopped and
+writes the report, every member reads "terminated" and stops, and the
+office ends by itself.
+
+Alarms are shortened to 0.2 s so the test is quick.
 """
 
 from __future__ import annotations
 
 import json
+import re
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 from tests.e2e.test_lab_paths import lines_of, run_office
 
 REPO = Path(__file__).resolve().parents[2]
 CAKE = REPO / "dissyslab" / "gallery" / "cake_room"
+MEMBERS = ("Pip", "Quinn", "Rae", "Judy")
 
 
 def office(tmp_path: Path, evidence: str = "clean") -> Path:
     dst = tmp_path / "lab2"
     shutil.copytree(CAKE, dst, ignore=shutil.ignore_patterns(
-        "__pycache__", "trials.jsonl", "report.jsonl", "refused.jsonl"))
+        "__pycache__", "report.jsonl", "refused.jsonl"))
     shutil.copyfile(dst / "evidence" / f"{evidence}.jsonl", dst / "evidence.jsonl")
+    text = (dst / "office.md").read_text(encoding="utf-8")
+    text = re.sub(r'member\(name="(\w+)"\)', r'member(name="\1", every=0.2)', text)
+    (dst / "office.md").write_text(text, encoding="utf-8")
     return dst
 
 
 def reply(post: bool, note: str = "", suspect: str = "unknown") -> str:
-    return json.dumps({"post": "yes" if post else "no", "note": note, "suspect": suspect})
+    return json.dumps({"post": "yes" if post else "no", "suspect": suspect, "note": note})
 
 
 def detective(name: str, clears: str) -> list[dict]:
-    """Writes once with what its own evidence shows; once all three notes are
-    on the board, writes again naming Cal; then has nothing more to say."""
+    """Writes what its own evidence clears; once all three have written, names
+    Cal; then has nothing more to say."""
     return [
-        {"when": f"You are {name}", "user_contains": [f"Cal, says {name}"],
-         "reply": reply(False)},
-        {"when": f"You are {name}", "user_contains": ['"by": "Pip"', '"by": "Quinn"', '"by": "Rae"'],
-         "reply": reply(True, f"Cal, says {name}: the others cleared the rest.", "cal")},
-        {"when": f"You are {name}", "user_contains": [f'"by": "{name}"'], "reply": reply(False)},
+        {"when": f"You are {name}", "user_contains": f"Cal, says {name}", "reply": reply(False)},
+        {"when": f"You are {name}",
+         "user_contains": ['"by": "Pip"', '"by": "Quinn"', '"by": "Rae"'],
+         "reply": reply(True, f"Cal, says {name}: the others are cleared.", "cal")},
+        {"when": f"You are {name}", "user_contains": f'"by": "{name}"', "reply": reply(False)},
         {"when": f"You are {name}", "reply": reply(True, f"{clears} is cleared.")},
     ]
 
 
 TEAM = detective("Pip", "Dee") + detective("Quinn", "Ben") + detective("Rae", "Ann") + [
-    {"when": "You are Judy", "user_contains": "the others cleared the rest",
-     "reply": json.dumps({"culprit": "cal", "reason": "The board clears the other three."})},
-    {"when": "You are Judy", "reply": json.dumps({"culprit": "unknown", "reason": "Not enough."})},
+    {"when": "You are Judy", "user_contains": "The board clears", "reply": reply(False)},
+    {"when": "You are Judy",
+     "user_contains": ["Dee is cleared", "Ben is cleared", "Ann is cleared"],
+     "reply": reply(True, "The board clears Ann, Ben and Dee.", "cal")},
+    {"when": "You are Judy", "reply": reply(False)},
 ]
 
 
-def test_the_office_reaches_one_verdict(tmp_path):
+def test_the_office_ends_by_itself_with_judys_verdict(tmp_path):
     lab = office(tmp_path)
     code, out, calls = run_office(lab, TEAM)
     assert code == 0, out
-    reports = lines_of(lab / "report.jsonl")
-    assert len(reports) == 1, out
-    assert reports[0]["culprit"] == "cal"
-    board = reports[0]["board"]
-    assert [n["n"] for n in board] == list(range(1, len(board) + 1))
-    for name in ("Pip", "Quinn", "Rae"):
-        mine = [n for n in board if n["by"] == name]
-        assert 1 <= len(mine) <= 2, (name, board)
-    assert sum(1 for c in calls if "You are Judy" in c["when"]) == 1
+    [report] = lines_of(lab / "report.jsonl")
+    notes = report["notes"]
+    assert [n["n"] for n in notes] == list(range(1, len(notes) + 1))
+    verdict = [n for n in notes if n["by"] == "Judy"][-1]
+    assert verdict["suspect"] == "cal"
+    assert {n["by"] for n in notes} == set(MEMBERS)
 
 
-def posts(name: str, board: list[dict]) -> bool:
-    """What detective() above replies to this board: does it write?"""
-    mine = [n for n in board if n["by"] == name]
-    if any(n["note"].startswith("Cal") for n in mine):
-        return False
-    if {n["by"] for n in board} == {"Pip", "Quinn", "Rae"}:
-        return True
-    return not mine
-
-
-def test_no_detective_is_sent_a_board_without_its_own_note(tmp_path):
-    """It has no memory but the board: a board without its last note would
-    make it write that note again."""
+def test_no_mind_is_asked_twice_about_the_same_board(tmp_path):
+    """The promise, end to end: a mind is asked only when the board changed."""
     lab = office(tmp_path)
-    _, out, calls = run_office(lab, TEAM)
-    for name in ("Pip", "Quinn", "Rae"):
-        seen = [json.loads(c["user"])["board"] for c in calls if f"You are {name}" in c["when"]]
-        assert seen and seen[0] == [], (name, out)
-        for before, after in zip(seen, seen[1:]):
-            own = lambda b: sum(n["by"] == name for n in b)
-            assert own(after) == own(before) + posts(name, before), (name, before, after)
+    code, out, calls = run_office(lab, TEAM)
+    assert code == 0, out
+    for name in MEMBERS:
+        boards = [c["user"] for c in calls if f"You are {name}" in c["when"]]
+        assert len(boards) == len(set(boards)), f"{name}'s mind saw the same board twice"
+
+
+def test_show_prints_the_board_and_the_verdict(tmp_path):
+    lab = office(tmp_path)
+    code, out, _ = run_office(lab, TEAM)
+    assert code == 0, out
+    shown = subprocess.run([sys.executable, "show.py"], cwd=lab,
+                           capture_output=True, text=True, check=True).stdout
+    assert "VERDICT: cal" in shown
+    assert "Stale reads:" in shown
+
+
+def test_every_evidence_file_names_each_member_once():
+    for path in sorted((CAKE / "evidence").glob("*.jsonl")):
+        assert [line["to"] for line in lines_of(path)] == list(MEMBERS), path.name
+    assert (CAKE / "evidence.jsonl").read_text() == (CAKE / "evidence" / "clean.jsonl").read_text()

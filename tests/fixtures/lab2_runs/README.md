@@ -10,9 +10,8 @@
   Class 6 page calls them batches 1 to 3 of the same office, which is
   what they are.
 
-`course/IncidentRoom.html` quotes these runs and prints their rates;
-`tests/integration/test_incident_room_page.py` checks every quote and
-number against this file.
+`course/IncidentRoom.html` quoted these runs; it and its test were
+retired in December 2026, when Lab 2 moved to the cake room.
 
 `2026-10-30.jsonl`: 10 runs, `A log, one word`: Lab 2's Step 6 (b), Lena
 bounded to one cause from a list (`tests/e2e/incident_room_bounded_logs`),

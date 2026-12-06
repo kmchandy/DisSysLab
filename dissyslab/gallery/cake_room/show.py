@@ -8,9 +8,13 @@ board alone does not make obvious:
 
 - a **change of mind**: the writer suspects someone other than in their
   last note;
-- a **stale read**: other notes landed on the board while the writer was
-  thinking, so the note was written without them. The board records, on
-  every note, how many notes its writer had read ("read").
+- a **stale read**: other notes landed on the board between the writer's
+  read and its write, so the note was written without them. Every note
+  records "read": how many notes were on the board when its writer read
+  it.
+
+The verdict is Judy's last note. The board itself knows nothing about
+verdicts: Judy is a member like the detectives.
 """
 
 from __future__ import annotations
@@ -21,6 +25,7 @@ import textwrap
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+JUDGE = "Judy"
 
 
 def last_run(path: Path) -> dict:
@@ -31,34 +36,38 @@ def last_run(path: Path) -> dict:
 
 
 def show(run: dict) -> str:
-    board = run["board"]
-    out = [f"The board: {len(board)} notes, in the order they arrived.", ""]
+    notes = run["notes"]
+    out = [f"The board: {len(notes)} notes, in the order they were written.", ""]
     last: dict[str, str] = {}
     stale = 0
-    for note in board:
-        by, suspect = note["by"], note["suspect"]
+    for note in notes:
+        by, suspect = note["by"], note.get("suspect", "?")
         head = f"{note['n']:>2}. {by:<6} suspects {suspect}"
         marks = []
         if by in last and last[by] != suspect:
             marks.append(f"{by} changes: {last[by]} -> {suspect}")
-        if "read" in note and note["read"] < note["n"] - 1:
+        if note["read"] < note["n"] - 1:
             missed = list(range(note["read"] + 1, note["n"]))
             stale += 1
             which = f"note {missed[0]}" if len(missed) == 1 else f"notes {missed[0]}-{missed[-1]}"
-            marks.append(f"stale read: {which} landed while {by} was thinking")
+            marks.append(f"stale read: {which} landed after {by} read the board")
         last[by] = suspect
         out.append(head)
-        out += textwrap.wrap(note["note"], 72, initial_indent="      ", subsequent_indent="      ")
+        out += textwrap.wrap(str(note.get("note", "")), 72,
+                             initial_indent="      ", subsequent_indent="      ")
         out += [f"      [{m}]" for m in marks]
         out.append("")
-    out.append("Where each detective ended: " +
-               ", ".join(f"{by} {s}" for by, s in last.items()))
-    if board and "read" in board[0]:
-        out.append(f"Stale reads: {stale}")
+    out.append("Where each member ended: " +
+               (", ".join(f"{by} {s}" for by, s in last.items()) or "nobody wrote"))
+    out.append(f"Stale reads: {stale}")
+    verdicts = [n for n in notes if n["by"] == JUDGE]
+    if verdicts:
+        v = verdicts[-1]
+        out += ["", f"VERDICT: {v.get('suspect')}",
+                *textwrap.wrap(str(v.get("note", "")), 72,
+                               initial_indent="  ", subsequent_indent="  ")]
     else:
-        out.append("Stale reads: not recorded in this run")
-    out += ["", f"VERDICT: {run.get('culprit')}",
-            *textwrap.wrap(run.get("reason", ""), 72, initial_indent="  ", subsequent_indent="  ")]
+        out += ["", f"VERDICT: none ({JUDGE} never wrote one)"]
     return "\n".join(out)
 
 
@@ -71,4 +80,4 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv[1:]))
+    sys.exit(main(sys.argv[1:]))

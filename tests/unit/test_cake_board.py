@@ -24,7 +24,8 @@ from pathlib import Path
 
 import pytest
 
-BOARD = Path(__file__).resolve().parents[2] / "dissyslab" / "gallery" / "cake_room" / "roles" / "board.py"
+# The 20 November board, which Class 6 still describes; the gallery now has the generic one.
+BOARD = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "cake_room_v1" / "roles" / "board.py"
 EVIDENCE = [
     {"case": "cake", "kind": "door", "text": "door log"},
     {"case": "cake", "kind": "shop", "text": "receipts"},

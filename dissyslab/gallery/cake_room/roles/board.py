@@ -1,93 +1,74 @@
 """
 ---
-emits: the whiteboard: sends itself to the detectives whenever it changes, and gives the judge the board when nobody has more to say
+emits: a shared whiteboard with two operations, read and write; knows when the talking has stopped
 kind: author
-out: to (door | shop | fridge | judge), case, board
-out if to is door: evidence
-out if to is shop: evidence
-out if to is fridge: evidence
 ---
-Arguments: max_notes -- the most notes the board will take (default 12).
-After that it stops taking notes, so a run cannot go on for ever.
+Arguments: members -- the names of the agents that use the board, for
+example ["Pip", "Quinn", "Rae", "Judy"].
 
-The whiteboard. It does nothing on its own: it changes only when a
-detective writes on it, and whenever it changes, every detective who has
-not seen the change is sent the board as it is now. Nobody waits for
-anybody: other notes may arrive while a detective is still reading.
+A generic whiteboard. It knows nothing about any application: not cakes,
+not detectives, not verdicts. It is one agent with one inbox, so it
+handles one message at a time, and each operation is atomic.
 
-It receives two kinds of message on its one inbox: a piece of evidence
-from the source (it has "kind"), and a detective's reply to the board it
-was sent (it has "post").
+It receives three kinds of message, each with "op" and "from" (the name
+of the member that sent it):
 
-- When all three pieces of evidence are in, it sends each detective its
-  own evidence and the board, still empty.
-- A reply with "post": "yes" adds a note to the board. "post": "no"
-  changes nothing. A note records "read": how many notes were on the
-  board its writer read. If the note's "n" is more than "read" + 1,
-  other notes arrived while its writer was thinking: it wrote without
-  having read them.
-- After every reply, each detective who is not busy, and has not yet
-  seen a note someone else wrote, is sent the board as it is now.
-- A detective who is busy (it has a copy it has not answered) is not
-  sent another one. When its reply comes in, its note is on the board
-  first, then it gets the newest board if that has anything it has not
-  seen. A detective therefore never reads a board without its own last
-  note: it has no memory but the board, and a board that lagged behind
-  would make it write the same note again.
-- When no detective is busy, every one has read every note the others
-  wrote and had nothing more to add, so nothing will ever be written
-  again. Only then does the judge get the board.
+- {"op": "read", "from": X}: the board replies to X with every note,
+  the count n of notes written so far, and whether it has terminated:
+  {"to": X, "n": n, "notes": [...], "terminated": false}.
+- {"op": "write", "from": X, "read": m, ...}: the board adds a note,
+  number n + 1, with "by": X, "read": m (how many notes X had read when it
+  wrote), and every other field of the message (the note itself).
+- {"op": "nothing", "from": X, "read": m}: X read the board after m
+  writes and had nothing to add. The board records that, and nothing
+  else changes: "nothing" is not a note and does not change n.
 
-If a detective's call fails (the model service errors), its reply never
-comes back, it stays busy, and the run ends with no verdict.
+Termination. The board has terminated when every member's last
+"nothing" was about the board as it is now: for every member X, X's last
+"nothing" had "read" equal to n. Then every member has read every note
+and had nothing to add, no member is about to write (one that was would
+have read an older board), and a member that said "nothing" about a board
+says it again if it reads the same board again (each member promises
+that). So nothing will ever be written again. The board then sends the
+final board to the report, {"to": "report", "n": n, "notes": [...]}, and
+every later read says "terminated": true.
+
+The board never sends anything it was not asked for, except the report.
 """
-
-DETECTIVES = {"door": "Pip", "shop": "Quinn", "fridge": "Rae"}
-
-
-def step(item, state, settings):
-    """(messages to send, new state). All of the board's logic is here."""
-    if "post" not in item:  # a piece of evidence
-        state["evidence"][item["kind"]] = item["text"]
-        state["case"] = item["case"]
-        if len(state["evidence"]) < len(DETECTIVES):
-            return [], state
-        return [send(d, state) for d in DETECTIVES], state
-
-    # A detective's reply: it still carries "to", saying who it was.
-    state["busy"].remove(item["to"])
-    if item["post"] == "yes" and len(state["board"]) < settings["max_notes"]:
-        state["board"].append({"n": len(state["board"]) + 1,
-                               "by": DETECTIVES[item["to"]],
-                               "read": state["seen"][item["to"]],
-                               "note": item["note"], "suspect": item["suspect"]})
-    out = [send(d, state) for d in DETECTIVES
-           if d not in state["busy"] and has_news(d, state)]
-    if not state["busy"]:
-        out.append({"to": "judge", "case": state["case"], "board": list(state["board"])})
-    return out, state
-
-
-def has_news(d, state):
-    """Has someone other than d written since d was last sent the board?"""
-    return any(n["n"] > state["seen"][d] and n["by"] != DETECTIVES[d]
-               for n in state["board"])
-
-
-def send(d, state):
-    """The board as it is now, for detective d, who is busy until it replies."""
-    state["busy"].add(d)
-    state["seen"][d] = len(state["board"])
-    return {"to": d, "case": state["case"], "evidence": state["evidence"][d],
-            "board": list(state["board"])}
 
 
 class Board:
-    def __init__(self, max_notes=12):
-        self.settings = {"max_notes": max_notes}
-        self.state = {"case": None, "evidence": {}, "board": [],
-                      "busy": set(), "seen": {d: 0 for d in DETECTIVES}}
+    def __init__(self, members):
+        if not members or not all(isinstance(m, str) for m in members):
+            raise TypeError("members= is a list of names, e.g. [\"Pip\", \"Quinn\"]")
+        self.members = list(members)
+        self.notes = []          # the board
+        self.nothing = {}        # member -> the n of the board it last said "nothing" about
+        self.terminated = False
 
     def __call__(self, item):
-        out, self.state = step(item, self.state, self.settings)
-        return out
+        op, who = item.get("op"), item.get("from")
+        if who not in self.members:
+            raise ValueError(f"{who!r} is not a member of this board: {self.members}")
+        n = len(self.notes)
+
+        if op == "read":
+            return [{"to": who, "n": n, "notes": list(self.notes),
+                     "terminated": self.terminated}]
+
+        if op == "write":
+            if self.terminated:
+                raise ValueError(f"{who} wrote after the board terminated; "
+                                 "a member broke its promise")
+            note = {k: v for k, v in item.items() if k not in ("op", "from", "send", "read")}
+            self.notes.append({"n": n + 1, "by": who, "read": item.get("read", 0), **note})
+            return []
+
+        if op == "nothing":
+            self.nothing[who] = item.get("read", 0)
+            if not self.terminated and all(self.nothing.get(m) == n for m in self.members):
+                self.terminated = True
+                return [{"to": "report", "n": n, "notes": list(self.notes)}]
+            return []
+
+        raise ValueError(f"unknown op {op!r}: a board does read, write and nothing")
