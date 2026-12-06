@@ -79,11 +79,31 @@
 <h1>The cake room: a shared whiteboard</h1>
 <p class="lead">In Lab 1 every agent received only the messages its
 connections carried to it. This lab shows a different way for agents to
-work together: a <b>shared whiteboard</b>. Every agent reads everything
-every other agent wrote, and builds on it.</p>
-<p class="lead">That makes a team able to solve problems that no member
-could solve alone. It also makes the team harder to predict: what each
-agent writes depends on what the others wrote first.</p>
+work together: <b>shared whiteboards</b>.
+</p>
+<p class="lead">
+A whiteboard has two primitive operations: read and write. The
+read operation returns the current contents of the whiteboard, 
+and the write operation adds a note to the whiteboard.
+In some types of whiteboards a write operation can rewrite the entire contents
+of the whiteboard.
+In this lab, however, we use a whiteboard where a write operation adds a note which
+includes the identity of the agent that wrote it. 
+The number of notes on the whiteboard may grow as execution proceeds.
+</p>
+<p class="lead">
+Each agent reads and writes the whiteboard based on the agent's own schedule. 
+An agent may write the whiteboard multiple times before another agent reads it. 
+</p>
+
+<p class="lead">Controlling the behavior of a multi-agent app is easier
+  when communication is through a structured network that is designed specifically
+  for the app. The messages that each agent receives can be monitored 
+  and controlled by the network. In a shared whiteboard any agent can 
+  read any note that any other agent has written. (You can write a structured app
+  using a shared whiteboard by having agents read and write notes 
+  in a structured way.)
+</p>
 <div class="facts"><span>About 2 hours</span><span>Needs: Lab 1 done,
 and your Anthropic key</span><span>Cost: a few hundred model calls; start small</span></div>
 
