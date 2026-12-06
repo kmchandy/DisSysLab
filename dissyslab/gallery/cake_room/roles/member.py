@@ -18,9 +18,10 @@ router after it (on "send") delivers it.
 
 What it receives, and what it does:
 
-- Its private information, once, at the start ({"evidence": ...}). If
-  there is some, it asks its mind for a first note. If there is none (the
-  judge), it says "nothing" about the empty board and sets its alarm.
+- Its private information, once, at the start ({"evidence": ...}, which
+  may be empty, as the judge's is). It asks its mind about the empty
+  board. The reply is a first note or "nothing", so every member writes
+  at least once.
 - Its mind's reply (it has "post"). If "post" is "yes", and it has
   written fewer than max_notes notes, it writes the note on the board;
   otherwise it says "nothing". Either way it says which board it was
@@ -68,9 +69,7 @@ class Member:
             return self._board_read(item)
         if "evidence" in item:                   # its information, at the start
             self.evidence = item["evidence"]
-            if self.evidence:
-                return [self._ask_mind([])]
-            return [self._nothing(0), self._alarm()]
+            return [self._ask_mind([])]
         raise ValueError(f"{self.name} cannot tell what this message is: {sorted(item)}")
 
     def _mind_replied(self, item):

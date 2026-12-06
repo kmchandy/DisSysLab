@@ -284,7 +284,9 @@ thinking first writes first.</p>
 <p class="where">Four rules, each there for a reason</p>
 <ol>
   <li><b>The start.</b> The board is empty. Each agent is sent its own
-      evidence, once (Judy gets none).</li>
+      evidence, once (Judy gets none). It asks its LLM about the empty
+      board and writes either its first note or &ldquo;nothing&rdquo;, so
+      every agent writes at least once.</li>
   <li><b>Reading and writing.</b> When its alarm wakes it, an agent reads.
       If someone else has written a note it has not seen, it asks its LLM,
       and writes a note if the LLM has something to add.</li>

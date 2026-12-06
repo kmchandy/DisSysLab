@@ -96,6 +96,16 @@ def test_a_member_that_never_reported_holds_termination():
     assert b({"op": "read", "from": "A"})[0]["terminated"] is False
 
 
+def test_every_member_starts_by_asking_its_mind_even_with_no_evidence():
+    """No special case for an empty start: the mind's reply is the first write."""
+    for evidence in ("", "door log"):
+        m = Member(name="Judy")
+        assert [o["send"] for o in m({"to": "Judy", "evidence": evidence})] == ["mind"]
+        out = m({"post": "no", "suspect": "unknown", "note": ""})
+        assert out == [{"send": "board", "op": "nothing", "from": "Judy", "read": 0},
+                       {"send": "alarm", "wake_me_in": 2}]
+
+
 def test_strangers_and_writes_after_termination_are_refused():
     b = Board(members=["A"])
     with pytest.raises(ValueError, match="not a member"):
