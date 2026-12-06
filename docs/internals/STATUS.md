@@ -91,7 +91,7 @@ branches and pull requests, see [CONTRIBUTING.md](../../CONTRIBUTING.md)).
   every run ended by itself in about 18 s with 12 model calls; with the
   first `judge.md` Judy never wrote a verdict (the detectives hedged), so
   her rule was loosened, and runs 2 and 3 gave Cal. Step 2's example table
-  is still from the 20 November board (marked TODO on the page). **Class 6 is
+  is run 2, checked against the trace by `tests/integration/test_lab2_page.py`. **Class 6 is
   `course/Whiteboard.html`**: its board sections describe the new board;
   its run sections (4–6) are the 20 November traces, marked as such, and
   are checked against `tests/fixtures/cake_room_v1/`. The incident-room

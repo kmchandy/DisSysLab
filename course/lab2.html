@@ -344,21 +344,25 @@ note by note:</p>
 <pre>python show.py</pre>
 
 <h3>What you will see</h3>
-<!-- TODO (Mani): replace this table with a run of the new office (read/write board,
-     Judy as a member); this one is from the 20 November board. -->
 <p>Here is one run on <code>claude-haiku-5-5</code>, with each note cut to
-its gist. Yours will not be the same: that is Step 3.</p>
+its gist. It made 12 model calls and took about 17 seconds. Yours will not
+be the same: that is Step 3.</p>
 <table class="run">
   <tr><th>#</th><th>By</th><th>Suspects</th><th>Gist</th><th>show.py marks</th></tr>
   <tr><td class="n">1</td><td>Quinn</td><td>unknown</td><td>The shoe-shop camera clears Ben.</td><td></td></tr>
-  <tr><td class="n">2</td><td>Pip</td><td>unknown</td><td>The door log clears Dee.</td><td class="mk">stale read: note 1</td></tr>
-  <tr><td class="n">3</td><td>Rae</td><td>unknown</td><td>The garden camera clears Ann.</td><td class="mk">stale read: notes 1&ndash;2</td></tr>
-  <tr><td class="n">4</td><td>Quinn</td><td>unknown</td><td>Read Pip: Dee is out too. Ann or Cal.</td><td class="mk">stale read: note 3</td></tr>
-  <tr><td class="n">5</td><td>Pip</td><td>unknown</td><td>Read Quinn: Ben is out, &ldquo;if it holds&rdquo;. Ann or Cal.</td><td class="mk">stale read: notes 3&ndash;4</td></tr>
-  <tr><td class="n">6</td><td>Rae</td><td class="cal">cal</td><td>Read both: each of the other three is cleared.</td><td class="mk">changes its mind; stale read: notes 4&ndash;5</td></tr>
-  <tr><td class="n">7</td><td>Quinn</td><td class="cal">cal</td><td>Read Rae: &ldquo;my earlier note &hellip; is superseded.&rdquo;</td><td class="mk">changes its mind; stale read: notes 5&ndash;6</td></tr>
-  <tr><td class="n">8</td><td>Pip</td><td class="cal">cal</td><td>&ldquo;I had not yet read Rae&rsquo;s note.&rdquo; Cal, by elimination.</td><td class="mk">changes its mind; stale read: notes 6&ndash;7</td></tr>
+  <tr><td class="n">2</td><td>Rae</td><td>unknown</td><td>The garden camera clears Ann.</td><td class="mk">stale read: note 1</td></tr>
+  <tr><td class="n">3</td><td>Pip</td><td>unknown</td><td>The door log clears Dee.</td><td class="mk">stale read: notes 1&ndash;2</td></tr>
+  <tr><td class="n">4</td><td>Judy</td><td class="cal">cal</td><td>Verdict: Ben, Ann and Dee are each ruled out; Cal took it.</td><td></td></tr>
+  <tr><td class="n">5</td><td>Quinn</td><td class="cal">cal</td><td>Ann and Dee are cleared too; Cal is the only suspect left.</td><td class="mk">changes its mind; stale read: note 4</td></tr>
+  <tr><td class="n">6</td><td>Rae</td><td class="cal">cal</td><td>Combining the board with my camera: only Cal is left.</td><td class="mk">changes its mind; stale read: notes 4&ndash;5</td></tr>
+  <tr><td class="n">7</td><td>Pip</td><td class="cal">cal</td><td>&ldquo;New notes change things.&rdquo; Cal, tentatively.</td><td class="mk">changes its mind; stale read: notes 4&ndash;6</td></tr>
 </table>
+<p><b>Verdict: Cal.</b> Judy wrote it as note 4, as soon as all three
+pieces of evidence were on the board, before any detective had named Cal.
+Each detective then reached Cal by reading the other two, without having
+read Judy's note: notes 5 to 7 were all written from the board as it was
+after note 3. Every detective started at <code>unknown</code>, and you can
+point to the note where each one changed its mind.</p>
 
 <h3>The two marks</h3>
 <ul>

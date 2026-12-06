@@ -363,8 +363,8 @@ Short version; the sections above give the reasons.
 the board's rules now describe reading and writing, Judy as a member and
 termination; Rae's row says the garden camera; "nothing" is followed by a
 note only after the board has changed; a stale read is measured from when
-the writer read the board. Still from the 20 November board, until Mani's
-runs replace it: the example run and its numbers in Step 2.
+the writer read the board. Step 2's example run is run 2 of the 6 December traces
+(`course/lab2/traces/2026-12-06/`).
 
 ## Evidence so far (the 20 November board)
 
