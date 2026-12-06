@@ -134,14 +134,15 @@ taken by one of four people: <b>Ann</b>, <b>Ben</b>, <b>Cal</b> or
       <td></td><td></td><td></td><td class="out">cleared</td></tr>
   <tr><td><b>Quinn</b> <span class="ev">(receipts)</span></td>
       <td></td><td class="out">cleared</td><td></td><td></td></tr>
-  <tr><td><b>Rae</b> <span class="ev">(fridge notes)</span></td>
+  <tr><td><b>Rae</b> <span class="ev">(garden camera)</span></td>
       <td class="out">cleared</td><td></td><td></td><td></td></tr>
   <tr class="board"><td>All three together</td>
       <td>cleared</td><td>cleared</td><td class="left">Cal</td><td>cleared</td></tr>
 </table>
 
-<p>A fourth agent, <b>Judy</b> the judge, 
-reads what the detectives wrote and attempts to identify the culprict.
+<p>A fourth agent, <b>Judy</b> the judge, has no evidence. She reads the
+board like the detectives, and when she can identify the culprit she
+writes her verdict on it, as a note.
 </p>
 
 
@@ -149,7 +150,7 @@ reads what the detectives wrote and attempts to identify the culprict.
 <figure class="pic">
   <div class="scroll">
   <svg viewBox="0 0 800 330" role="img"
-       aria-label="Each detective gets one piece of evidence. Detectives write notes on the shared whiteboard and read all of it. Whenever the board changes it is sent to the detectives; when the talking stops, the judge reads only the board and gives the verdict.">
+       aria-label="Each detective gets one piece of evidence. The detectives and the judge each read the shared whiteboard when they choose, and write notes on it. The judge has no evidence; her verdict is a note on the board.">
     <defs>
       <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
         <path d="M0,0 L10,5 L0,10 z" fill="#6f7583"/>
@@ -180,8 +181,8 @@ reads what the detectives wrote and attempts to identify the culprict.
       <text class="t" x="34" y="164">Shop receipts</text>
       <text class="s" x="34" y="184">Ben: shoe shop, 2–5</text>
       <rect x="20" y="240" width="170" height="58" rx="8" fill="#fff" stroke="#ddd8cd"/>
-      <text class="t" x="34" y="264">Fridge notes</text>
-      <text class="s" x="34" y="284">Camera: Ann in garden, 2–5</text>
+      <text class="t" x="34" y="264">Garden camera</text>
+      <text class="s" x="34" y="284">Ann in the garden, 2–5</text>
     </g>
 
     <!-- evidence -> detectives -->
@@ -227,41 +228,63 @@ reads what the detectives wrote and attempts to identify the culprict.
       <text class="s" x="466" y="283">run to run.</text>
     </g>
 
-    <!-- board -> judge -> verdict -->
-    <line x1="632" y1="169" x2="668" y2="169" stroke="#6f7583" stroke-width="1.5" marker-end="url(#ah)"/>
+    <!-- judge <-> board: write (upper, teal), read (lower, grey) -->
+    <line x1="668" y1="162" x2="636" y2="162" stroke="#00947d" stroke-width="1.8" marker-end="url(#ahT)"/>
+    <line x1="636" y1="178" x2="668" y2="178" stroke="#6f7583" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ah)"/>
     <rect x="672" y="144" width="110" height="50" rx="10" fill="rgba(0,148,125,.08)" stroke="#00947d" stroke-width="2"/>
     <text class="t b" x="727" y="174" text-anchor="middle">Judy</text>
-    <line x1="727" y1="194" x2="727" y2="236" stroke="#6f7583" stroke-width="1.5" marker-end="url(#ah)"/>
-    <rect x="672" y="240" width="110" height="44" rx="8" fill="#f3f1ec" stroke="#2f3d55" stroke-width="1.5"/>
-    <text class="t" x="727" y="267" text-anchor="middle">verdict</text>
+    <text class="s" x="727" y="216" text-anchor="middle">no evidence;</text>
+    <text class="s" x="727" y="233" text-anchor="middle">her verdict</text>
+    <text class="s" x="727" y="250" text-anchor="middle">is a note</text>
 
     <!-- key -->
     <line x1="236" y1="320" x2="266" y2="320" stroke="#00947d" stroke-width="1.8" marker-end="url(#ahT)"/>
     <text class="s" x="272" y="324">writes a note</text>
     <line x1="376" y1="320" x2="406" y2="320" stroke="#6f7583" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ah)"/>
-    <text class="s" x="412" y="324">the board, sent whenever it changes</text>
+    <text class="s" x="412" y="324">reads the board, when it chooses</text>
   </svg>
   </div>
   <figcaption>The evidence on the left is private: each detective sees only
-  its own. The board in the middle is shared: whenever it changes, it is
-  sent to the detectives. Judy sees only the board, and only at the end.
-  The notes shown are one possible run.</figcaption>
+  its own. The board in the middle is shared: every agent, Judy included,
+  reads it when it chooses and writes notes on it. Nobody is sent the board
+  when it changes. The notes shown are one possible run.</figcaption>
 </figure>
 
 
 <ol>
-  <li><b>Initially</b> The whiteboard is empty and
+  <li><b>Initially.</b> The whiteboard is empty, and
     each agent is sent its initial information
-    (i.e. the evidence available to the detective).
+    (the evidence available to the detective; Judy gets none).
   </li>
-  <li><b>Agent actions:</b>
-    An agent reads and writes the whiteboard at arbitrary times.
+  <li><b>Agent actions.</b>
+    Each agent reads and writes the whiteboard on its own schedule: an
+    alarm wakes it, and it reads the board. A read returns every note on
+    the board and how many notes have been written.
   </li>
   <li><b>Nothing new.</b> An agent that reads the board and has nothing
-      to add writes "nothing". This is helpful for termination detection.
-      Note that an agent may write "nothing" and later add a note with
-      information.
+      to add writes &ldquo;nothing&rdquo;, saying how many notes were on the
+      board it read. An agent that has written &ldquo;nothing&rdquo; adds
+      a note again only after the board has changed. If the board does not
+      change after an agent X writes &ldquo;nothing&rdquo;, then
+      X will never write again.
     </li>
+  <li><b>When communication stops.</b> The board keeps track of
+      whether it has <i>terminated</i>. Initially it has not <i>terminated</i>. 
+      A board detects that communication has terminated when every agent
+      has written &ldquo;nothing&rdquo; since the board last changed. 
+      An agent that reads &ldquo;not terminated&rdquo; sets its
+      alarm and reads again later when the alarm wakes the agent up. 
+      An agent that reads &ldquo;terminated&rdquo;
+      does not set its alarm and will remain idle forever.
+  </li>
+  <li>
+    <b>Protection from computations that don't terminate</b>
+    Your whiteboard, in some other example, may not terminate.
+    For example two agents may keep writing notes that contradict each other
+    for ever. To protect the model from being called forever (and paying
+    for LLM usage forever), the whiteboard will terminate after 
+    each agent has written N notes, for some constant N.
+  </li>
 </ol>
 
 
@@ -304,38 +327,13 @@ its gist. Yours will not be the same: that is Step 3.</p>
   <tr><td class="n">7</td><td>Quinn</td><td class="cal">cal</td><td>Read Rae: &ldquo;my earlier note &hellip; is superseded.&rdquo;</td><td class="mk">changes its mind; stale read: notes 5&ndash;6</td></tr>
   <tr><td class="n">8</td><td>Pip</td><td class="cal">cal</td><td>&ldquo;I had not yet read Rae&rsquo;s note.&rdquo; Cal, by elimination.</td><td class="mk">changes its mind; stale read: notes 6&ndash;7</td></tr>
 </table>
-<p>Verdict: <b>Cal</b>. Every detective started at <code>unknown</code>,
-and every one reached Cal only after reading the others. That is the
-collaboration this lab is about, and you can point to the exact note
-where it happened for each detective.</p>
 
-<h3>The two marks</h3>
-<ul>
-  <li><b>Changes its mind.</b> The detective suspects someone other than in
-      its last note. Look at what it had read in between: that is what
-      changed it.</li>
-  <li><b>Stale read.</b> Every note records <code>read</code>: how many
-      notes were on the board when its writer was sent it. If notes landed
-      after that, while the detective was still thinking, it wrote without
-      them. In the run above, seven of eight notes are stale. The three
-      detectives think at the same time and a model call takes seconds, so
-      the board nearly always moves on while someone is writing. Nobody
-      waits; that is the price of not waiting.</li>
-</ul>
+
 
 <div class="hands"><b>Hand in, for your run.</b>
 <ol style="margin:8px 0 0">
   <li>Paste the output of <code>python show.py</code>.</li>
-  <li>For each detective, the note where it first names Cal (or say that it
-      never does). Which notes had it read by then, and which one made the
-      difference?</li>
-  <li>One stale read: what did its writer miss, and did that matter? Did
-      the detective put it right in a later note?</li>
-  <li>If Judy did not say Cal: find the note that brought in the doubt, and
-      follow it across the board to Judy&rsquo;s reason. A whiteboard carries
-      one detective&rsquo;s doubt to everyone, the judge included.</li>
-  <li>Your predictions from Step 1, marked right or wrong, with a sentence
-      on each wrong one.</li>
+  <li>Write your own example of a multi-agent app that uses a whiteboard</li>
 </ol></div>
 
 <footer>DisSysLab &middot; <a href="index.html">course index</a> &middot;
