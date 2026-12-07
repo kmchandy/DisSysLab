@@ -40,6 +40,7 @@ from dissyslab.agents.synchronizer import SynchronizerAgent
 from dissyslab.office.frontmatter import read_front_matter
 from dissyslab.office.model import Connection, Declaration, OfficeFile
 from dissyslab.office.resolve import Found, resolve_office
+from dissyslab.office.load import load_office
 from dissyslab.office.syntax import parse_office_file
 from dissyslab.runtime.agent import Agent
 from dissyslab.runtime.network import Network
@@ -454,7 +455,7 @@ def build_office(office_dir: Path) -> Network:
     """
     office_dir = office_dir.resolve()
     with inside(office_dir):
-        office = parse_office_file(office_dir / "office.md")
+        office = load_office(office_dir)
         if office.inputs or office.outputs:
             raise BuildError(
                 f"{office_dir.name} has inputs: or outputs:, so it is meant to sit inside "

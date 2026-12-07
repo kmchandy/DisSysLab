@@ -1,4 +1,5 @@
-"""The generic whiteboard (Lab 2): board.py and member.py, with scripted minds.
+"""The generic whiteboard (Lab 2): the built-in roles whiteboard and whiteboard_member,
+with scripted minds.
 
 The board has two operations, read and write, plus "nothing", and detects
 termination: every member's last "nothing" was about the board as it is
@@ -27,7 +28,7 @@ from pathlib import Path
 
 import pytest
 
-ROLES = Path(__file__).resolve().parents[2] / "dissyslab" / "gallery" / "cake_room" / "roles"
+ROLES = Path(__file__).resolve().parents[2] / "dissyslab" / "roles"
 
 
 def load(name):
@@ -37,8 +38,8 @@ def load(name):
     return module
 
 
-Board = load("board").Board
-Member = load("member").Member
+Board = load("whiteboard").Board
+Member = load("whiteboard_member").Member
 
 
 # ── The board alone ────────────────────────────────────────────────────────
@@ -96,14 +97,23 @@ def test_a_member_that_never_reported_holds_termination():
     assert b({"op": "read", "from": "A"})[0]["terminated"] is False
 
 
-def test_every_member_starts_by_asking_its_mind_even_with_no_evidence():
+def test_every_member_starts_by_asking_its_mind_even_with_nothing_initial():
     """No special case for an empty start: the mind's reply is the first write."""
-    for evidence in ("", "door log"):
-        m = Member(name="Judy")
-        assert [o["send"] for o in m({"to": "Judy", "evidence": evidence})] == ["mind"]
-        out = m({"post": "no", "suspect": "unknown", "note": ""})
+    for initial in ("", "door log"):
+        m = Member(name="Judy", initial=initial)
+        [ask] = m({"signal": "start"})
+        assert ask == {"send": "mind", "initial": initial, "board": [], "belief": {}}
+        out = m({**ask, "post": "no", "suspect": "unknown", "note": ""})
         assert out == [{"send": "board", "op": "nothing", "from": "Judy", "read": 0},
                        {"send": "alarm", "wake_me_in": 2}]
+
+
+def test_the_mind_reply_minus_its_question_is_the_note():
+    m = Member(name="Pip", initial="door log")
+    [ask] = m({"signal": "start"})
+    out = m({**ask, "post": "yes", "suspect": "cal", "note": "Dee is cleared."})
+    assert out[0] == {"send": "board", "op": "write", "from": "Pip", "read": 0,
+                      "suspect": "cal", "note": "Dee is cleared."}
 
 
 def test_strangers_and_writes_after_termination_are_refused():
@@ -125,7 +135,8 @@ class Office:
         self.rng = rng
         self.names = list(minds)
         self.board = Board(members=self.names)
-        self.members = {n: Member(name=n, every=1, max_notes=max_notes) for n in self.names}
+        self.members = {n: Member(name=n, initial=evidence.get(n, ""), polling_interval=1,
+                                  max_notes=max_notes) for n in self.names}
         self.minds = minds
         self.channels: dict[tuple[str, str], deque] = {}
         self.alarms: dict[str, bool] = {n: False for n in self.names}   # timer set?
@@ -133,7 +144,7 @@ class Office:
         self.reports: list[dict] = []
         self.mind_calls = {n: 0 for n in self.names}
         for n in self.names:
-            self.put(("init", n), {"to": n, "evidence": evidence.get(n, "")})
+            self.put(("start", n), {"signal": "start"})
 
     def put(self, edge, msg):
         self.channels.setdefault(edge, deque()).append(msg)

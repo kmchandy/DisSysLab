@@ -99,19 +99,21 @@ def test_every_quotation_is_real():
 
 
 def test_the_limit_on_notes_is_the_members():
-    """Section 3 states each agent's limit; it is member.py's default, and
-    the board the page describes is the generic one in the gallery."""
+    """Section 3 states each agent's limit; it is the built-in member's
+    default, and the cake room's members are the four the page names."""
     import inspect
 
-    roles = REPO / "dissyslab" / "gallery" / "cake_room" / "roles"
-    spec = importlib.util.spec_from_file_location("cake_member", roles / "member.py")
+    from dissyslab.office.whiteboard import SETTINGS, parse_whiteboard_file
+
+    spec = importlib.util.spec_from_file_location(
+        "wb_member", REPO / "dissyslab" / "roles" / "whiteboard_member.py")
     member = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(member)
     limit = inspect.signature(member.Member).parameters["max_notes"].default
-    words = {5: "5"}
-    assert f"each agent writes at most {words[limit]} notes" in TEXT
-    office = (roles.parent / "office.md").read_text(encoding="utf-8")
-    assert 'board(members=["Pip", "Quinn", "Rae", "Judy"])' in office
+    assert limit == SETTINGS["max_notes"] == 5
+    assert f"each agent writes at most {limit} notes" in TEXT
+    cake = REPO / "dissyslab" / "gallery" / "cake_room" / "whiteboard.md"
+    assert [m.name for m in parse_whiteboard_file(cake)] == ["Pip", "Quinn", "Rae", "Judy"]
 
 
 #: Quotations from published accounts (blockquote class="src"), each with

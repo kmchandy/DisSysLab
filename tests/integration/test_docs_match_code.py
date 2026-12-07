@@ -370,13 +370,14 @@ def _catalogue_names() -> set[str]:
 
 def _shipped_offices() -> set[str]:
     """Every office a student can reach, by the same rule the CLI uses:
-    a folder directly under ``dissyslab/gallery/`` with an ``office.md``
-    (``cli._find_packaged_office``). The offices nested inside
+    a folder directly under ``dissyslab/gallery/`` with an ``office.md`` or
+    a ``whiteboard.md`` (``cli._find_packaged_office``). The offices nested inside
     ``org_two_office_news`` are parts of it, not offices of the gallery.
     """
     import dissyslab.gallery as gallery
     root = Path(gallery.__file__).parent
-    return {c.name for c in root.iterdir() if (c / "office.md").is_file()}
+    from dissyslab.office.load import is_app
+    return {c.name for c in root.iterdir() if is_app(c)}
 
 
 def test_catalogue_matches_the_gallery():

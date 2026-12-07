@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab 2 · The cake room: a shared whiteboard</title>
+<title>Lab 2 · Your own whiteboard app</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
@@ -76,7 +76,7 @@
 <div class="wrap">
 
 <div class="kicker">DisSysLab &middot; Lab 2</div>
-<h1>The cake room: a shared whiteboard</h1>
+<h1>Your own whiteboard app</h1>
 <p class="lead">In Lab 1 every agent received only the messages its
 connections carried to it. This lab shows a different way for agents to
 work together: <b>shared whiteboards</b>.
@@ -105,10 +105,15 @@ An agent may write the whiteboard multiple times before another agent reads it.
   and controlled by the network. In a shared whiteboard any agent can 
   read any note that any agent has written at any time.
 </p>
+<p class="lead">You start with a small example, the cake room, to see a
+whiteboard app run. The lab itself is Step 3: <b>a whiteboard app of your
+own</b>. A whiteboard app is one short file naming its members, and one
+prompt for each member; the board, and everything each member does with
+it, is built in.</p>
 <div class="facts"><span>About 2 hours</span><span>Needs: Lab 1 done,
 and your Anthropic key</span><span>Cost: a few hundred model calls; start small</span></div>
 
-<h2>Step 1 of the lab &middot; Detective agents solve a case</h2>
+<h2>Step 1 &middot; An example: detectives solve a case</h2>
 <p class="where">The problem</p>
 
 <p>A cake vanished from the kitchen between 3 and 4 this afternoon. It was
@@ -287,68 +292,63 @@ writes her verdict on it, as a note.
     for LLM usage forever), each agent writes at most N notes, for some
     constant N. After its N-th note the agent only ever writes
     &ldquo;nothing&rdquo;, and does not call its model again, so the
-    board is sure to terminate. N is set for each agent in the office
-    file, <code>member(name="Pip", max_notes=5)</code>; the default is 5.
+    board is sure to terminate. N is set for each agent in
+    <code>whiteboard.md</code>, for example
+    <code>Pip: door_detective(initial="...", max_notes=5)</code>; the default
+    is 5.
   </li>
 </ol>
 
-<h3>How each agent is built</h3>
-<p>Every agent on the board, Judy included, is built the same way, from
-three pieces:</p>
-<ul>
-  <li><b>A Python agent</b> (<code>roles/member.py</code>) that keeps the
-      agent's state: its evidence, the last board it read, its own last
-      note, how many notes it has written. It decides when to read, when to
-      write, when to say &ldquo;nothing&rdquo; and when to stop.</li>
-  <li><b>Its own LLM agent</b>, its <i>mind</i> (for Pip,
-      <code>roles/door_detective.md</code>): an ordinary English role. It
-      gets JSON (the evidence, the board, the agent's last note) and returns
-      JSON (whether to write, whom it suspects, the note). It remembers
-      nothing between calls.</li>
-  <li><b>Its own alarm</b>, which wakes it every two seconds to read the
-      board.</li>
-</ul>
-<p>The Python agent asks its mind only when someone else has written a
-note it has not seen. That is what makes rule 3 true: after
-&ldquo;nothing&rdquo;, an agent writes again only once the board has
-changed. A language model could not promise that; a few lines of Python
-can. The board itself (<code>roles/board.py</code>) knows nothing about
-cakes: the same board works for any team.</p>
+<h3>The whole app is one file, and one prompt per agent</h3>
+<p>This is the cake room's <code>whiteboard.md</code>, with the evidence
+shortened:</p>
+<pre>members:
+    Pip:   door_detective(initial="Kitchen door key-card log ... Dee: no entries ...")
+    Quinn: shop_detective(initial="Receipts from the shops in town ... Ben, paid 3:30 ...")
+    Rae:   garden_detective(initial="Garden camera ... Ann is in every frame ...")
+    Judy:  judge</pre>
+<p>Each line is one agent: its <b>name</b>, its <b>mind</b> (the English
+role in <code>roles/</code> that decides what it writes), and its
+<b>initial value</b> (<code>initial=</code>, what only that agent knows
+at the start; Judy has none). Two settings are optional:
+<code>polling_interval</code>, the seconds between reads of the board
+(default 2), and <code>max_notes</code>, the N of rule 5 (default 5).</p>
 
+<p>A mind is an ordinary English role, like the ones you wrote in Lab 1.
+It gets JSON and returns JSON, and remembers nothing between calls. It
+gets <code>initial</code>, the <code>board</code> (every note, in the
+order written) and <code>belief</code> (its own agent's last note), and
+returns <code>post</code> (yes to write a note, no to write
+&ldquo;nothing&rdquo;) and the fields of its note. Here, the note's fields
+are <code>suspect</code> and <code>note</code>; in your app they are
+whatever you choose.</p>
 
-<div class="hands"><b>Before you run anything, write down your predictions.</b>
-<ol style="margin:8px 0 0">
-  <li>In its first note, whom will each detective name? Does it matter
-      whether another note is already on the board when it writes?</li>
-  <li>Will all three detectives end up naming Cal? How many notes will the
-      board hold when the talking stops?</li>
-  <li>If you ran the office ten times, would the board fill up in the same
-      order? Would Judy give the same verdict every time?</li>
-</ol>
-You will check these in Steps 2 and 3. Keep them: a wrong prediction you
-can explain is worth more in your write-up than a right one you cannot.</div>
+<p>Everything else is built in, the same for every whiteboard app. Each
+agent is a small Python agent with its own state and its own alarm,
+which reads the board when its alarm wakes it and asks its mind only
+when someone else has written a note it has not seen. That is what makes
+rule 3 true: a language model could not promise it; a few lines of
+Python can. The board knows nothing about cakes. To see the office your
+<code>whiteboard.md</code> becomes, agent by agent and connection by
+connection:</p>
+<pre>dsl expand .</pre>
 
-<h2>Step 2 &middot; Run it once</h2>
-<p class="where">Under a minute to run; twenty minutes to read</p>
+<h2>Step 2 &middot; Run the example</h2>
+<p class="where">Under a minute to run; fifteen minutes to read</p>
 
-<p>Copy the office into a folder of your own, check it, and run it:</p>
+<p>Copy the example into a folder of your own, check it, and run it:</p>
 <pre>dsl init cake_room lab2
 cd lab2
 dsl doctor .
-dsl run .</pre>
-<p><code>dsl doctor .</code> checks the office and your key; it should end
-<code>Ready to run.</code></p>
-<p>A run makes a few model calls per agent and takes under a minute:
-each agent reads the board every two seconds, and asks its model only
-when there is something new. When the board terminates, the whole board,
-Judy's verdict included, goes to <code>report.jsonl</code>. To read it
-note by note:</p>
-<pre>python show.py</pre>
+dsl run .
+python show.py</pre>
+<p><code>dsl doctor .</code> checks the app and your key; it should end
+<code>Ready to run.</code> When the board terminates, the whole board,
+Judy's verdict included, goes to <code>report.jsonl</code>;
+<code>python show.py</code> prints it note by note.</p>
 
-<h3>What you will see</h3>
 <p>Here is one run on <code>claude-haiku-5-5</code>, with each note cut to
-its gist. It made 12 model calls and took about 17 seconds. Yours will not
-be the same: that is Step 3.</p>
+its gist. It took about 17 seconds. Yours will not be the same.</p>
 <table class="run">
   <tr><th>#</th><th>By</th><th>Suspects</th><th>Gist</th><th>show.py marks</th></tr>
   <tr><td class="n">1</td><td>Quinn</td><td>unknown</td><td>The shoe-shop camera clears Ben.</td><td></td></tr>
@@ -363,10 +363,10 @@ be the same: that is Step 3.</p>
 pieces of evidence were on the board, before any detective had named Cal.
 Each detective then reached Cal by reading the other two, without having
 read Judy's note: notes 5 to 7 were all written from the board as it was
-after note 3. Every detective started at <code>unknown</code>, and you can
-point to the note where each one changed its mind.</p>
+after note 3.</p>
 
-<h3>The two marks</h3>
+<p><code>show.py</code> marks two things the board alone does not make
+obvious:</p>
 <ul>
   <li><b>Changes its mind.</b> The agent suspects someone other than in
       its last note. Look at what it had read in between: that is what
@@ -379,49 +379,18 @@ point to the note where each one changed its mind.</p>
       Nobody waits; that is the price of not waiting.</li>
 </ul>
 
-<div class="hands"><b>Hand in, for your run.</b>
+<div class="hands"><b>Hand in, for the example.</b>
 <ol style="margin:8px 0 0">
-  <li>Paste the output of <code>python show.py</code>.</li>
-  <li>For each detective, the note where it first names Cal (or say that
-      it never does). Which notes had it read by then, and which one made
-      the difference?</li>
-  <li>One stale read: what did its writer miss, and did that matter? Did
-      the agent put it right in a later note?</li>
-  <li>When did Judy write her verdict? Which notes were on the board then?</li>
+  <li>The output of <code>python show.py</code> for your run.</li>
+  <li>One stale read: what did its writer miss, and did that matter?</li>
 </ol></div>
 
-<h2>Step 3 &middot; Run it again, and compare</h2>
-<p class="where">Ten minutes to run; twenty to compare</p>
-
-<p>Run the office two more times. Keep each run's report under its own
-name, so that you can show any of them:</p>
-<pre>cp report.jsonl run1.jsonl
-dsl run .
-cp report.jsonl run2.jsonl
-dsl run .
-cp report.jsonl run3.jsonl
-python show.py run2.jsonl</pre>
-<p>Each run starts from the same evidence. What changes is which agent's
-model call finishes first, and so what each agent has read when it
-writes; and the model itself, which need not answer the same board the
-same way twice.</p>
-
-<div class="hands"><b>Hand in, for your three runs.</b>
-<ol style="margin:8px 0 0">
-  <li>A table with one row per run: the number of notes, the order of the
-      first three writers, the number of stale reads, and Judy's verdict.</li>
-  <li>Did all three runs reach Cal? If one did not, find the note where it
-      went wrong, and follow it across the board.</li>
-  <li>Your predictions from Step 1, marked right or wrong, with a sentence
-      on each wrong one.</li>
-</ol></div>
-
-<h2>Step 4 &middot; Your own whiteboard team</h2>
+<h2>Step 3 &middot; Your own whiteboard app</h2>
 <p class="where">The rest of the lab</p>
 
-<p>Build a team of your own that solves a problem on the same whiteboard.
-You do not change <code>board.py</code> or <code>member.py</code>: you
-write the minds, the evidence and the office file.</p>
+<p>Build a whiteboard app of your own: agents that solve a problem
+together on a shared whiteboard. You write <code>whiteboard.md</code> and
+one mind per agent; nothing else.</p>
 
 <p>Ideas: a meeting time from three people's calendars; a weekend trip
 from a budget, a weather forecast and a train timetable; why a houseplant
@@ -439,29 +408,36 @@ pot's soil.</p>
 
 <p><b>What you write:</b></p>
 <ol>
-  <li>Start from a copy of the cake room: <code>dsl init cake_room
-      myteam</code>.</li>
-  <li>One English role per agent in <code>roles/</code>, like
-      <code>door_detective.md</code>. It gets <code>evidence</code>,
-      <code>board</code> and <code>belief</code> (its own last note), and
-      returns <code>post</code> (yes or no) and the fields of your note.
-      Say in its prompt when it should write and when it should say
-      nothing.</li>
-  <li><code>evidence.jsonl</code>: one line per agent,
-      <code>{"to": "Ana", "evidence": "..."}</code>, with
-      <code>"evidence": ""</code> for the one who decides.</li>
-  <li><code>office.md</code>: the same pattern as the cake room, one block
-      of four lines per agent, and every agent's name once in
-      <code>board(members=[...])</code>.</li>
-  <li><code>dsl check .</code>, then run it a few times, and change
+  <li>Start from a copy of the example: <code>dsl init cake_room
+      myapp</code>, then delete its roles.</li>
+  <li><code>whiteboard.md</code>: one line per agent, its name, its mind
+      and its <code>initial</code> value. For three planners and a
+      scheduler:
+<pre>members:
+    Ana:   planner(initial="Ana is free Tuesday and Wednesday afternoons.")
+    Bo:    planner(initial="Bo is free Wednesday and Thursday afternoons.")
+    Cy:    planner(initial="Cy is free Monday and Wednesday afternoons.")
+    Sam:   scheduler</pre>
+      Agents may share a mind, as Ana, Bo and Cy share
+      <code>planner</code>: what differs is what each knows.</li>
+  <li>One English role per mind in <code>roles/</code>, like
+      <code>door_detective.md</code>. Its front matter says what it gets
+      and returns:
+<pre>in: initial, board, belief
+out: post (yes | no), day (mon | tue | wed | thu | fri | unknown), note (text, at most 400 chars)</pre>
+      Its prompt says what the problem is, what the agent knows, and when
+      to write a note and when to say nothing. Writing again only when the
+      board tells it something new is what lets the board terminate early.</li>
+  <li><code>dsl check .</code>, then run it a few times. Change
       <code>show.py</code> to print your note's fields.</li>
 </ol>
 
-<div class="hands"><b>Hand in, for your team.</b>
+<div class="hands"><b>Hand in, for your app.</b>
 <ol style="margin:8px 0 0">
-  <li>Your <code>office.md</code>, your roles and your evidence.</li>
+  <li>Your <code>whiteboard.md</code> and your roles.</li>
   <li>The board of one run that reached the right answer, and of one that
       did not (or, if every run did, say how many you tried).</li>
+  <li>One stale read in your runs, and whether it mattered.</li>
   <li>Could your agents keep writing for ever without the limit of N
       notes? Give the two notes that would go back and forth.</li>
   <li>The board knows its members when it is created. What would go
@@ -471,7 +447,7 @@ pot's soil.</p>
 <footer>DisSysLab &middot; <a href="index.html">course index</a> &middot;
 <a href="Whiteboard.html">Class 6</a> &middot; <a href="setup.html">setup</a> &middot;
 <a href="lab1.html">Lab 1</a> &middot;
-the office: <code>dsl init cake_room</code></footer>
+the example: <code>dsl init cake_room</code></footer>
 
 </div>
 </body>

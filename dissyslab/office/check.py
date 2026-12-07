@@ -61,7 +61,8 @@ from dissyslab.office.frontmatter import FrontMatterError, read_front_matter
 from dissyslab.office.model import Declaration, OfficeFile
 from dissyslab.office.resolve import Found, resolve_office
 from dissyslab.office.role_effects import scan_office
-from dissyslab.office.syntax import OfficeSyntaxError, parse_office_file
+from dissyslab.office.load import load_office
+from dissyslab.office.syntax import OfficeSyntaxError
 from dissyslab.office.trust import is_acting_sink, is_untrusted_source, what_it_does
 
 
@@ -153,8 +154,8 @@ def _nested(
 def _check(office_dir: Path, stack: tuple[Path, ...]) -> tuple[Report, OfficeFile | None]:
     report = Report()
     try:
-        office = parse_office_file(office_dir / "office.md")
-    except OfficeSyntaxError as exc:
+        office = load_office(office_dir)
+    except (OfficeSyntaxError, FileNotFoundError, ValueError) as exc:
         report.problems.append(str(exc))
         return report, None
 
@@ -385,9 +386,9 @@ def _line_number(text: str) -> int:
     return int(head[5:]) if head.startswith("line ") and head[5:].isdigit() else 10**9
 
 
-def format_report(name: str, report: Report) -> str:
-    """The report as ``dsl check`` prints it."""
-    lines = [f"{name}/office.md:"]
+def format_report(name: str, report: Report, file: str = "office.md") -> str:
+    """The report as ``dsl check`` prints it; ``file`` is office.md or whiteboard.md."""
+    lines = [f"{name}/{file}:"]
     lines += [f"  problem: {p}" for p in report.problems]
     lines += [f"  note: {n}" for n in report.notes]
     if report.ok:

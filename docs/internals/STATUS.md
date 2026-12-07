@@ -71,24 +71,33 @@ branches and pull requests, see [CONTRIBUTING.md](../../CONTRIBUTING.md)).
   `car_dealer` office, `attacks.jsonl` and `grade.py`, and a reference
   guard in `tests/e2e/car_dealer_guarded/` (public: the repository is).
   The files the handout prints are built and run by the tests.
-- **Lab 2** (`course/lab2.html`, the cake room; rebuilt 6 Dec, plan in
-  `course/lab2/PLAN.md`): three detectives and a judge on a **generic
-  whiteboard** with two operations, read and write
-  (`gallery/cake_room/roles/board.py`, `board(members=[...])`). Each
-  member is a stateful Python agent (`member.py`) with its own `alarm` and
-  its own stateless English role; Judy is an ordinary member whose verdict
-  is a note. **Termination (Mani, 4–6 Dec):** a member with nothing new
+- **Lab 2** (`course/lab2.html`, rebuilt 6 Dec, plan in
+  `course/lab2/PLAN.md`): **write your own whiteboard app** (Step 3); the
+  cake room (Steps 1–2) is the example. **A whiteboard app is a folder
+  with `whiteboard.md`** instead of `office.md` (6 Dec): one line per
+  member, `Pip: door_detective(initial="...", polling_interval=2,
+  max_notes=5)`, and one English mind per member (`in: initial, board,
+  belief`). `dissyslab/office/whiteboard.py` expands it into an ordinary
+  office (`dsl expand .` prints it); `office/load.py` is the one place
+  that reads either file, for run, check, draw and doctor. The board and
+  the member are the built-in roles `whiteboard` and `whiteboard_member`
+  (`dissyslab/roles/`). Each member is a stateful Python agent with its
+  own `alarm` and its own stateless English role, and starts by asking
+  its mind, so its first write is a note or "nothing"; Judy is an
+  ordinary member whose verdict is a note. **Termination (Mani, 4–6 Dec):** a member with nothing new
   writes "nothing" with the count of the board it read; the board has
   terminated when every member's last "nothing" is about the current
   count; every read returns `terminated`, and a member that reads it sets
   no alarm. A member asks its LLM only on notes by others it has not seen
   (the promise termination depends on) and writes at most `max_notes`
-  (default 5). Steps: run once, run three times and compare, build your
-  own team on the same board and member. Tests: `tests/unit/test_whiteboard.py`
-  (random interleavings, a stale "nothing", two members that answer each
-  other for ever, a second team), `tests/e2e/test_cake_room.py`. **First
+  (default 5). Tests: `tests/unit/test_whiteboard.py` (random
+  interleavings, a stale "nothing", two members that answer each other for
+  ever, a second team), `tests/unit/test_whiteboard_app.py` (the file, its
+  errors, the expansion), `tests/e2e/test_cake_room.py` (`dsl run` on
+  `whiteboard.md`, scripted model). **First
   real runs (6 Dec, 3 on `claude-haiku-5-5`, `course/lab2/traces/2026-12-06/`):**
-  every run ended by itself in about 18 s with 12 model calls; with the
+  every run ended by itself in about 18 s with 12 model calls (before
+  Judy was asked at the start; now 13); with the
   first `judge.md` Judy never wrote a verdict (the detectives hedged), so
   her rule was loosened, and runs 2 and 3 gave Cal. Step 2's example table
   is run 2, checked against the trace by `tests/integration/test_lab2_page.py`. **Class 6 is

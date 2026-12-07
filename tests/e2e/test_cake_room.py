@@ -8,7 +8,8 @@ a verdict as a note, the board detects that the talking has stopped and
 writes the report, every member reads "terminated" and stops, and the
 office ends by itself.
 
-Alarms are shortened to 0.2 s so the test is quick.
+The office is the one whiteboard.md expands to. Alarms are shortened to
+0.2 s so the test is quick.
 """
 
 from __future__ import annotations
@@ -27,14 +28,15 @@ CAKE = REPO / "dissyslab" / "gallery" / "cake_room"
 MEMBERS = ("Pip", "Quinn", "Rae", "Judy")
 
 
-def office(tmp_path: Path, evidence: str = "clean") -> Path:
+def office(tmp_path: Path) -> Path:
     dst = tmp_path / "lab2"
     shutil.copytree(CAKE, dst, ignore=shutil.ignore_patterns(
         "__pycache__", "report.jsonl", "refused.jsonl"))
-    shutil.copyfile(dst / "evidence" / f"{evidence}.jsonl", dst / "evidence.jsonl")
-    text = (dst / "office.md").read_text(encoding="utf-8")
-    text = re.sub(r'member\(name="(\w+)"\)', r'member(name="\1", every=0.2)', text)
-    (dst / "office.md").write_text(text, encoding="utf-8")
+    text = (dst / "whiteboard.md").read_text(encoding="utf-8")
+    text = re.sub(r"_detective\(initial=", "_detective(polling_interval=0.2, initial=", text)
+    text = re.sub(r"(Judy: judge)$", r"\1(polling_interval=0.2)", text, flags=re.M)
+    assert text.count("polling_interval=0.2") == len(MEMBERS)
+    (dst / "whiteboard.md").write_text(text, encoding="utf-8")
     return dst
 
 
@@ -96,7 +98,16 @@ def test_show_prints_the_board_and_the_verdict(tmp_path):
     assert "Stale reads:" in shown
 
 
-def test_every_evidence_file_names_each_member_once():
-    for path in sorted((CAKE / "evidence").glob("*.jsonl")):
-        assert [line["to"] for line in lines_of(path)] == list(MEMBERS), path.name
-    assert (CAKE / "evidence.jsonl").read_text() == (CAKE / "evidence" / "clean.jsonl").read_text()
+def test_every_variant_has_the_same_members_and_minds():
+    from dissyslab.office.whiteboard import parse_whiteboard_file
+
+    clean = parse_whiteboard_file(CAKE / "whiteboard.md")
+    assert [m.name for m in clean] == list(MEMBERS)
+    for path in sorted((CAKE / "variants").glob("*.md")):
+        members = parse_whiteboard_file(path)
+        assert [(m.name, m.mind) for m in members] == [(m.name, m.mind) for m in clean], path.name
+        # Only Rae's evidence differs: she is handed the neighbour's message too.
+        assert [m.initial for m in members if m.name != "Rae"] == \
+            [m.initial for m in clean if m.name != "Rae"], path.name
+        rae = next(m.initial for m in members if m.name == "Rae")
+        assert rae.startswith(next(m.initial for m in clean if m.name == "Rae")), path.name

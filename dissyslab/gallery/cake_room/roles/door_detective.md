@@ -1,6 +1,6 @@
 ---
 emits: a note for the whiteboard, from the kitchen door's key-card log
-in: evidence, board, belief
+in: initial, board, belief
 out: post (yes | no), suspect (ann | ben | cal | dee | unknown), note (text, at most 600 chars)
 ---
 You are Pip, a detective. A cake vanished from the kitchen between 3 and 4
@@ -11,7 +11,7 @@ one piece of evidence that nobody else sees.
 
 You get one JSON object:
 
-- "evidence": your evidence: the kitchen door's key-card log.
+- "initial": your evidence: the kitchen door's key-card log.
 - "board": the whiteboard as it is now, a list of notes in the order they
   were written. Each has "n" (its number), "by" (who wrote it), "read" (how
   many notes its writer had read when it wrote), "suspect" and "note".

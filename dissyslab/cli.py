@@ -35,6 +35,8 @@ import traceback
 from pathlib import Path
 from typing import Any, Callable
 
+from dissyslab.office.load import is_app
+
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -155,7 +157,7 @@ def _find_packaged_office(name: str) -> Path | None:
     for sub in _GALLERY_SUBSECTIONS:
         candidate = gallery / sub / name if sub else gallery / name
         if candidate.is_dir() and (
-            (candidate / "office.md").is_file()
+            is_app(candidate)
             or (candidate / "network.md").is_file()
         ):
             return candidate
@@ -188,7 +190,7 @@ def _walk_packaged_offices() -> dict[str, list[Path]]:
                 # Skip apps/ and examples/ themselves when listing the
                 # legacy root — they are not offices, they are sections.
                 continue
-            if (child / "office.md").is_file() or (child / "network.md").is_file():
+            if is_app(child) or (child / "network.md").is_file():
                 out[sub].append(child)
     return out
 
@@ -455,7 +457,8 @@ def _explain_failure_message(command: str, exc: BaseException) -> str:
 
     # A folder with no office.md: say so plainly, before the generic
     # FileNotFoundError case below (this message has no .filename set).
-    if isinstance(exc, FileNotFoundError) and "office.md or network.md" in msg:
+    if isinstance(exc, FileNotFoundError) and ("office.md or network.md" in msg
+                                               or "office.md or whiteboard.md" in msg):
         return f"{command} failed: {msg}"
 
     # Common file-not-found during artifact startup (e.g. missing run.py).
@@ -650,8 +653,11 @@ def cmd_check(args: argparse.Namespace) -> int:
 
     from dissyslab.office.check import check_office, format_report
 
+    from dissyslab.office.load import APP_FILES
+
     report = check_office(Path(office_dir))
-    print(format_report(Path(office_dir).resolve().name, report), end="")
+    file = next((f for f in reversed(APP_FILES) if (Path(office_dir) / f).is_file()), "office.md")
+    print(format_report(Path(office_dir).resolve().name, report, file), end="")
     return 0 if report.ok else 1
 
 
@@ -714,6 +720,34 @@ def cmd_draw(args: argparse.Namespace) -> int:
         print(f"wrote {args.out}")
     else:
         print(text)
+    return 0
+
+
+# ── Subcommand: expand ────────────────────────────────────────────────────────
+
+def cmd_expand(args: argparse.Namespace) -> int:
+    """Print the office a whiteboard app becomes (dissyslab.office.whiteboard)."""
+    app_dir = _resolve_office_arg(args.app_dir, "app_dir")
+    if app_dir is None:
+        return 2
+    from dissyslab.office.syntax import OfficeSyntaxError
+    from dissyslab.office.whiteboard import office_text, parse_whiteboard_file
+
+    path = Path(app_dir) / "whiteboard.md"
+    if not path.is_file():
+        _eprint(f"dsl expand: there is no whiteboard.md in {app_dir}; "
+                "an office.md is already an office.")
+        return 2
+    try:
+        text = office_text(parse_whiteboard_file(path))
+    except OfficeSyntaxError as exc:
+        _eprint(f"dsl expand: {Path(app_dir).resolve().name}/whiteboard.md, {exc}")
+        return 1
+    if args.out:
+        Path(args.out).write_text(text, encoding="utf-8")
+        print(f"wrote {args.out}")
+    else:
+        print(text, end="")
     return 0
 
 
@@ -1169,9 +1203,9 @@ def _office_uses_llm_roles(office_dir: Path) -> bool:
     """
     try:
         from dissyslab.office.resolve import resolve_office
-        from dissyslab.office.syntax import parse_office_file
+        from dissyslab.office.load import load_office
 
-        office = parse_office_file(Path(office_dir) / "office.md")
+        office = load_office(Path(office_dir))
         found, _ = resolve_office(office, Path(office_dir))
     except Exception:  # noqa: BLE001
         return True
@@ -1599,12 +1633,12 @@ def _doctor_office(office_dir: Path) -> bool:
     from dissyslab.office.check import check_office
     from dissyslab.office.model import OfficeFile
     from dissyslab.office.resolve import Found, resolve_office
-    from dissyslab.office.syntax import parse_office_file
+    from dissyslab.office.load import is_app, load_office
 
     name = office_dir.resolve().name
     print(f"This office, {name}:")
-    if not (office_dir / "office.md").is_file():
-        print(f"  [FAIL] there is no office.md in {office_dir}")
+    if not is_app(office_dir):
+        print(f"  [FAIL] there is no office.md or whiteboard.md in {office_dir}")
         print()
         print(f"Not ready to run: {office_dir} is not an office folder.")
         return False
@@ -1622,7 +1656,7 @@ def _doctor_office(office_dir: Path) -> bool:
     office: OfficeFile | None = None
     found: dict[str, Found] = {}
     try:
-        office = parse_office_file(office_dir / "office.md")
+        office = load_office(office_dir)
         found, _ = resolve_office(office, office_dir)
     except Exception:  # noqa: BLE001 - already reported by dsl check
         office = None
@@ -2272,6 +2306,25 @@ def build_parser() -> argparse.ArgumentParser:
         help="with --mermaid, omit the ```mermaid fence",
     )
     p_draw.set_defaults(handler=cmd_draw)
+
+    p_expand = sub.add_parser(
+        "expand",
+        help="print the office a whiteboard app becomes",
+        description=(
+            "Read <app_dir>/whiteboard.md and print the office.md it "
+            "becomes: the board, a router for its replies, the report, "
+            "and for each member its agent, its router, its mind and its "
+            "alarm. `dsl run`, `check` and `draw` use this office; you "
+            "never need to write it.\n\n"
+            "--out FILE writes it to a file. Put that file in a folder "
+            "of its own as office.md and it is an ordinary office: a "
+            "starting point for an app the whiteboard alone cannot express."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    p_expand.add_argument("app_dir", help="path to a folder with whiteboard.md")
+    p_expand.add_argument("--out", metavar="FILE", help="write to FILE instead of standard output")
+    p_expand.set_defaults(handler=cmd_expand)
 
     p_roles = sub.add_parser(
         "roles",

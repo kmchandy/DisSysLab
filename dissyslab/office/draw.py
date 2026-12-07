@@ -21,7 +21,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from dissyslab.office.model import Connection, Declaration, OfficeFile, PortRef
-from dissyslab.office.syntax import parse_office_file
+from dissyslab.office.load import load_office
 
 #: Words Mermaid reads as syntax where a node id may appear.
 _MERMAID_RESERVED = {
@@ -147,8 +147,8 @@ this browser could not fetch Mermaid; paste the text into https://mermaid.live.<
 
 
 def text_office_dir(office_dir: Path) -> str:
-    return text(parse_office_file(office_dir / "office.md"), office_dir.resolve().name)
+    return text(load_office(office_dir), office_dir.resolve().name)
 
 
 def draw_office_dir(office_dir: Path) -> str:
-    return mermaid(parse_office_file(office_dir / "office.md"))
+    return mermaid(load_office(office_dir))

@@ -62,16 +62,44 @@ def test_what_the_page_says_about_the_verdict():
 def test_the_trace_readme_has_the_runs_numbers():
     readme = (TRACES / "README.md").read_text(encoding="utf-8")
     assert "claude-haiku-5-5" in readme and "claude-haiku-5-5" in TEXT
-    assert "It made 12 model calls" in TEXT
+    assert "It took about 17 seconds" in TEXT
     assert "| 2 | 7 | Quinn, Rae, Pip | 5 | cal | 12 |" in readme
-    assert (TRACES / "evidence.jsonl").read_text() == (CAKE / "evidence" / "clean.jsonl").read_text()
+    # The run's evidence is the example's: each member's initial value.
+    from dissyslab.office.whiteboard import parse_whiteboard_file
+    run = {line["to"]: line["evidence"] for line in map(
+        json.loads, (TRACES / "evidence.jsonl").read_text(encoding="utf-8").splitlines())}
+    assert run == {m.name: m.initial for m in parse_whiteboard_file(CAKE / "whiteboard.md")}
 
 
-def test_the_limit_and_the_alarm_the_page_states():
-    spec = importlib.util.spec_from_file_location("cake_member", CAKE / "roles" / "member.py")
+def test_the_settings_the_page_states():
+    from dissyslab.office.whiteboard import SETTINGS
+
+    spec = importlib.util.spec_from_file_location(
+        "wb_member", REPO / "dissyslab" / "roles" / "whiteboard_member.py")
     member = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(member)
     params = inspect.signature(member.Member).parameters
-    assert params["max_notes"].default == 5 and "the default is 5" in TEXT
-    assert params["every"].default == 2 and "every two seconds" in TEXT
-    assert 'member(name="Pip", max_notes=5)' in TEXT
+    assert params["max_notes"].default == SETTINGS["max_notes"] == 5
+    assert params["polling_interval"].default == SETTINGS["polling_interval"] == 2
+    assert "(default 2)" in TEXT and "(default 5)" in TEXT and "the default is 5" in TEXT
+    assert 'Pip: door_detective(initial="...", max_notes=5)' in TEXT
+
+
+def test_the_whiteboard_md_on_the_page_parses_and_its_minds_are_the_examples():
+    """Every whiteboard.md the page shows is one the parser accepts; the
+    cake room's names the example's minds."""
+    from dissyslab.office.whiteboard import parse_whiteboard_file, parse_whiteboard_text
+
+    shown = [html.unescape(b) for b in re.findall(r"<pre>(members:.*?)</pre>", PAGE, re.S)]
+    assert len(shown) == 2
+    cake, planners = (parse_whiteboard_text(t) for t in shown)
+    real = parse_whiteboard_file(CAKE / "whiteboard.md")
+    assert [(m.name, m.mind) for m in cake] == [(m.name, m.mind) for m in real]
+    assert [m.mind for m in planners] == ["planner"] * 3 + ["scheduler"]
+
+
+def test_the_mind_contract_on_the_page_is_the_examples():
+    """The in: line the page gives for a mind is the one the example's minds have."""
+    assert "in: initial, board, belief" in PAGE
+    for role in (CAKE / "roles").glob("*.md"):
+        assert "\nin: initial, board, belief\n" in role.read_text(encoding="utf-8"), role.name

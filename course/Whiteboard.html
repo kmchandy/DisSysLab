@@ -151,7 +151,7 @@ that any agent has written; nobody chooses who reads what.</p>
 board and how many have been written. <b>Write</b> adds a note, stamped with
 its writer. Notes are never removed. In the language of Class 1, the board
 is not shared memory that agents peek at: it is an agent like any other, a
-short Python role (<code>board.py</code>), and a read or a write is a message
+short Python role (the built-in <code>whiteboard</code>), and a read or a write is a message
 to it. Because it handles one message at a time, every read and every write
 is <b>atomic</b>, and all the writes fall into one order.</p>
 <p>The board never sends anything it was not asked for. Each agent reads it

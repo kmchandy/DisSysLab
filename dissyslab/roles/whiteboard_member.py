@@ -1,27 +1,33 @@
 """
 ---
-emits: one member of a whiteboard team: keeps its own state, reads the board when its alarm wakes it, and asks its own LLM what to write
+emits: one member of a whiteboard app: keeps its own state, reads the board when its alarm wakes it, and asks its own LLM what to write
 kind: author
 ---
 Arguments:
-  name      -- this member's name, as the board knows it (e.g. "Pip");
-  every     -- seconds between reads of the board (default 2);
-  max_notes -- the most notes this member will ever write (default 5).
+  name             -- this member's name, as the board knows it (e.g. "Pip");
+  initial          -- what this member knows at the start, which no other
+                      member sees (default "", nothing);
+  polling_interval -- seconds between reads of the board (default 2);
+  max_notes        -- the most notes this member will ever write (default 5).
+
+You do not usually declare this role yourself: a whiteboard app
+(whiteboard.md) declares one for each member. `dsl expand .` shows the
+office it becomes.
 
 A member is a Python agent with its own state, its own alarm and its own
 LLM agent (its "mind"). The mind is an ordinary English role: it gets
-JSON and returns JSON, and remembers nothing. All the decisions about
-time, reading and stopping are made here, in Python.
+JSON ({"initial", "board", "belief"}) and returns JSON ({"post": "yes"
+or "no", plus the note's fields}), and remembers nothing. All the
+decisions about time, reading and stopping are made here, in Python.
 
 Every message it sends has "send": "board", "mind" or "alarm", so a
 router after it (on "send") delivers it.
 
 What it receives, and what it does:
 
-- Its private information, once, at the start ({"evidence": ...}, which
-  may be empty, as the judge's is). It asks its mind about the empty
-  board. The reply is a first note or "nothing", so every member writes
-  at least once.
+- The start signal, once. It asks its mind about the empty board. The
+  reply is its first note or "nothing", so every member writes at least
+  once.
 - Its mind's reply (it has "post"). If "post" is "yes", and it has
   written fewer than max_notes notes, it writes the note on the board;
   otherwise it says "nothing". Either way it says which board it was
@@ -30,30 +36,31 @@ What it receives, and what it does:
 - The board ({"notes": ...}). If the board has terminated, it stops: it
   sets no alarm, so nothing will wake it again. If another member has
   written a note it has not seen (and it may still write), it asks its
-  mind, giving it everything: its information, the board, and its own
-  last note. Otherwise it says "nothing" about this board and sets its
-  alarm.
+  mind, giving it everything: what it knew at the start, the board, and
+  its own last note. Otherwise it says "nothing" about this board and
+  sets its alarm.
 
 The promise. It asks its mind only when the board holds a note by
 someone else that it has not seen. So after saying "nothing" about the
 board after n writes, it writes again only once the board has changed.
 The board's termination detection depends on this, and an LLM could not
 keep it; this code can. After max_notes notes it only ever says
-"nothing", so every run ends, however the minds behave.
+"nothing", so every run ends, however the minds behave. ("Nothing" is
+not a note: it does not count against max_notes.)
 
 It waits for one thing at a time: its mind, the board, or its alarm.
 """
 
 # Fields of a mind's reply that are not part of the note.
-_NOT_THE_NOTE = ("send", "evidence", "board", "belief", "post", "to")
+_NOT_THE_NOTE = ("send", "initial", "board", "belief", "post", "to")
 
 
 class Member:
-    def __init__(self, name, every=2, max_notes=5):
+    def __init__(self, name, initial="", polling_interval=2, max_notes=5):
         self.name = name
-        self.every = every
+        self.initial = initial
+        self.polling_interval = polling_interval
         self.max_notes = max_notes
-        self.evidence = None
         self.seen = 0        # the n of the last board this member read
         self.belief = {}     # its own last note
         self.written = 0
@@ -67,8 +74,7 @@ class Member:
             raise ValueError(f"{self.name}'s alarm: {item.get('error')}")
         if "notes" in item:                      # the board
             return self._board_read(item)
-        if "evidence" in item:                   # its information, at the start
-            self.evidence = item["evidence"]
+        if item.get("signal") == "start":        # the start, once
             return [self._ask_mind([])]
         raise ValueError(f"{self.name} cannot tell what this message is: {sorted(item)}")
 
@@ -91,7 +97,7 @@ class Member:
         return [self._nothing(n), self._alarm()]
 
     def _ask_mind(self, notes):
-        return {"send": "mind", "evidence": self.evidence or "", "board": notes,
+        return {"send": "mind", "initial": self.initial, "board": notes,
                 "belief": self.belief}
 
     def _to_board(self, op, **fields):
@@ -101,4 +107,4 @@ class Member:
         return self._to_board("nothing", read=n)
 
     def _alarm(self):
-        return {"send": "alarm", "wake_me_in": self.every}
+        return {"send": "alarm", "wake_me_in": self.polling_interval}

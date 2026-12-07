@@ -366,6 +366,38 @@ note only after the board has changed; a stale read is measured from when
 the writer read the board. Step 2's example run is run 2 of the 6 December traces
 (`course/lab2/traces/2026-12-06/`).
 
+## A whiteboard app is a file (decided and built 6 December)
+
+Mani: a member is specified by its name, its initial value and its mind,
+plus two settings; the rest is standard. So a folder holds an office
+(`office.md`) or a **whiteboard app** (`whiteboard.md`), never both, and
+the lab's core is *write your own whiteboard app*; the cake room is the
+example. Nesting (an agent of an office that is a whiteboard app, or the
+reverse) is for later.
+
+    members:
+        Pip:   door_detective(initial="...", polling_interval=2, max_notes=5)
+        Judy:  judge
+
+- `dissyslab/office/whiteboard.py` parses it (errors name the line) and
+  expands it into the office written by hand before: `start: starter`
+  fanned out to every member (replacing Init and `evidence.jsonl`),
+  `Board: whiteboard(members=[...])`, `Rex: router(on="to")`,
+  `report: jsonl_recorder(path="report.jsonl")`, and per member
+  `X: whiteboard_member(...)`, `XOut: router(on="send")`, `XMind: <mind>`,
+  `X_alarm: alarm`. `dsl expand .` prints it.
+- `dissyslab/office/load.py`: the one reader of either file, used by
+  run, check, draw, doctor and the gallery listing.
+- The board and the member moved to the built-in roles `whiteboard` and
+  `whiteboard_member` (not `board`: `incident_room` has a local
+  `roles/board.py`, and a local role may not shadow a built-in).
+  `every` became `polling_interval`; the mind's `evidence` became
+  `initial`; the member starts on the starter's signal.
+- The attack evidence became `cake_room/variants/*.md`, whole
+  `whiteboard.md` files differing only in Rae's line.
+- Tests: `tests/unit/test_whiteboard_app.py`, and the e2e test runs
+  `dsl run` on `whiteboard.md`.
+
 ## Evidence so far (the 20 November board)
 
 `course/lab2/traces/2026-11-20/`: four single runs on Haiku. With Ann

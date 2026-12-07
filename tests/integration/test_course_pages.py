@@ -227,7 +227,8 @@ def test_the_toolkit_lists_every_builtin_role_and_no_other():
 
 def test_the_toolkit_lists_every_gallery_office_and_no_other():
     listed = set(re.findall(r"<tr><td><code>(\w+)</code></td>", _toolkit_section("gallery")))
-    shipped = {p.parent.name for p in GALLERY.glob("*/office.md")}
+    from dissyslab.office.load import is_app
+    shipped = {p.name for p in GALLERY.iterdir() if is_app(p)}
     assert listed == shipped
 
 

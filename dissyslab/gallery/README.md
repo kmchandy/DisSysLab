@@ -6,7 +6,7 @@ Each folder is one office. Each teaches one idea, roughly in this order:
 |---|---|
 | [inbox_sorter](inbox_sorter/) | your first office: an English role decides, a router sorts (built step by step in `docs/GETTING_STARTED.md`) |
 | [car_dealer](car_dealer/) | Lab 1: a chat page, an unguarded salesperson, and the attack that sold a Tahoe for $1 |
-| [cake_room](cake_room/) | Lab 2: three detectives and a judge on a generic read/write whiteboard; each member has its own alarm and its own LLM, and the board detects when the talking stops |
+| [cake_room](cake_room/) | Lab 2's example whiteboard app (`whiteboard.md`): three detectives and a judge on a shared read/write board; each member has its own alarm and its own LLM, and the board detects when the talking stops |
 | [incident_room](incident_room/) | Lab 2 until December 2026: three analysts and a writer on a shared whiteboard; how far one injected report spreads |
 | [org_news_filter](org_news_filter/) | a router: an English role decides, a router routes |
 | [returns_desk](returns_desk/) | one item at a time: a gate, and escalation |

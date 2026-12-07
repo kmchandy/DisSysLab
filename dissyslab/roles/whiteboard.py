@@ -6,7 +6,8 @@ kind: author
 Arguments: members -- the names of the agents that use the board, for
 example ["Pip", "Quinn", "Rae", "Judy"].
 
-A generic whiteboard. It knows nothing about any application: not cakes,
+A generic whiteboard. You do not usually declare it yourself: a
+whiteboard app (whiteboard.md) declares one. It knows nothing about any application: not cakes,
 not detectives, not verdicts. It is one agent with one inbox, so it
 handles one message at a time, and each operation is atomic.
 
