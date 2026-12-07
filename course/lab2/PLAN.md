@@ -377,7 +377,7 @@ reverse) is for later.
 
     members:
         Pip:   door_detective(initial="...", polling_interval=2, max_notes=5)
-        Judy:  judge
+        Judy:  judge(initial="")
 
 - `dissyslab/office/whiteboard.py` parses it (errors name the line) and
   expands it into the office written by hand before: `start: starter`

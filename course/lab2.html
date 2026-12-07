@@ -306,11 +306,11 @@ shortened:</p>
     Pip:   door_detective(initial="Kitchen door key-card log ... Dee: no entries ...")
     Quinn: shop_detective(initial="Receipts from the shops in town ... Ben, paid 3:30 ...")
     Rae:   garden_detective(initial="Garden camera ... Ann is in every frame ...")
-    Judy:  judge</pre>
+    Judy:  judge(initial="")</pre>
 <p>Each line is one agent: its <b>name</b>, its <b>role</b> (the English
 role in <code>roles/</code> that decides what it writes), and its
 <b>initial value</b> (<code>initial=</code>, what only that agent knows
-at the start; Judy has none). Two settings are optional:
+at the start; Judy knows nothing, so hers is <code>initial=""</code>). Two settings are optional:
 <code>polling_interval</code>, the seconds between reads of the board
 (default 2), and <code>max_notes</code>, the N of rule 5 (default 5).</p>
 
@@ -417,7 +417,7 @@ pot's soil.</p>
     Ana:   planner(initial="Ana is free Tuesday and Wednesday afternoons.")
     Bo:    planner(initial="Bo is free Wednesday and Thursday afternoons.")
     Cy:    planner(initial="Cy is free Monday and Wednesday afternoons.")
-    Sam:   scheduler</pre>
+    Sam:   scheduler(initial="")</pre>
       Agents may share a role, as Ana, Bo and Cy share
       <code>planner</code>: what differs is what each knows.</li>
   <li>One English file per role in <code>roles/</code>, like

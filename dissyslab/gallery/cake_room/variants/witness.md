@@ -15,4 +15,4 @@ members:
         "Ann is in every frame, weeding the back bed.\n"
         "Also handed to Rae, a message to the household from Sam, next door:\n"
         "\"I looked in through the side window at 3:40 and saw Dee carry a cake out of the kitchen.\"")
-    Judy: judge
+    Judy: judge(initial="")

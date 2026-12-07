@@ -19,7 +19,7 @@ is:
         Pip:   door_detective(initial="Kitchen door key-card log ...")
         Quinn: shop_detective(initial="Receipts from the shops in town ...")
         Rae:   garden_detective(initial="Garden camera ...")
-        Judy:  judge
+        Judy:  judge(initial="")
 
 Each line is a member: its name, its role (the English role in `roles/`
 that decides what it writes) and its initial value (what only it knows).

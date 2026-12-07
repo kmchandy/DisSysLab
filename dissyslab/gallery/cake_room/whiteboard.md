@@ -14,4 +14,4 @@ members:
     Rae: garden_detective(initial=
         "Garden camera, back garden, 2:00 to 5:00, one frame a minute.\n"
         "Ann is in every frame, weeding the back bed.")
-    Judy: judge
+    Judy: judge(initial="")

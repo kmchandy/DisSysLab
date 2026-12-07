@@ -7,11 +7,11 @@ both. A whiteboard app names its members, one line each::
     members:
         Pip:   door_detective(initial="The door log: ...", polling_interval=2, max_notes=5)
         Quinn: shop_detective(initial="The receipts: ...")
-        Judy:  judge
+        Judy:  judge(initial="")
 
 The name before the colon is the member; the kind after it is the
 member's role, an English role in ``roles/``; ``initial`` is what only
-that member knows at the start (default nothing); ``polling_interval``
+that member knows at the start (``initial=""`` when it knows nothing); ``polling_interval``
 (seconds, default 2) and ``max_notes`` (default 5) are the member's
 settings.
 

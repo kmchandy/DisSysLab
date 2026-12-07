@@ -243,12 +243,12 @@ only the members:
 members:
     Pip:   door_detective(initial="The door log: ...", polling_interval=2, max_notes=5)
     Quinn: shop_detective(initial="The receipts: ...")
-    Judy:  judge
+    Judy:  judge(initial="")
 ```
 
 - Each line is one member: its name, its **role** (an English role in
   `roles/`, which decides what it writes), and its settings. `initial` is what only that member knows
-  at the start (default nothing). `polling_interval` is the seconds
+  at the start; write `initial=""` when it knows nothing. `polling_interval` is the seconds
   between its reads of the board (default 2). `max_notes` is the most
   notes it writes (default 5); "nothing" does not count.
 - A role gets `initial`, `board` (every note, in order) and `last_note`

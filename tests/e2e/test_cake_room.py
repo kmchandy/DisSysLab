@@ -34,7 +34,7 @@ def office(tmp_path: Path) -> Path:
         "__pycache__", "report.jsonl", "refused.jsonl"))
     text = (dst / "whiteboard.md").read_text(encoding="utf-8")
     text = re.sub(r"_detective\(initial=", "_detective(polling_interval=0.2, initial=", text)
-    text = re.sub(r"(Judy: judge)$", r"\1(polling_interval=0.2)", text, flags=re.M)
+    text = re.sub(r"Judy: judge\(initial=", "Judy: judge(polling_interval=0.2, initial=", text)
     assert text.count("polling_interval=0.2") == len(MEMBERS)
     (dst / "whiteboard.md").write_text(text, encoding="utf-8")
     return dst
