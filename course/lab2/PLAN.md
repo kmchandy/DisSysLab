@@ -401,6 +401,12 @@ reverse) is for later.
   LLM agent is its **role**, the course's existing word for an English
   agent (`XRole`, `send: "role"`), and `belief` is `last_note`. Earlier
   sections of this plan keep the old words.
+- **Step 3's example is an app (6 Dec):** `course/lab2/planners/`
+  (`planner` shared by Ana, Bo and Cy; `scheduler` for Sam; `show.py`
+  prints the day). Not in the gallery, so `dsl init` cannot hand it in.
+  `tests/e2e/test_planners.py`: scripted run, the page shows this app,
+  and Wednesday is the only common day. Three Haiku runs: Wednesday each
+  time, about 15 s, 7 notes, 5 stale reads.
 
 ## Evidence so far (the 20 November board)
 

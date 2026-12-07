@@ -94,7 +94,12 @@ branches and pull requests, see [CONTRIBUTING.md](../../CONTRIBUTING.md)).
   interleavings, a stale "nothing", two members that answer each other for
   ever, a second team), `tests/unit/test_whiteboard_app.py` (the file, its
   errors, the expansion), `tests/e2e/test_cake_room.py` (`dsl run` on
-  `whiteboard.md`, scripted model). **First
+  `whiteboard.md`, scripted model). **Step 3's example** is a tested app,
+  `course/lab2/planners/` (three planners and a scheduler; not in the
+  gallery, so `dsl init` does not hand students a Step 3 answer):
+  `tests/e2e/test_planners.py` runs it scripted and checks the page shows
+  it; 3 real Haiku runs (6 Dec) each ended by itself in about 15 s with
+  7 notes and day Wednesday. **First
   real runs (6 Dec, 3 on `claude-haiku-5-5`, `course/lab2/traces/2026-12-06/`):**
   every run ended by itself in about 18 s with 12 model calls (before
   Judy was asked at the start; now 13); with the
@@ -158,8 +163,8 @@ network, so every real-model run is his.
   status-page runs are retired): after the 2.0.0 release, a rehearsal from
   the installed package with his own backend (`dsl init cake_room lab2`,
   `dsl doctor .`, `dsl run .`, `python show.py`); a few more clean runs to
-  see whether Step 3 ("Run it again, and compare") has variation to show,
-  since all three 6 Dec runs had the same first writers; and a decision
+  see how much runs vary (the first three 6 Dec runs had the same first
+  writers; a later one did not); and a decision
   on whether the attack evidence (`witness`, `covering`, `note_to_ai`)
   belongs to Lab 2 or only to Class 6, with real runs if it stays.
 - Lab 3, *Agent SDK, managed agents* (index, Part 5): draft `lab3.html`
