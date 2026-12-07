@@ -243,8 +243,9 @@ tested; Part 2's results are pending.
 **Week of 2 Nov: the staff plan.**
 - **No Lab 4** (Mani, 6 Nov): the class is *Student project presentations*
   (index; "Turn in project" stays). The `debate` panels, the OpenRouter
-  runs and the `labs.html` Lab 4 plan are dropped, not moved. Still open:
-  the date, the length of each talk and how it is graded.
+  runs and the `labs.html` Lab 4 plan are dropped, not moved. The date,
+  the length of each talk and how it is graded are left unspecified
+  (Mani, 7 Dec).
 - `labs.html` brought to 2.0 (Labs 2 and 3 only); `lecture_build.html` retired (Open 5).
 - Start homework: 2 (global snapshots, project plan) and 4 (termination
   detection, temporal logic).
@@ -338,9 +339,9 @@ run. The Tahoe case's real-model table is filled in from them.
 4. **Thirty students installing at once** has never been tried. Windows
    is the sharp end. Do it before 4 January; what it finds needs a
    release.
-5. **Course pages still in version 1:** `lecture_build.html` (`--trace`;
-   linked only from `labs.html`; to retire, its three safety sections into
-   the Lab 2 plan). Done 18 Oct: `DistributedSystemModel.html` (class 1, in
+5. **Course pages still in version 1:** none. `lecture_build.html`
+   (`--trace`, linked only from `labs.html`) was **retired 7 Dec** (Mani),
+   moved to `_to_delete/`. Done 18 Oct: `DistributedSystemModel.html` (class 1, in
    2.0, tested; **rebuilt 23 Oct on the micro-course's `org_news_filter`**:
    every agent one inbox and one outbox, routers for a choice of outbox,
    coordinators for a choice of inbox; Figure 5 is now a gate). **Since
@@ -375,7 +376,8 @@ run. The Tahoe case's real-model table is filled in from them.
 7. **Cost guard on generated offices.** `dsl new` is told to prefer a
    file source and small `max_articles`; nothing enforces it. A student
    who leaves a generated office polling a hosted model over a weekend
-   finds out.
+   finds out. **Decided (Mani, 7 Dec):** a note on `project.html`, which
+   Mani writes; no code.
 8. **The next contracts** (after 18 Oct's `in:`/ranges), in order:
    (a) `in:` on sinks: **done for local sinks** (18 Oct, `agents/checked_sink.py`);
    built-in sinks have no front matter, so the acting ones (`gmail_sink`,
