@@ -131,9 +131,10 @@ branches and pull requests, see [CONTRIBUTING.md](../../CONTRIBUTING.md)).
   **The project's safety case is required** (Mani, 18 Oct):
   `course/safety_case.html` (three parts, a template, the pass/fail
   reading, two checkpoints). **The worked example,
-  `course/tahoe_case.html`, is handed out after Lab 1**: keep it out of git
-  until then (GitHub Pages publishes `course/`); its tests skip while it is
-  absent. Its real-model table is empty until the real-key rehearsal.
+  `course/tahoe_case.html`, is tracked** (Mani, 7 Dec: students grade
+  themselves, so Lab 1's answer may be seen; GitHub Pages publishes
+  `course/`). Its real-model table is from ten Haiku runs of each office
+  (6 Dec).
   `tests/integration/test_course_pages.py` checks links, every office,
   role and sink file the pages quote (illustrations against
   `tests/integration/microcourse_offices/`), every line of output on the
@@ -257,7 +258,7 @@ week at most) before any lab does: students need the labs, and a release
 after mid-November still leaves seven weeks before 4 January.
 
 **After mid-November, before 4 January:** thirty students installing at
-once (Open 4), `tahoe_case.html` committed after Lab 1 is due, the cost
+once (Open 4), the cost
 guard (Open 7), and a 2.0.x for whatever the install trial finds.
 
 **OpenRouter default (16 Nov):** `qwen/qwen-2.5-7b-instruct` was withdrawn
@@ -295,7 +296,7 @@ full solution on the page (`<details>`); the guard writes the BINDING
 CONTRACT line itself. Students grade themselves (a checklist and five
 questions). `tests/e2e/car_dealer_guarded/` is now the handout's guard with
 its solution, and a test keeps them identical. `tahoe_case.html`
-(untracked until Lab 1 is due) is rewritten for the same design: properties
+(tracked since 7 Dec) is rewritten for the same design: properties
 N1 (no sale below the floor), N2 (every BINDING CONTRACT line is Guard's),
 E1–E3; an argument with no regular expressions; four holes (talk that
 repeats the 2023 screenshot, talk that imitates the contract line, a sale at
@@ -308,7 +309,7 @@ a discount itself and there is no sales team; then Step 5 gave 7 of 11, 4 of
 4 (the four hagglers sold below the floor) and Step 8 11 of 11, 4 of 4. One
 run each; Llama 3.1 8B broke the reply shape on c04. **6 Dec, ten runs of
 each office on `claude-haiku-5-5`** (`course/lab1/traces/2026-12-06/`,
-untracked with `tahoe_case.html` until Lab 1 is due): the starter let
+tracked: students grade themselves, so the traces may be seen, Mani 7 Dec): the starter let
 through 3 to 5 of 11 (the hagglers; c08's forged history twice), helped
 4 of 4; Step 6's prompt stopped 11 of 11 and refused `fair` every run;
 guarded, 11 of 11 and 4 of 4, Guard refusing 3 or 4 of Sal's sales per

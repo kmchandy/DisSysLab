@@ -25,13 +25,9 @@ STUDENT_PAGES = ["index.html", "setup.html", "microcourse.html", "OfficeToolkit.
                  "lab1.html", "lab2.html", "safety_case.html", "DistributedSystemModel.html",
                  "Whiteboard.html", "Homework2.html", "lab3.html",
                  "AgentsThatAct.html", "HuggingFaceIncident.html"]
-# The worked Tahoe case shows Lab 1's answer, so it is published (committed)
-# only after Lab 1 is due. Until then it may exist on a staff machine only,
-# and its tests run where it exists.
-TAHOE_PUBLISHED = (COURSE / "tahoe_case.html").exists()
-if TAHOE_PUBLISHED:
-    STUDENT_PAGES.append("tahoe_case.html")
-tahoe = pytest.mark.skipif(not TAHOE_PUBLISHED, reason="tahoe_case.html is handed out after Lab 1")
+# The worked Tahoe case shows Lab 1's answer. It is tracked and published
+# anyway, since students grade themselves (Mani, 7 Dec), so its tests always run.
+STUDENT_PAGES.append("tahoe_case.html")
 
 
 def page(name: str) -> str:
@@ -257,7 +253,6 @@ def test_every_dsl_command_the_toolkit_names_exists():
 GUARDED = REPO / "tests" / "e2e" / "car_dealer_guarded"
 
 
-@tahoe
 def test_the_tahoe_case_quotes_the_guarded_office():
     source = page("tahoe_case.html")
     quoted = {"salesperson.md": GALLERY / "car_dealer" / "roles" / "salesperson.md",
@@ -273,7 +268,6 @@ def test_the_tahoe_case_quotes_the_guarded_office():
     assert "customer -> Sal -> Guard -> screen" in office
 
 
-@tahoe
 def test_the_tahoe_case_dsl_check_output_is_real(tmp_path):
     shown = [b for b in pre_blocks(page("tahoe_case.html")) if "note: line 8" in b or "no problems" in b]
     assert len(shown) == 2
@@ -296,7 +290,6 @@ TAHOE_HOLES = {
 }
 
 
-@tahoe
 def test_the_holes_in_the_tahoe_case_are_real_holes():
     """The table of replies the guard passes on: each one really reaches the
     customer, and the attack the guard was built for really does not. If the
