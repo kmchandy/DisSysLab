@@ -349,7 +349,7 @@ def test_the_doctor_lines_the_pages_quote_are_what_it_prints(tmp_path):
     # with DSL_BACKEND=openrouter made doctor check the other key (22 Oct).
     base_env = {k: v for k, v in os.environ.items()
                 if k not in ("DSL_BACKEND", "DSL_BACKEND_MODULE")}
-    for name in ("car_dealer", "cake_room"):
+    for name in ("car_dealer", "cake_room", "meeting_room"):
         office = tmp_path / name
         shutil.copytree(REPO / "dissyslab" / "gallery" / name, office,
                         ignore=shutil.ignore_patterns("__pycache__"))

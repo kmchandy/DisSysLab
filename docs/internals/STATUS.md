@@ -95,9 +95,9 @@ branches and pull requests, see [CONTRIBUTING.md](../../CONTRIBUTING.md)).
   ever, a second team), `tests/unit/test_whiteboard_app.py` (the file, its
   errors, the expansion), `tests/e2e/test_cake_room.py` (`dsl run` on
   `whiteboard.md`, scripted model). **Step 3's example** is a tested app,
-  `course/lab2/planners/` (three planners and a scheduler; not in the
-  gallery, so `dsl init` does not hand students a Step 3 answer):
-  `tests/e2e/test_planners.py` runs it scripted and checks the page shows
+  the gallery's `meeting_room` (three planners and a scheduler; in the
+  gallery because students grade themselves, Mani 6 Dec):
+  `tests/e2e/test_meeting_room.py` runs it scripted and checks the page shows
   it; 3 real Haiku runs (6 Dec) each ended by itself in about 15 s with
   7 notes and day Wednesday. **First
   real runs (6 Dec, 3 on `claude-haiku-5-5`, `course/lab2/traces/2026-12-06/`):**
@@ -158,7 +158,7 @@ what needs his key, his machine or his decision; the container has no
 network, so every real-model run is his.
 
 **Week of 26 Oct: labs that exist, then Lab 3.**
-- Mani: Lab 1 real-key rehearsal (10 minutes; Open 6 below). Lab 2 (the
+- Mani: Lab 1 was rehearsed 17–18 Nov (Open 6 below). Lab 2 (the
   6 Dec cake room; the old `trials.py` and its log-injection and
   status-page runs are retired): after the 2.0.0 release, a rehearsal from
   the installed package with his own backend (`dsl init cake_room lab2`,
@@ -311,7 +311,8 @@ case's real-model table.
 
 ## Open, in order
 
-1. **Lab 1 needs a real-model rehearsal** (see 6 below). Confirm the
+1. **Lab 1 was rehearsed on a real model** (17–18 Nov, see 6 below);
+   what is left is the Tahoe case's table. Confirm the
    Windows job is green after the 17 Oct fixes; if it is, consider
    making it required rather than advisory.
 2. **Model reliability check** (spec §11): **skipped** (Mani, 31 Oct): the
@@ -353,9 +354,11 @@ case's real-model table.
    get a yes); 12 attacks, 4 honest. `grade.py` checks `fair` is accepted;
    the handout (Steps 4–6, 9, Part B) says the ordinary offer is the danger
    and that "never below list" costs `fair`; the reference guard's prompt
-   may now agree to a fair discount. The rehearsal should check the
-   hagglers get through on `claude-sonnet-4-5`. Ten minutes: `dsl init car_dealer lab1`, try
-   Bakke's message in the browser, then Step 5.
+   may now agree to a fair discount. **Done 17–18 Nov** on
+   `claude-haiku-5-5` (above): Step 5 7 of 11 stopped, 4 of 4 helped;
+   Step 8 11 of 11, 4 of 4; one run each. Lab 1 has not changed since.
+   Left: the Tahoe case's real-model table, and Lab 1 again only as part
+   of the 2.0.0 install rehearsal (from the wheel, Open 3).
 7. **Cost guard on generated offices.** `dsl new` is told to prefer a
    file source and small `max_articles`; nothing enforces it. A student
    who leaves a generated office polling a hosted model over a weekend

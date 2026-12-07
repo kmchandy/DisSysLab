@@ -1,6 +1,6 @@
-"""End-to-end: Lab 2 Step 3's example, three planners and a scheduler.
+"""End-to-end: meeting_room, Lab 2 Step 3's example: three planners and a scheduler.
 
-course/lab2/planners is the whiteboard app the handout sketches in Step 3:
+The gallery's meeting_room is the whiteboard app the handout sketches in Step 3:
 the whiteboard.md and the front matter on the page are this app's. Here it
 runs with `dsl run` and the model scripted: each planner writes its free
 afternoons, then the day all three share once the board shows it; Sam
@@ -25,13 +25,13 @@ from dissyslab.office.whiteboard import parse_whiteboard_file, parse_whiteboard_
 from tests.e2e.test_lab_paths import lines_of, run_office
 
 REPO = Path(__file__).resolve().parents[2]
-APP = REPO / "course" / "lab2" / "planners"
+APP = REPO / "dissyslab" / "gallery" / "meeting_room"
 PAGE = (REPO / "course" / "lab2.html").read_text(encoding="utf-8")
 MEMBERS = ("Ana", "Bo", "Cy", "Sam")
 
 
 def app(tmp_path: Path) -> Path:
-    dst = tmp_path / "planners"
+    dst = tmp_path / "meeting_room"
     shutil.copytree(APP, dst, ignore=shutil.ignore_patterns(
         "__pycache__", "report.jsonl", "refused.jsonl"))
     path = dst / "whiteboard.md"

@@ -1,4 +1,4 @@
-"""Show one run of the planners: the board, note by note, and the day.
+"""Show one run of the meeting room: the board, note by note, and the day.
 
     python show.py                     # the last run in report.jsonl
     python show.py some/report.jsonl   # the last run in another file

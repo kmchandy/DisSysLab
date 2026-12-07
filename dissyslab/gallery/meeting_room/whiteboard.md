@@ -1,4 +1,4 @@
-# Lab 2, Step 3's example: a meeting day from three people's calendars.
+# meeting_room, Lab 2 Step 3's example: a meeting day from three people's calendars.
 # Each planner knows only their own free afternoons; Sam, the scheduler,
 # knows nothing and writes the day when the board shows it.
 # The right answer is Wednesday: the only afternoon all three are free.
