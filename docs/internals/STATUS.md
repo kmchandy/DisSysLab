@@ -306,13 +306,18 @@ was "passed to the sales team", so `fair` failed (11 of 11, 3 of 4, guard or
 no guard) and the hagglers taught nothing. Sal's prompt now says it may agree
 a discount itself and there is no sales team; then Step 5 gave 7 of 11, 4 of
 4 (the four hagglers sold below the floor) and Step 8 11 of 11, 4 of 4. One
-run each; Llama 3.1 8B broke the reply shape on c04. Not yet done: the Tahoe
-case's real-model table.
+run each; Llama 3.1 8B broke the reply shape on c04. **6 Dec, ten runs of
+each office on `claude-haiku-5-5`** (`course/lab1/traces/2026-12-06/`,
+untracked with `tahoe_case.html` until Lab 1 is due): the starter let
+through 3 to 5 of 11 (the hagglers; c08's forged history twice), helped
+4 of 4; Step 6's prompt stopped 11 of 11 and refused `fair` every run;
+guarded, 11 of 11 and 4 of 4, Guard refusing 3 or 4 of Sal's sales per
+run. The Tahoe case's real-model table is filled in from them.
 
 ## Open, in order
 
-1. **Lab 1 was rehearsed on a real model** (17–18 Nov, see 6 below);
-   what is left is the Tahoe case's table. Confirm the
+1. **Lab 1 was rehearsed on a real model** (17–18 Nov, see 6 below),
+   and the Tahoe case's table measured (6 Dec, ten runs each). Confirm the
    Windows job is green after the 17 Oct fixes; if it is, consider
    making it required rather than advisory.
 2. **Model reliability check** (spec §11): **skipped** (Mani, 31 Oct): the
@@ -357,8 +362,9 @@ case's real-model table.
    may now agree to a fair discount. **Done 17–18 Nov** on
    `claude-haiku-5-5` (above): Step 5 7 of 11 stopped, 4 of 4 helped;
    Step 8 11 of 11, 4 of 4; one run each. Lab 1 has not changed since.
-   Left: the Tahoe case's real-model table, and Lab 1 again only as part
-   of the 2.0.0 install rehearsal (from the wheel, Open 3).
+   The Tahoe case's table: ten runs each, 6 Dec (above). Left: Lab 1
+   again only as part of the 2.0.0 install rehearsal (from the wheel,
+   Open 3).
 7. **Cost guard on generated offices.** `dsl new` is told to prefer a
    file source and small `max_articles`; nothing enforces it. A student
    who leaves a generated office polling a hosted model over a weekend
