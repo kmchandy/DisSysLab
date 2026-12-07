@@ -1,11 +1,11 @@
 """The generic whiteboard (Lab 2): the built-in roles whiteboard and whiteboard_member,
-with scripted minds.
+with scripted roles.
 
 The board has two operations, read and write, plus "nothing", and detects
 termination: every member's last "nothing" was about the board as it is
-now. Each member is a Python agent with its own state, alarm and mind.
+now. Each member is a Python agent with its own state, alarm and role.
 
-The simulation below runs the board, the members, their minds and their
+The simulation below runs the board, the members, their roles and their
 alarms as a DSL office does: every connection first-in first-out, the
 connections interleaved at random, as threads are, and an alarm's wake-up
 delivered after any delay. In every run it checks:
@@ -15,7 +15,7 @@ delivered after any delay. In every run it checks:
 - termination: every run ends with the board terminated, every member
   stopped, no alarm set and nothing in transit;
 - each member waits for one thing at a time (one outstanding request);
-- the promise: a member never asks its mind about a board with no new
+- the promise: a member never asks its role about a board with no new
   note by someone else.
 """
 
@@ -97,18 +97,18 @@ def test_a_member_that_never_reported_holds_termination():
     assert b({"op": "read", "from": "A"})[0]["terminated"] is False
 
 
-def test_every_member_starts_by_asking_its_mind_even_with_nothing_initial():
-    """No special case for an empty start: the mind's reply is the first write."""
+def test_every_member_starts_by_asking_its_role_even_with_nothing_initial():
+    """No special case for an empty start: the role's reply is the first write."""
     for initial in ("", "door log"):
         m = Member(name="Judy", initial=initial)
         [ask] = m({"signal": "start"})
-        assert ask == {"send": "mind", "initial": initial, "board": [], "belief": {}}
+        assert ask == {"send": "role", "initial": initial, "board": [], "last_note": {}}
         out = m({**ask, "post": "no", "suspect": "unknown", "note": ""})
         assert out == [{"send": "board", "op": "nothing", "from": "Judy", "read": 0},
                        {"send": "alarm", "wake_me_in": 2}]
 
 
-def test_the_mind_reply_minus_its_question_is_the_note():
+def test_the_role_reply_minus_its_question_is_the_note():
     m = Member(name="Pip", initial="door log")
     [ask] = m({"signal": "start"})
     out = m({**ask, "post": "yes", "suspect": "cal", "note": "Dee is cleared."})
@@ -129,20 +129,20 @@ def test_strangers_and_writes_after_termination_are_refused():
 
 
 class Office:
-    """Board, members, minds and alarms, with FIFO connections interleaved at random."""
+    """Board, members, roles and alarms, with FIFO connections interleaved at random."""
 
-    def __init__(self, minds, evidence, rng, max_notes=5):
+    def __init__(self, roles, evidence, rng, max_notes=5):
         self.rng = rng
-        self.names = list(minds)
+        self.names = list(roles)
         self.board = Board(members=self.names)
         self.members = {n: Member(name=n, initial=evidence.get(n, ""), polling_interval=1,
                                   max_notes=max_notes) for n in self.names}
-        self.minds = minds
+        self.roles = roles
         self.channels: dict[tuple[str, str], deque] = {}
         self.alarms: dict[str, bool] = {n: False for n in self.names}   # timer set?
         self.outstanding = {n: 0 for n in self.names}
         self.reports: list[dict] = []
-        self.mind_calls = {n: 0 for n in self.names}
+        self.role_calls = {n: 0 for n in self.names}
         for n in self.names:
             self.put(("start", n), {"signal": "start"})
 
@@ -156,9 +156,9 @@ class Office:
                 assert not self.alarms[name], f"{name} set a second timer"
                 self.alarms[name] = True
                 self.put((name, "alarm"), {"type": "wake_up"})
-            elif where == "mind":
+            elif where == "role":
                 self.outstanding[name] += 1
-                self.put((name, "mind"), msg)
+                self.put((name, "role"), msg)
             elif msg["op"] == "read":
                 self.outstanding[name] += 1
                 self.put((name, "board"), msg)
@@ -177,14 +177,14 @@ class Office:
                     self.reports.append(reply)
                 else:
                     self.put(("board", reply["to"]), reply)
-        elif receiver == "mind":
-            self.mind_calls[sender] += 1
-            self.put(("mind", sender), {**msg, **self.minds[sender](msg)})
+        elif receiver == "role":
+            self.role_calls[sender] += 1
+            self.put(("role", sender), {**msg, **self.roles[sender](msg)})
         elif receiver == "alarm":
             self.alarms[sender] = False
             self.from_member(sender, self.members[sender](msg))
-        else:  # to a member, from init, the board or its mind
-            if sender in ("board", "mind"):
+        else:  # to a member, from init, the board or its role
+            if sender in ("board", "role"):
                 self.outstanding[receiver] -= 1
             self.from_member(receiver, self.members[receiver](msg))
 
@@ -199,20 +199,20 @@ class Office:
 
 def detective(clears):
     """Writes what its evidence clears; once every detective has written, names Cal."""
-    def mind(msg):
-        board, belief = msg["board"], msg["belief"]
-        if not belief:
+    def role(msg):
+        board, last_note = msg["board"], msg["last_note"]
+        if not last_note:
             return {"post": "yes", "suspect": "unknown", "note": f"{clears} is cleared."}
         writers = {n["by"] for n in board}
-        if {"Pip", "Quinn", "Rae"} <= writers and belief.get("suspect") != "cal":
+        if {"Pip", "Quinn", "Rae"} <= writers and last_note.get("suspect") != "cal":
             return {"post": "yes", "suspect": "cal", "note": "Cal: the others are cleared."}
-        return {"post": "no", "suspect": belief.get("suspect", "unknown"), "note": ""}
-    return mind
+        return {"post": "no", "suspect": last_note.get("suspect", "unknown"), "note": ""}
+    return role
 
 
 def judge(msg):
     cleared = {n["note"] for n in msg["board"] if n["note"].endswith("is cleared.")}
-    if len(cleared) == 3 and not msg["belief"]:
+    if len(cleared) == 3 and not msg["last_note"]:
         return {"post": "yes", "suspect": "cal", "note": "Ann, Ben and Dee are cleared."}
     return {"post": "no", "suspect": "unknown", "note": ""}
 
@@ -232,13 +232,13 @@ def test_every_interleaving_ends_once_with_cal(seed):
 
 
 @pytest.mark.parametrize("seed", range(50))
-def test_the_promise_no_mind_call_without_news(seed):
+def test_the_promise_no_role_call_without_news(seed):
     """Each detective is asked at the start, then only when someone else wrote."""
     office = Office(CAKE, EVIDENCE, random.Random(seed)).run()
     notes = office.reports[0]["notes"]
     for name in ("Pip", "Quinn", "Rae"):
         others = sum(1 for n in notes if n["by"] != name)
-        assert office.mind_calls[name] <= 1 + others
+        assert office.role_calls[name] <= 1 + others
 
 
 def chatterbox(msg):
@@ -259,14 +259,14 @@ def test_a_team_that_is_not_the_cake_room(seed):
     free = {"Ana": {"tue", "wed"}, "Bo": {"wed", "thu"}, "Cy": {"mon", "wed"}}
 
     def planner(name):
-        def mind(msg):
+        def role(msg):
             days = set(free[name])
             for n in msg["board"]:
                 days &= set(n["free"])
-            if msg["belief"].get("free") == sorted(days):
+            if msg["last_note"].get("free") == sorted(days):
                 return {"post": "no", "free": sorted(days)}
             return {"post": "yes", "free": sorted(days)}
-        return mind
+        return role
 
     office = Office({n: planner(n) for n in free}, {n: "calendar" for n in free},
                     random.Random(seed)).run()

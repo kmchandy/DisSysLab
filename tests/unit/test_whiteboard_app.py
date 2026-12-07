@@ -28,9 +28,9 @@ members:
 """
 
 
-def test_a_member_line_gives_name_mind_initial_and_settings():
+def test_a_member_line_gives_name_role_initial_and_settings():
     ana, bo = parse_whiteboard_text(TWO)
-    assert (ana.name, ana.mind, ana.initial, ana.polling_interval, ana.max_notes, ana.line) == \
+    assert (ana.name, ana.role, ana.initial, ana.polling_interval, ana.max_notes, ana.line) == \
         ("Ana", "planner", "free tue, wed", 2, 3, 3)
     assert (bo.polling_interval, bo.max_notes) == (0.5, 5)
 
@@ -40,14 +40,14 @@ def test_the_expansion_is_the_office_written_by_hand():
     kinds = {d.name: d.kind for d in office.declarations}
     assert kinds == {
         "start": "starter", "report": "jsonl_recorder", "Board": "whiteboard", "Rex": "router",
-        "Ana": "whiteboard_member", "AnaOut": "router", "AnaMind": "planner", "Ana_alarm": "alarm",
-        "Bo": "whiteboard_member", "BoOut": "router", "BoMind": "planner", "Bo_alarm": "alarm",
+        "Ana": "whiteboard_member", "AnaOut": "router", "AnaRole": "planner", "Ana_alarm": "alarm",
+        "Bo": "whiteboard_member", "BoOut": "router", "BoRole": "planner", "Bo_alarm": "alarm",
     }
     wires = {str(c) for c in office.connections}
     assert {"Board -> Rex", "Rex.report -> report"} <= wires
     for x in ("Ana", "Bo"):
         assert {f"start -> {x}", f"{x} -> {x}Out", f"{x}Out.board -> Board",
-                f"{x}Out.mind -> {x}Mind", f"{x}Mind -> {x}", f"{x}Out.alarm -> {x}_alarm",
+                f"{x}Out.role -> {x}Role", f"{x}Role -> {x}", f"{x}Out.alarm -> {x}_alarm",
                 f"{x}_alarm -> {x}", f"Rex.{x} -> {x}"} <= wires
     assert len(wires) == 2 + 8 * 2
     board = next(d for d in office.agents if d.name == "Board")
@@ -99,7 +99,7 @@ def test_the_cake_room_and_its_variants_check_clean(tmp_path):
         assert check_office(lab).problems == [], variant.name
 
 
-def test_a_mind_that_is_not_there_is_named_at_its_member(tmp_path):
+def test_a_role_that_is_not_there_is_named_at_its_member(tmp_path):
     (tmp_path / "whiteboard.md").write_text("members:\n    A: nobody_wrote_me\n")
     [problem] = check_office(tmp_path).problems
     assert problem.startswith("line 2:") and "nobody_wrote_me" in problem

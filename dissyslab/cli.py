@@ -2313,7 +2313,7 @@ def build_parser() -> argparse.ArgumentParser:
         description=(
             "Read <app_dir>/whiteboard.md and print the office.md it "
             "becomes: the board, a router for its replies, the report, "
-            "and for each member its agent, its router, its mind and its "
+            "and for each member its agent, its router, its role and its "
             "alarm. `dsl run`, `check` and `draw` use this office; you "
             "never need to write it.\n\n"
             "--out FILE writes it to a file. Put that file in a folder "

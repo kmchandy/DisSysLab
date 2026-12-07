@@ -384,7 +384,7 @@ reverse) is for later.
   fanned out to every member (replacing Init and `evidence.jsonl`),
   `Board: whiteboard(members=[...])`, `Rex: router(on="to")`,
   `report: jsonl_recorder(path="report.jsonl")`, and per member
-  `X: whiteboard_member(...)`, `XOut: router(on="send")`, `XMind: <mind>`,
+  `X: whiteboard_member(...)`, `XOut: router(on="send")`, `XRole: <role>`,
   `X_alarm: alarm`. `dsl expand .` prints it.
 - `dissyslab/office/load.py`: the one reader of either file, used by
   run, check, draw, doctor and the gallery listing.
@@ -397,6 +397,10 @@ reverse) is for later.
   `whiteboard.md` files differing only in Rae's line.
 - Tests: `tests/unit/test_whiteboard_app.py`, and the e2e test runs
   `dsl run` on `whiteboard.md`.
+- **Words (Mani, 6 Dec):** "mind" is anthropomorphic, so the member's
+  LLM agent is its **role**, the course's existing word for an English
+  agent (`XRole`, `send: "role"`), and `belief` is `last_note`. Earlier
+  sections of this plan keep the old words.
 
 ## Evidence so far (the 20 November board)
 

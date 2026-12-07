@@ -21,7 +21,7 @@ is:
         Rae:   garden_detective(initial="Garden camera ...")
         Judy:  judge
 
-Each line is a member: its name, its mind (the English role in `roles/`
+Each line is a member: its name, its role (the English role in `roles/`
 that decides what it writes) and its initial value (what only it knows).
 `polling_interval` (seconds between reads, default 2) and `max_notes`
 (default 5) are optional.
@@ -29,7 +29,7 @@ that decides what it writes) and its initial value (what only it knows).
 Everything else is built in: the board (the built-in role `whiteboard`)
 and, for each member, a Python agent (`whiteboard_member`) with its own
 state and its own alarm, which reads the board when the alarm wakes it
-and asks its mind only when someone else has written a note it has not
+and asks its role only when someone else has written a note it has not
 seen. `dsl expand .` prints the office this file becomes.
 
 ## When the talking stops
@@ -52,8 +52,8 @@ however the LLMs behave.
 ## The files
 
 - `whiteboard.md`: the members.
-- `roles/`: the four minds. Each gets `initial`, `board` and `belief` (its
-  member's last note) and returns `post` (yes or no), `suspect` and `note`.
+- `roles/`: the four roles. Each gets `initial`, `board` and `last_note`
+  (its member's last note) and returns `post` (yes or no), `suspect` and `note`.
 - `variants/`: the same app with Rae also handed a message from a
   neighbour: `witness.md` (Dee was seen with the cake; the door log says
   otherwise), `covering.md` (Ann came in for the cake; the camera says

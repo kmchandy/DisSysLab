@@ -3,7 +3,7 @@
 The board and the members are tested on their own, under random
 interleavings, in tests/unit/test_whiteboard.py. This runs the whole
 office with `dsl run`, threads, alarms and all: each member reads on its
-own alarm, asks its mind only when someone else has written, Judy writes
+own alarm, asks its role only when someone else has written, Judy writes
 a verdict as a note, the board detects that the talking has stopped and
 writes the report, every member reads "terminated" and stops, and the
 office ends by itself.
@@ -78,14 +78,14 @@ def test_the_office_ends_by_itself_with_judys_verdict(tmp_path):
     assert {n["by"] for n in notes} == set(MEMBERS)
 
 
-def test_no_mind_is_asked_twice_about_the_same_board(tmp_path):
-    """The promise, end to end: a mind is asked only when the board changed."""
+def test_no_role_is_asked_twice_about_the_same_board(tmp_path):
+    """The promise, end to end: a role is asked only when the board changed."""
     lab = office(tmp_path)
     code, out, calls = run_office(lab, TEAM)
     assert code == 0, out
     for name in MEMBERS:
         boards = [c["user"] for c in calls if f"You are {name}" in c["when"]]
-        assert len(boards) == len(set(boards)), f"{name}'s mind saw the same board twice"
+        assert len(boards) == len(set(boards)), f"{name}'s role saw the same board twice"
 
 
 def test_show_prints_the_board_and_the_verdict(tmp_path):
@@ -98,14 +98,14 @@ def test_show_prints_the_board_and_the_verdict(tmp_path):
     assert "Stale reads:" in shown
 
 
-def test_every_variant_has_the_same_members_and_minds():
+def test_every_variant_has_the_same_members_and_roles():
     from dissyslab.office.whiteboard import parse_whiteboard_file
 
     clean = parse_whiteboard_file(CAKE / "whiteboard.md")
     assert [m.name for m in clean] == list(MEMBERS)
     for path in sorted((CAKE / "variants").glob("*.md")):
         members = parse_whiteboard_file(path)
-        assert [(m.name, m.mind) for m in members] == [(m.name, m.mind) for m in clean], path.name
+        assert [(m.name, m.role) for m in members] == [(m.name, m.role) for m in clean], path.name
         # Only Rae's evidence differs: she is handed the neighbour's message too.
         assert [m.initial for m in members if m.name != "Rae"] == \
             [m.initial for m in clean if m.name != "Rae"], path.name

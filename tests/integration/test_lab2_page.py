@@ -85,21 +85,21 @@ def test_the_settings_the_page_states():
     assert 'Pip: door_detective(initial="...", max_notes=5)' in TEXT
 
 
-def test_the_whiteboard_md_on_the_page_parses_and_its_minds_are_the_examples():
+def test_the_whiteboard_md_on_the_page_parses_and_its_roles_are_the_examples():
     """Every whiteboard.md the page shows is one the parser accepts; the
-    cake room's names the example's minds."""
+    cake room's names the example's roles."""
     from dissyslab.office.whiteboard import parse_whiteboard_file, parse_whiteboard_text
 
     shown = [html.unescape(b) for b in re.findall(r"<pre>(members:.*?)</pre>", PAGE, re.S)]
     assert len(shown) == 2
     cake, planners = (parse_whiteboard_text(t) for t in shown)
     real = parse_whiteboard_file(CAKE / "whiteboard.md")
-    assert [(m.name, m.mind) for m in cake] == [(m.name, m.mind) for m in real]
-    assert [m.mind for m in planners] == ["planner"] * 3 + ["scheduler"]
+    assert [(m.name, m.role) for m in cake] == [(m.name, m.role) for m in real]
+    assert [m.role for m in planners] == ["planner"] * 3 + ["scheduler"]
 
 
-def test_the_mind_contract_on_the_page_is_the_examples():
-    """The in: line the page gives for a mind is the one the example's minds have."""
-    assert "in: initial, board, belief" in PAGE
+def test_the_role_contract_on_the_page_is_the_examples():
+    """The in: line the page gives for a role is the one the example's roles have."""
+    assert "in: initial, board, last_note" in PAGE
     for role in (CAKE / "roles").glob("*.md"):
-        assert "\nin: initial, board, belief\n" in role.read_text(encoding="utf-8"), role.name
+        assert "\nin: initial, board, last_note\n" in role.read_text(encoding="utf-8"), role.name

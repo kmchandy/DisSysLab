@@ -10,7 +10,7 @@ both. A whiteboard app names its members, one line each::
         Judy:  judge
 
 The name before the colon is the member; the kind after it is the
-member's mind, an English role in ``roles/``; ``initial`` is what only
+member's role, an English role in ``roles/``; ``initial`` is what only
 that member knows at the start (default nothing); ``polling_interval``
 (seconds, default 2) and ``max_notes`` (default 5) are the member's
 settings.
@@ -18,7 +18,7 @@ settings.
 Nothing here runs anything. :func:`expand` turns the members into the
 office that would be written by hand -- a starter, the board, a router
 for the board's replies, a recorder for its report, and for each member
-the member agent, its router, its mind and its alarm -- and that office
+the member agent, its router, its role and its alarm -- and that office
 is checked, drawn and run like any other. ``dsl expand .`` prints it.
 """
 
@@ -53,7 +53,7 @@ class Member:
     """One line under ``members:``."""
 
     name: str
-    mind: str
+    role: str
     initial: str
     polling_interval: float
     max_notes: int
@@ -75,7 +75,7 @@ def parse_whiteboard_text(text: str) -> list[Member]:
             if heading.group(1).lower() != "members":
                 raise OfficeSyntaxError(
                     line, raw, "a whiteboard app has one section, members:, "
-                    "with one line per member: Name: mind(initial=\"...\")."
+                    "with one line per member: Name: role(initial=\"...\")."
                 )
             in_members = True
             continue
@@ -90,7 +90,7 @@ def parse_whiteboard_text(text: str) -> list[Member]:
         name, colon, rest = code.partition(":")
         name = name.strip()
         if not colon or not rest.strip():
-            raise OfficeSyntaxError(line, raw, "each member is a line Name: mind(initial=\"...\").")
+            raise OfficeSyntaxError(line, raw, "each member is a line Name: role(initial=\"...\").")
         if not _IDENT.match(name):
             raise OfficeSyntaxError(line, raw, f"{name!r} is not a name.")
         if name in names:
@@ -102,7 +102,7 @@ def parse_whiteboard_text(text: str) -> list[Member]:
                 line, raw, f"{name!r} is a name the whiteboard uses for itself "
                 f"({', '.join(FIXED_NAMES)}): choose another."
             )
-        mind, args = _parse_call(rest.strip(), line, raw)
+        role, args = _parse_call(rest.strip(), line, raw)
         unknown = sorted(set(args) - set(SETTINGS))
         if unknown:
             raise OfficeSyntaxError(
@@ -119,7 +119,7 @@ def parse_whiteboard_text(text: str) -> list[Member]:
         if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
             raise OfficeSyntaxError(line, raw, "max_notes is a whole number, at least 1.")
         names[name] = line
-        members.append(Member(name, mind, settings["initial"], interval, limit, line))
+        members.append(Member(name, role, settings["initial"], interval, limit, line))
 
     if not members:
         raise OfficeSyntaxError(
@@ -141,7 +141,7 @@ def parse_whiteboard_text(text: str) -> list[Member]:
 
 def _names_of(member: str) -> tuple[str, str, str, str]:
     """The four agents one member becomes."""
-    return member, f"{member}Out", f"{member}Mind", f"{member}_alarm"
+    return member, f"{member}Out", f"{member}Role", f"{member}_alarm"
 
 
 def expand(members: list[Member]) -> OfficeFile:
@@ -164,21 +164,21 @@ def expand(members: list[Member]) -> OfficeFile:
     link("Board", "Rex", first)
     link("Rex.report", "report", first)
     for m in members:
-        x, out, mind, alarm = _names_of(m.name)
+        x, out, role, alarm = _names_of(m.name)
         agents += [
             decl(x, "whiteboard_member",
                  {"name": x, "initial": m.initial,
                   "polling_interval": m.polling_interval, "max_notes": m.max_notes},
                  "agents", m.line),
             decl(out, "router", {"on": "send"}, "agents", m.line),
-            decl(mind, m.mind, {}, "agents", m.line),
+            decl(role, m.role, {}, "agents", m.line),
             decl(alarm, "alarm", {}, "agents", m.line),
         ]
         link("start", x, m.line)
         link(x, out, m.line)
         link(f"{out}.board", "Board", m.line)
-        link(f"{out}.mind", mind, m.line)
-        link(mind, x, m.line)
+        link(f"{out}.role", role, m.line)
+        link(role, x, m.line)
         link(f"{out}.alarm", alarm, m.line)
         link(alarm, x, m.line)
         link(f"Rex.{x}", x, m.line)

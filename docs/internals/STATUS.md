@@ -76,14 +76,14 @@ branches and pull requests, see [CONTRIBUTING.md](../../CONTRIBUTING.md)).
   cake room (Steps 1–2) is the example. **A whiteboard app is a folder
   with `whiteboard.md`** instead of `office.md` (6 Dec): one line per
   member, `Pip: door_detective(initial="...", polling_interval=2,
-  max_notes=5)`, and one English mind per member (`in: initial, board,
-  belief`). `dissyslab/office/whiteboard.py` expands it into an ordinary
+  max_notes=5)`, and one English role per member (`in: initial, board,
+  last_note`). `dissyslab/office/whiteboard.py` expands it into an ordinary
   office (`dsl expand .` prints it); `office/load.py` is the one place
   that reads either file, for run, check, draw and doctor. The board and
   the member are the built-in roles `whiteboard` and `whiteboard_member`
   (`dissyslab/roles/`). Each member is a stateful Python agent with its
   own `alarm` and its own stateless English role, and starts by asking
-  its mind, so its first write is a note or "nothing"; Judy is an
+  its role, so its first write is a note or "nothing"; Judy is an
   ordinary member whose verdict is a note. **Termination (Mani, 4–6 Dec):** a member with nothing new
   writes "nothing" with the count of the board it read; the board has
   terminated when every member's last "nothing" is about the current

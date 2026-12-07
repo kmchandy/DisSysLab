@@ -307,17 +307,17 @@ shortened:</p>
     Quinn: shop_detective(initial="Receipts from the shops in town ... Ben, paid 3:30 ...")
     Rae:   garden_detective(initial="Garden camera ... Ann is in every frame ...")
     Judy:  judge</pre>
-<p>Each line is one agent: its <b>name</b>, its <b>mind</b> (the English
+<p>Each line is one agent: its <b>name</b>, its <b>role</b> (the English
 role in <code>roles/</code> that decides what it writes), and its
 <b>initial value</b> (<code>initial=</code>, what only that agent knows
 at the start; Judy has none). Two settings are optional:
 <code>polling_interval</code>, the seconds between reads of the board
 (default 2), and <code>max_notes</code>, the N of rule 5 (default 5).</p>
 
-<p>A mind is an ordinary English role, like the ones you wrote in Lab 1.
+<p>A role here is an ordinary English role, like the ones you wrote in Lab 1.
 It gets JSON and returns JSON, and remembers nothing between calls. It
 gets <code>initial</code>, the <code>board</code> (every note, in the
-order written) and <code>belief</code> (its own agent's last note), and
+order written) and <code>last_note</code> (its own agent's last note), and
 returns <code>post</code> (yes to write a note, no to write
 &ldquo;nothing&rdquo;) and the fields of its note. Here, the note's fields
 are <code>suspect</code> and <code>note</code>; in your app they are
@@ -325,7 +325,7 @@ whatever you choose.</p>
 
 <p>Everything else is built in, the same for every whiteboard app. Each
 agent is a small Python agent with its own state and its own alarm,
-which reads the board when its alarm wakes it and asks its mind only
+which reads the board when its alarm wakes it and asks its role only
 when someone else has written a note it has not seen. That is what makes
 rule 3 true: a language model could not promise it; a few lines of
 Python can. The board knows nothing about cakes. To see the office your
@@ -390,7 +390,7 @@ obvious:</p>
 
 <p>Build a whiteboard app of your own: agents that solve a problem
 together on a shared whiteboard. You write <code>whiteboard.md</code> and
-one mind per agent; nothing else.</p>
+one role per agent; nothing else.</p>
 
 <p>Ideas: a meeting time from three people's calendars; a weekend trip
 from a budget, a weather forecast and a train timetable; why a houseplant
@@ -410,7 +410,7 @@ pot's soil.</p>
 <ol>
   <li>Start from a copy of the example: <code>dsl init cake_room
       myapp</code>, then delete its roles.</li>
-  <li><code>whiteboard.md</code>: one line per agent, its name, its mind
+  <li><code>whiteboard.md</code>: one line per agent, its name, its role
       and its <code>initial</code> value. For three planners and a
       scheduler:
 <pre>members:
@@ -418,12 +418,12 @@ pot's soil.</p>
     Bo:    planner(initial="Bo is free Wednesday and Thursday afternoons.")
     Cy:    planner(initial="Cy is free Monday and Wednesday afternoons.")
     Sam:   scheduler</pre>
-      Agents may share a mind, as Ana, Bo and Cy share
+      Agents may share a role, as Ana, Bo and Cy share
       <code>planner</code>: what differs is what each knows.</li>
-  <li>One English role per mind in <code>roles/</code>, like
+  <li>One English file per role in <code>roles/</code>, like
       <code>door_detective.md</code>. Its front matter says what it gets
       and returns:
-<pre>in: initial, board, belief
+<pre>in: initial, board, last_note
 out: post (yes | no), day (mon | tue | wed | thu | fri | unknown), note (text, at most 400 chars)</pre>
       Its prompt says what the problem is, what the agent knows, and when
       to write a note and when to say nothing. Writing again only when the

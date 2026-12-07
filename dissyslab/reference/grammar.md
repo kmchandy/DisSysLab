@@ -246,17 +246,17 @@ members:
     Judy:  judge
 ```
 
-- Each line is one member: its name, its **mind** (an English role in
-  `roles/`), and its settings. `initial` is what only that member knows
+- Each line is one member: its name, its **role** (an English role in
+  `roles/`, which decides what it writes), and its settings. `initial` is what only that member knows
   at the start (default nothing). `polling_interval` is the seconds
   between its reads of the board (default 2). `max_notes` is the most
   notes it writes (default 5); "nothing" does not count.
-- A mind gets `initial`, `board` (every note, in order) and `belief` (its
-  member's last note), and returns `post` (yes or no) and the note's
-  fields: its front matter says `in: initial, board, belief`.
+- A role gets `initial`, `board` (every note, in order) and `last_note`
+  (its member's last note), and returns `post` (yes or no) and the note's
+  fields: its front matter says `in: initial, board, last_note`.
 - There are no connections to write. `dsl expand .` prints the office the
   app becomes: the built-in `whiteboard` (the board) and, for each member,
-  a `whiteboard_member`, a router, its mind and an alarm. `dsl check`,
+  a `whiteboard_member`, a router, its role and an alarm. `dsl check`,
   `draw` and `run` use that office. When the board terminates, the final
   board is written to `report.jsonl`.
 
