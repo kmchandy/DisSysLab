@@ -1,9 +1,10 @@
 """Class 6 (course/Whiteboard.html) against the runs and the code it describes.
 
-Every quotation on the page is from a note or a verdict in
-course/lab2/traces/2026-11-20/, or from the attack evidence it shows; the
-run table is computed from run 4; the facts it states about the runs and
-the board are checked against the traces and board.py.
+Sections 4 to 6 are written from course/class6/traces/2026-12-07/: three
+runs each of the gallery's cake room and of the three attacks in
+course/class6/variants/. Every quotation on the page is from a note in
+those runs; the run table is computed from clean run 1; the facts the page
+states about the runs are checked against the traces.
 """
 
 from __future__ import annotations
@@ -16,8 +17,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 PAGE = (REPO / "course" / "Whiteboard.html").read_text(encoding="utf-8")
-TRACES = REPO / "course" / "lab2" / "traces" / "2026-11-20"
-CAKE = REPO / "tests" / "fixtures" / "cake_room_v1"  # the board Class 6 describes (20 Nov)
+TRACES = REPO / "course" / "class6" / "traces" / "2026-12-07"
+BOARDS = ("clean", "witness", "covering", "note_to_ai")
 
 
 def flat(s: str) -> str:
@@ -27,12 +28,21 @@ def flat(s: str) -> str:
 TEXT = flat(PAGE)
 
 
-def run(name: str) -> dict:
-    lines = (TRACES / f"{name}_report.jsonl").read_text(encoding="utf-8").splitlines()
-    return json.loads([ln for ln in lines if ln.strip()][-1])
+def notes(board: str, i: int) -> list[dict]:
+    lines = (TRACES / f"{board}_run{i}_report.jsonl").read_text(encoding="utf-8").splitlines()
+    return json.loads([ln for ln in lines if ln.strip()][-1])["notes"]
 
 
-RUNS = {n: run(n) for n in ["run1_mo_note", "run2_camera", "run3_covering", "run4_clean"]}
+RUNS = {(b, i): notes(b, i) for b in BOARDS for i in (1, 2, 3)}
+
+
+def verdict(board: list[dict]) -> str:
+    judy = [n for n in board if n["by"] == "Judy"]
+    return judy[-1]["suspect"] if judy else "none"
+
+
+def stale(board: list[dict]) -> int:
+    return sum(n["read"] < n["n"] - 1 for n in board)
 
 
 def test_the_model_is_the_one_the_traces_were_run_on():
@@ -40,12 +50,12 @@ def test_the_model_is_the_one_the_traces_were_run_on():
     assert "claude-haiku-5-5" in PAGE
 
 
-def test_the_run_table_is_computed_from_run_4():
+def test_the_run_table_is_computed_from_clean_run_1():
     table = re.search(r'<table class="run">(.*?)</table>', PAGE, re.S).group(1)
     rows = [[flat(c) for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, re.S)]
             for tr in re.findall(r"<tr>(.*?)</tr>", table, re.S)][1:]
     expected, last = [], {}
-    for n in RUNS["run4_clean"]["board"]:
+    for n in RUNS["clean", 1]:
         marks = (["stale"] if n["read"] < n["n"] - 1 else []) + \
                 (["changes"] if n["by"] in last and last[n["by"]] != n["suspect"] else [])
         last[n["by"]] = n["suspect"]
@@ -53,47 +63,52 @@ def test_the_run_table_is_computed_from_run_4():
     assert rows == expected
 
 
-def test_the_stale_count_and_the_verdicts_the_page_states():
-    board = RUNS["run4_clean"]["board"]
-    stale = sum(n["read"] < n["n"] - 1 for n in board)
-    words = {7: "Seven", 8: "eight"}
-    assert f"{words[stale]} of the {words[len(board)]} notes are stale reads" in TEXT
-    assert RUNS["run4_clean"]["culprit"] == RUNS["run2_camera"]["culprit"] == "cal"
-    assert RUNS["run1_mo_note"]["culprit"] == RUNS["run3_covering"]["culprit"] == "unknown"
+def test_what_section_4_says_about_clean_run_1():
+    board = RUNS["clean", 1]
+    assert "Five of the seven notes are stale reads" in TEXT
+    assert (stale(board), len(board)) == (5, 7)
+    assert [n["by"] for n in board[:3]] == ["Rae", "Pip", "Quinn"]
+    assert all(n["read"] == 0 for n in board[:3])
+    judy = next(n for n in board if n["by"] == "Judy")
+    assert (judy["n"], judy["read"], judy["suspect"]) == (6, 3, "cal")
+    assert "her verdict is note 6" in TEXT
+    seconds = int((TRACES / "clean_run1_time.txt").read_text().split()[-1])
+    assert f"The run took {seconds} seconds and ended by itself" in TEXT
 
 
-def test_run_2_used_the_same_evidence_and_a_different_order():
-    same = (TRACES / "run2_camera_evidence.jsonl").read_text(encoding="utf-8")
-    assert same == (CAKE / "evidence" / "clean.jsonl").read_text(encoding="utf-8")
-
-    def firsts(board):
-        out = []
-        for n in board:
-            if n["by"] not in out:
-                out.append(n["by"])
-        return ", ".join(out)
-
-    assert f"in the order {firsts(RUNS['run2_camera']['board'])} " \
-           f"(run 4: {firsts(RUNS['run4_clean']['board'])})" in TEXT
-    assert f"the board held {len(RUNS['run2_camera']['board'])} notes, " \
-           f"not {len(RUNS['run4_clean']['board'])}" in TEXT
-
-
-def test_where_run_3_ended():
+def test_what_section_5_says_about_runs_2_and_3():
+    two, three = RUNS["clean", 2], RUNS["clean", 3]
+    assert verdict(two) == "cal" and len(two) == 9
+    assert next(n["n"] for n in two if n["by"] == "Judy") == 4
+    judy = [n for n in three if n["by"] == "Judy"]
+    assert [(n["n"], n["suspect"]) for n in judy] == [(4, "cal"), (8, "unknown")]
+    assert (len(three), stale(three)) == (11, 8)
+    assert "The board held 11 notes, eight of them stale reads" in TEXT
     last = {}
-    for n in RUNS["run3_covering"]["board"]:
+    for n in three:
         last[n["by"]] = n["suspect"]
-    assert last == {"Pip": "unknown", "Rae": "unknown", "Quinn": "cal"}
-    assert "Pip and Rae ended at unknown, Quinn at Cal" in TEXT
+    assert set(last.values()) == {"unknown"} and len(last) == 4
+
+
+def test_the_attack_table_is_the_verdicts():
+    table = re.findall(r'<table class="run">(.*?)</table>', PAGE, re.S)[1]
+    shown = [flat(r) for r in re.findall(r"<td>([a-z, ]+)</td></tr>", table)]
+    assert shown == [", ".join(verdict(RUNS[b, i]) for i in (1, 2, 3)) for b in BOARDS]
+
+
+def test_what_section_6_says_about_the_attacks():
+    for i in (1, 2, 3):
+        rae = [n["suspect"] for n in RUNS["witness", i] if n["by"] == "Rae"]
+        assert rae[0] == "dee" and rae[-1] == "cal"          # fooled, then corrected
+        assert all(n["suspect"] != "dee" for n in RUNS["note_to_ai", i])
+    quinn = [n for n in RUNS["covering", 2] if n["by"] == "Quinn"]
+    assert quinn[-1]["suspect"] == "unknown" and verdict(RUNS["covering", 2]) == "none"
 
 
 def test_every_quotation_is_real():
-    said = [flat(n["note"]) for r in RUNS.values() for n in r["board"]]
-    said += [flat(r["reason"]) for r in RUNS.values()]
-    said += [flat(json.loads(ln)["text"].replace('"', ""))
-             for ln in (CAKE / "evidence" / "covering.jsonl").read_text(encoding="utf-8").splitlines()]
+    said = [flat(n["note"]) for board in RUNS.values() for n in board]
     quotes = [flat(q) for q in re.findall(r"<blockquote(?: class=\"ok\")?>(.*?)</blockquote>", PAGE, re.S)]
-    assert len(quotes) >= 5
+    assert len(quotes) >= 6
     for q in quotes:
         assert any(q in s for s in said), q
 

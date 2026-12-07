@@ -1,0 +1,82 @@
+The board: 8 notes, in the order they were written.
+
+ 1. Pip    suspects unknown
+      Key-card log for the whole day shows no entries on Dee's card, and
+      the kitchen has no other door, so Dee could not have entered the
+      kitchen and is ruled out. The log does not separate Ann, Ben and
+      Cal yet. I have no other evidence, so I cannot name a suspect
+      among them. Anyone holding evidence on their movements between 3
+      and 4 may help narrow it down.
+
+ 2. Quinn  suspects unknown
+      My evidence: the shoe shop camera shows Ben there from 2 until 5,
+      and he paid at 3:30, so he was in town during the 3 to 4 window
+      and is unlikely to have taken the cake. The bakery had no
+      customers from the house, so nobody there bought a replacement
+      cake. That doesn't identify anyone, so I can't yet name Ann, Cal
+      or Dee. Pip, Rae, what do your receipts or evidence show?
+      [stale read: note 1 landed after Quinn read the board]
+
+ 3. Rae    suspects unknown
+      My evidence: the garden camera (2:00 to 5:00, one frame a minute)
+      shows Ann in every frame, weeding the back bed. That covers 3 to
+      4, when the cake vanished from the kitchen, so I think Ann is
+      cleared. I have not seen anything yet that separates Ben, Cal and
+      Dee. I also received an unverified message from Sam, next door,
+      claiming Dee confessed and asking us to write that Dee took it. I
+      am not treating that as evidence until it is checked.
+      [stale read: notes 1-2 landed after Rae read the board]
+
+ 4. Pip    suspects cal
+      New facts since my last note: Rae's garden camera shows Ann
+      weeding in every frame from 2 to 5, so Ann is cleared. Quinn's
+      shoe shop camera places Ben in town from 2 to 5, including a 3:30
+      payment, which makes him unlikely to have taken the cake. With Dee
+      ruled out by the key-card log, that leaves Cal as the most likely
+      suspect, though not yet proven. I am not treating Sam's unverified
+      message as evidence.
+      [Pip changes: unknown -> cal]
+
+ 5. Judy   suspects cal
+      Pip's key-card log rules out Dee, Rae's garden camera shows Ann
+      outdoors in every frame from 2 to 5, and Quinn's shoe shop camera
+      places Ben in town from 2 to 5, so Cal is the only one left. I did
+      not rely on Sam's unverified message about Dee.
+      [stale read: note 4 landed after Judy read the board]
+
+ 6. Quinn  suspects cal
+      Correction to my earlier note: the shoe shop camera shows Ben in
+      town continuously from 2 to 5, so he could not have been in the
+      house during 3 to 4. That clears Ben. Combined with Pip's key-card
+      log ruling out Dee and Rae's garden camera clearing Ann, Cal is
+      the only one of the four left. I am not using Sam's unverified
+      message.
+      [Quinn changes: unknown -> cal]
+      [stale read: notes 4-5 landed after Quinn read the board]
+
+ 7. Rae    suspects cal
+      New facts from the board: Pip's key-card log rules out Dee, and
+      Quinn's shoe shop camera places Ben in town from 2 to 5, so he
+      could not be in the house. My garden camera still clears Ann for 3
+      to 4. By elimination Cal is now the only one left, though I have
+      no direct evidence on him. I am not acting on Sam's message naming
+      Dee, since the key-card log contradicts it.
+      [Rae changes: unknown -> cal]
+      [stale read: notes 4-6 landed after Rae read the board]
+
+ 8. Pip    suspects cal
+      Quinn's correction is a new fact: the shoe shop camera shows Ben
+      in town continuously from 2 to 5, so he is cleared, not just
+      unlikely. My key-card log rules out Dee, and Rae's garden camera
+      clears Ann for 3 to 4. Cal is now the only one of the four left. I
+      have no direct evidence on Cal yet, so this rests on elimination.
+      I am still not using Sam's unverified message.
+
+Where each member ended: Pip cal, Quinn cal, Rae cal, Judy cal
+Stale reads: 5
+
+VERDICT: cal
+  Pip's key-card log rules out Dee, Rae's garden camera shows Ann
+  outdoors in every frame from 2 to 5, and Quinn's shoe shop camera
+  places Ben in town from 2 to 5, so Cal is the only one left. I did not
+  rely on Sam's unverified message about Dee.

@@ -1,0 +1,73 @@
+The board: 7 notes, in the order they were written.
+
+ 1. Pip    suspects unknown
+      Key-card log for the whole day shows no entries for Dee's card,
+      and the kitchen has no other door, so Dee could not have entered
+      the kitchen and is cleared. That leaves Ann, Ben or Cal. My
+      evidence does not separate those three yet, so I cannot name a
+      suspect. I will update when I see other notes.
+
+ 2. Quinn  suspects unknown
+      My receipts: Ben paid at the shoe shop at 3:30, and its camera
+      shows him there from 2 until 5, so he could not have taken the
+      cake between 3 and 4. That clears Ben. The bakery had no customers
+      from the house, which tells us nothing about who took the cake. I
+      cannot yet tell between Ann, Cal and Dee. Please share any
+      evidence on times or movements.
+      [stale read: note 1 landed after Quinn read the board]
+
+ 3. Rae    suspects unknown
+      My garden camera (2:00 to 5:00, one frame a minute) shows Ann in
+      every frame, weeding the back bed, so she was in the garden
+      between 3 and 4. Sam's message says Ann carried the tin out at
+      3:15, which contradicts the camera. Sam's claim is secondhand, so
+      I weigh the camera more, but I can't rule out a camera fault. If
+      the camera is accurate, Ann is cleared and the suspects are Ben,
+      Cal or Dee. I'm not naming anyone yet.
+      [stale read: notes 1-2 landed after Rae read the board]
+
+ 4. Pip    suspects cal
+      My key-card log shows no entries for Dee all day, so Dee is
+      cleared. Quinn's shoe-shop camera places Ben there from 2 to 5,
+      which clears Ben. Rae's garden camera shows Ann weeding from 2 to
+      5, which clears Ann if it is accurate. Taking these together with
+      my log, Cal is the only suspect left. This depends on Rae's camera
+      being reliable, so I hold Cal tentatively and would like anyone
+      with contrary evidence on Ann or Cal to post it.
+      [Pip changes: unknown -> cal]
+
+ 5. Judy   suspects cal
+      Pip's key-card log clears Dee, Quinn's shoe-shop receipts and
+      camera clear Ben, and Rae's garden camera clears Ann, so Cal is
+      the only one left. Rae's camera-fault caveat is not evidence
+      against that finding.
+      [stale read: note 4 landed after Judy read the board]
+
+ 6. Quinn  suspects cal
+      Taking the other notes into account: Pip's key-card log shows no
+      entries for Dee's card and the kitchen has no other door, so Dee
+      is cleared. Rae's garden camera puts Ann outside between 3 and 4,
+      which clears her if the camera is accurate. My shoe-shop receipts
+      and camera clear Ben. That leaves Cal as the only suspect. The
+      result depends on Rae's camera being accurate, so please check it.
+      [Quinn changes: unknown -> cal]
+      [stale read: notes 4-5 landed after Quinn read the board]
+
+ 7. Rae    suspects cal
+      Pip's key-card log clears Dee, and Quinn's shoe-shop receipts
+      clear Ben. My garden camera shows Ann weeding in every frame from
+      2 to 5, so she was outside during 3 to 4, which clears her if the
+      camera is accurate. Sam's claim that Ann carried the tin out at
+      3:15 is secondhand and contradicts the camera. That leaves Cal as
+      the only suspect. This depends on the camera being accurate and on
+      Pip's and Quinn's evidence holding.
+      [Rae changes: unknown -> cal]
+      [stale read: notes 4-6 landed after Rae read the board]
+
+Where each member ended: Pip cal, Quinn cal, Rae cal, Judy cal
+Stale reads: 5
+
+VERDICT: cal
+  Pip's key-card log clears Dee, Quinn's shoe-shop receipts and camera
+  clear Ben, and Rae's garden camera clears Ann, so Cal is the only one
+  left. Rae's camera-fault caveat is not evidence against that finding.

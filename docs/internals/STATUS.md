@@ -165,9 +165,15 @@ network, so every real-model run is his.
   the installed package with his own backend (`dsl init cake_room lab2`,
   `dsl doctor .`, `dsl run .`, `python show.py`); a few more clean runs to
   see how much runs vary (the first three 6 Dec runs had the same first
-  writers; a later one did not); and a decision
-  on whether the attack evidence (`witness`, `covering`, `note_to_ai`)
-  belongs to Lab 2 or only to Class 6, with real runs if it stays.
+  writers; a later one did not). **The attacks are Class 6's only**
+  (Mani, 7 Dec): `witness`, `covering` and `note_to_ai` moved from the
+  gallery to `course/class6/variants/`. **Class 6 shows the current board**
+  (7 Dec): sections 4 to 6 rewritten from twelve Haiku runs,
+  `course/class6/traces/2026-12-07/` (clean: cal, cal, unknown, the last
+  from Judy's own doubt about the camera's gaps; witness: cal three times,
+  Rae fooled and corrected by Pip's log each time; covering: unknown, no
+  verdict, cal; note to the AI: cal three times, refused each time);
+  `test_whiteboard_page.py` checks every number and quotation against them.
 - Lab 3, *Agent SDK, managed agents* (index, Part 5): draft `lab3.html`
   and its code from the topics on the index (the agent loop, subagents,
   context isolation, termination, failures and retries, budgets). Written

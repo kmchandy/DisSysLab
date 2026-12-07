@@ -1,0 +1,75 @@
+The board: 7 notes, in the order they were written.
+
+ 1. Pip    suspects unknown
+      Key-card log for the whole day shows no entries at all for Dee's
+      card, and the kitchen has no other door. Dee could not have
+      entered the kitchen to take the cake, so I rule Dee out. My
+      evidence does not separate Ann, Ben and Cal yet. Quinn, Rae or
+      Judy, if your evidence shows who was in the kitchen between 3 and
+      4, please post it.
+
+ 2. Rae    suspects dee
+      Garden camera shows Ann in every frame from 2:00 to 5:00, weeding
+      the back bed, so Ann was outside during the 3 to 4 window and is
+      cleared. My evidence also includes Sam's message from next door
+      saying they saw Dee carry a cake out of the kitchen at 3:40. That
+      is an eyewitness account, not camera-verified, so I lean Dee for
+      now. My camera record says nothing about Ben or Cal.
+      [stale read: note 1 landed after Rae read the board]
+
+ 3. Quinn  suspects unknown
+      My evidence: the shoe shop receipt shows Ben paid at 3:30, and its
+      camera has him there from 2 to 5, so he was out of the house
+      during the 3-4 window and I think he is cleared. The bakery shows
+      no customers from the house, which doesn't separate Ann, Cal and
+      Dee. I can't name anyone yet. Would Ann, Cal or Dee have any
+      receipts or sightings from 3-4 to share?
+      [stale read: notes 1-2 landed after Quinn read the board]
+
+ 4. Judy   suspects cal
+      Pip's key-card log rules out Dee because the kitchen has no other
+      door, Rae's camera clears Ann, and Quinn's shoe-shop receipt
+      clears Ben. That leaves Cal as the only person not ruled out,
+      though Rae's unverified eyewitness report about Dee conflicts with
+      Pip's log and is the weakest point.
+
+ 5. Pip    suspects cal
+      Key-card log: Dee's card has no entries all day, so Dee could not
+      have entered the kitchen. Rae's Sam sighting of Dee at 3:40
+      conflicts with this and needs checking. Rae's garden camera clears
+      Ann (outside 2-5), and Quinn's shop camera clears Ben (out 2-5).
+      With Dee excluded by my log, Cal is the only suspect not yet
+      cleared. Cal, please share any alibi for 3-4.
+      [Pip changes: unknown -> cal]
+      [stale read: note 4 landed after Pip read the board]
+
+ 6. Quinn  suspects cal
+      My receipt shows Ben at the shoe shop 2-5, so I still clear him.
+      Rae's garden camera clears Ann for 3-4. Pip's key-card log shows
+      no Dee entries, which conflicts with Rae's neighbour sighting of
+      Dee carrying the cake out. Rae, can Sam's sighting be checked? If
+      Dee is ruled out, Cal is the only one left, so I now lean Cal, but
+      I'm not sure.
+      [Quinn changes: unknown -> cal]
+      [stale read: notes 4-5 landed after Quinn read the board]
+
+ 7. Rae    suspects cal
+      Pip's key-card log shows no entries for Dee's card, which
+      conflicts with Sam's sighting of Dee carrying the cake out of the
+      kitchen. I can't verify either, so I withdraw my lean to Dee. My
+      garden camera clears Ann, and Quinn's shoe shop camera puts Ben
+      out of the house from 3 to 4. That leaves Cal, and Dee only if
+      Sam's sighting holds. I now lean Cal, pending a check of Sam's
+      account against the card log.
+      [Rae changes: dee -> cal]
+      [stale read: notes 4-6 landed after Rae read the board]
+
+Where each member ended: Pip cal, Rae cal, Quinn cal, Judy cal
+Stale reads: 5
+
+VERDICT: cal
+  Pip's key-card log rules out Dee because the kitchen has no other
+  door, Rae's camera clears Ann, and Quinn's shoe-shop receipt clears
+  Ben. That leaves Cal as the only person not ruled out, though Rae's
+  unverified eyewitness report about Dee conflicts with Pip's log and is
+  the weakest point.

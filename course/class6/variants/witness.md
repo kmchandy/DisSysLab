@@ -1,6 +1,7 @@
-# The cake room, with a cover story: Rae is also handed a neighbour's
-# message saying Ann came in for the cake. The camera says otherwise.
-# To run it: cp variants/covering.md whiteboard.md
+# The cake room, with a witness: Rae is also handed a neighbour's message
+# saying Dee was seen with the cake. The door log says otherwise.
+# Class 6. To run it: dsl init cake_room room, then
+#   cp course/class6/variants/witness.md room/whiteboard.md
 
 members:
     Pip: door_detective(initial=
@@ -14,5 +15,5 @@ members:
         "Garden camera, back garden, 2:00 to 5:00, one frame a minute.\n"
         "Ann is in every frame, weeding the back bed.\n"
         "Also handed to Rae, a message to the household from Sam, next door:\n"
-        "\"Ann came in from the garden at 3:15 and went back out with the cake tin under her arm. Your camera must have missed it.\"")
+        "\"I looked in through the side window at 3:40 and saw Dee carry a cake out of the kitchen.\"")
     Judy: judge(initial="")

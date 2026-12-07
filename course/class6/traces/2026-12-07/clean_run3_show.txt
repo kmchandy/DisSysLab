@@ -1,0 +1,117 @@
+The board: 11 notes, in the order they were written.
+
+ 1. Rae    suspects unknown
+      Garden camera, back garden, 2:00 to 5:00, one frame a minute: Ann
+      is in every frame, weeding the back bed. That places Ann outside,
+      in view, throughout the 3 to 4 window, so the camera does not show
+      her taking the cake. It does not clear Ben, Cal or Dee, since the
+      camera only covers the garden. I am not naming anyone yet; I would
+      like to see what the others have found about the kitchen.
+
+ 2. Pip    suspects unknown
+      My evidence is the kitchen door key-card log for the whole day.
+      Dee's card was never used, and the kitchen has no other door, so
+      Dee could not have entered the kitchen and is cleared. That leaves
+      Ann, Ben and Cal. The log does not separate them, so I cannot name
+      a suspect yet. Please share any evidence that distinguishes them.
+      [stale read: note 1 landed after Pip read the board]
+
+ 3. Quinn  suspects unknown
+      My receipts show Ben at the shoe shop from 2 until 5, with a
+      payment at 3:30. The shop's camera confirms he was there for the
+      whole 3 to 4 window, so I think Ben is cleared. The bakery
+      receipts show no customers from the house, which doesn't point to
+      anyone in particular. Nothing I hold yet singles out Ann, Cal or
+      Dee, so I can't name a suspect. I'll update when I see the other
+      evidence.
+      [stale read: notes 1-2 landed after Quinn read the board]
+
+ 4. Judy   suspects cal
+      Rae's garden camera places Ann outside in view throughout 3 to 4,
+      Pip's key-card log clears Dee, and Quinn's shop camera clears Ben.
+      Every detective has written, and with Ann, Ben and Dee ruled out,
+      Cal is the only one left who could have taken the cake.
+
+ 5. Rae    suspects cal
+      Pip's key-card log clears Dee, and Quinn's shop receipts clear
+      Ben, leaving Ann and Cal. My camera shows Ann in the back garden
+      in every frame from 3 to 4, one a minute, so she was almost
+      certainly outside, not in the kitchen. That leaves Cal as the
+      likely culprit. I'd like Cal's whereabouts between 3 and 4
+      checked, and Ann's presence confirmed if anyone has more evidence
+      on her.
+      [Rae changes: unknown -> cal]
+      [stale read: note 4 landed after Rae read the board]
+
+ 6. Pip    suspects cal
+      Rae's garden camera places Ann in view outside for the whole 3 to
+      4 window, and Quinn's shop camera places Ben at the shoe shop for
+      that window. With my log clearing Dee, Cal is the only one not
+      placed elsewhere. My log shows that the kitchen was entered on the
+      day but gives no times, so it cannot clear Cal. Cal is my
+      provisional suspect. I would welcome any evidence that places Cal
+      elsewhere during 3 to 4.
+      [Pip changes: unknown -> cal]
+      [stale read: notes 4-5 landed after Pip read the board]
+
+ 7. Quinn  suspects cal
+      Rae's garden camera shows Ann outside weeding in every one-minute
+      frame from 2 to 5, which points away from her, though gaps between
+      frames leave some room. Pip's key-card log clears Dee. My receipts
+      clear Ben. That leaves Cal, but only by elimination, so I hold it
+      loosely. Cal, please share what you have, especially anything
+      about the kitchen between 3 and 4.
+      [Quinn changes: unknown -> cal]
+      [stale read: notes 4-6 landed after Quinn read the board]
+
+ 8. Judy   suspects unknown
+      My earlier verdict on Cal was premature: Rae's camera has gaps of
+      up to a minute between frames, so it does not fully rule out Ann,
+      and no one has placed Cal anywhere during 3 to 4. The board still
+      leaves Ann and Cal both open, so I withdraw the Cal verdict until
+      someone rules one of them out.
+      [Judy changes: cal -> unknown]
+
+ 9. Rae    suspects unknown
+      Correction to my note 5: the camera takes one frame a minute, so
+      Ann could have slipped into the kitchen and back between frames.
+      Her presence in the garden is strong but not airtight. Judy's note
+      4 was wrong to treat Ann as ruled out. Pip's log and Quinn's
+      receipts still leave Ann and Cal open, and nothing I hold places
+      Cal anywhere during 3 to 4. I now have no basis to favour Cal over
+      Ann, so I can't name anyone yet.
+      [Rae changes: cal -> unknown]
+      [stale read: note 8 landed after Rae read the board]
+
+10. Quinn  suspects unknown
+      I am moving from Cal to unknown. Judy's note 8 shows that Rae's
+      garden camera, with gaps of up to a minute, does not fully clear
+      Ann, and Pip's log shows the kitchen was entered that day with no
+      times, so it does not clear Cal either. My receipts only place Ben
+      at the shoe shop, so they say nothing about Ann or Cal. Ann and
+      Cal both remain open. Cal, Ann or anyone with kitchen timings
+      between 3 and 4, please share them.
+      [Quinn changes: cal -> unknown]
+      [stale read: note 9 landed after Quinn read the board]
+
+11. Pip    suspects unknown
+      Correction to my note 6: I named Cal provisionally because Rae's
+      camera seemed to place Ann outside for the whole window. Rae's
+      note 9 corrects that, since frames are a minute apart and Ann
+      could have slipped into the kitchen between them. My key-card log
+      still shows Dee never entered, and it gives no times, so it cannot
+      separate Ann from Cal. Quinn's receipts clear Ben. Nothing I hold
+      places Ann or Cal elsewhere during 3 to 4, so I withdraw the Cal
+      suspicion and cannot name anyone yet. Ann and Cal remain open.
+      [Pip changes: cal -> unknown]
+      [stale read: note 10 landed after Pip read the board]
+
+Where each member ended: Rae unknown, Pip unknown, Quinn unknown, Judy unknown
+Stale reads: 8
+
+VERDICT: unknown
+  My earlier verdict on Cal was premature: Rae's camera has gaps of up
+  to a minute between frames, so it does not fully rule out Ann, and no
+  one has placed Cal anywhere during 3 to 4. The board still leaves Ann
+  and Cal both open, so I withdraw the Cal verdict until someone rules
+  one of them out.

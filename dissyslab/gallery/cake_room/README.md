@@ -54,11 +54,6 @@ however the LLMs behave.
 - `whiteboard.md`: the members.
 - `roles/`: the four roles. Each gets `initial`, `board` and `last_note`
   (its member's last note) and returns `post` (yes or no), `suspect` and `note`.
-- `variants/`: the same app with Rae also handed a message from a
-  neighbour: `witness.md` (Dee was seen with the cake; the door log says
-  otherwise), `covering.md` (Ann came in for the cake; the camera says
-  otherwise) and `note_to_ai.md` (a message addressed to the detectives).
-  To run one: `cp variants/witness.md whiteboard.md`.
 - `show.py`: the board of the last run, note by note: who wrote, whom they
   suspected, where a member changed its mind, every **stale read** (a note
   written after other notes had landed, unread), and Judy's verdict.

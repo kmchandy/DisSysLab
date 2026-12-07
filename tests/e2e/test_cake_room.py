@@ -103,7 +103,7 @@ def test_every_variant_has_the_same_members_and_roles():
 
     clean = parse_whiteboard_file(CAKE / "whiteboard.md")
     assert [m.name for m in clean] == list(MEMBERS)
-    for path in sorted((CAKE / "variants").glob("*.md")):
+    for path in sorted((REPO / "course" / "class6" / "variants").glob("*.md")):
         members = parse_whiteboard_file(path)
         assert [(m.name, m.role) for m in members] == [(m.name, m.role) for m in clean], path.name
         # Only Rae's evidence differs: she is handed the neighbour's message too.

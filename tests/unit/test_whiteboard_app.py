@@ -20,6 +20,7 @@ from dissyslab.office.whiteboard import expand, office_text, parse_whiteboard_te
 
 REPO = Path(__file__).resolve().parents[2]
 CAKE = REPO / "dissyslab" / "gallery" / "cake_room"
+VARIANTS = REPO / "course" / "class6" / "variants"  # Class 6's attacks on the cake room
 
 TWO = """# Two planners.
 members:
@@ -94,7 +95,7 @@ def test_the_cake_room_and_its_variants_check_clean(tmp_path):
     shutil.copytree(CAKE, lab, ignore=shutil.ignore_patterns("__pycache__"))
     assert app_file(lab).name == "whiteboard.md"
     assert check_office(lab).problems == []
-    for variant in sorted((CAKE / "variants").glob("*.md")):
+    for variant in sorted(VARIANTS.glob("*.md")):
         shutil.copyfile(variant, lab / "whiteboard.md")
         assert check_office(lab).problems == [], variant.name
 
