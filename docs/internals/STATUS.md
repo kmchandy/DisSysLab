@@ -161,7 +161,14 @@ Labs 1–3 are finished. In order:
    goes into a 2.0.x.
 3. **Homework 4–9 with solutions** (Homework 7's Byzantine half; its
    Lab 3 half is done).
-4. **A final read-through of the course text.**
+4. **A whiteboard micro-course** (Mani, 8 Dec), drafted after the
+   homework: one board, its members and a judge, the general case of many
+   shared objects left to the research paper. Adapt `microcourse.html`:
+   roles, the two kinds, models, contracts and attacks carry over; rewrite
+   the wiring sections ("Write where messages go", coordinators) as the
+   board, members and judge. End with "Beyond one board": an office is
+   agents sharing many objects, each channel a queue.
+5. **A final read-through of the course text.**
 
 The cost-guard note on `project.html` is Mani's (Open 7). The plan below
 is kept as history.
