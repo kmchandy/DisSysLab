@@ -84,6 +84,8 @@ def test_an_arrow_written_twice_delivers_twice(tmp_path):
          "    Rex.approve -> jsonl_recorder, console_printer, Gate.done\n"
          "    Rex.approve -> console_printer\n")
     twice = dsl("run", ".", cwd=desk)
+    assert "dsl check</code> notes it" in page()
+    assert "Rex.approve -> console_printer is written on line" in dsl("check", ".", cwd=desk)
 
     def printed(out: str) -> int:
         return int(re.search(r"console_printer\s+sent\s+\d+\s+received\s+(\d+)", out).group(1))

@@ -200,6 +200,7 @@ def _check(office_dir: Path, stack: tuple[Path, ...]) -> tuple[Report, OfficeFil
     report.problems.extend(_chat_reply_without_page(office, found))
     report.problems.extend(member_role_problems(office, found))
     report.notes.extend(_router_values(office, found))
+    report.notes.extend(_duplicate_arrows(office))
     report.notes.extend(_untrusted_reaches_acting(office, found))
     report.notes.extend(_python_reach(office, found, office_dir))
     return report, office
@@ -305,6 +306,30 @@ def _declared_values(found: Found | None, field_name: str) -> tuple[str, ...]:
         if f.name == field_name and f.values:
             return tuple(f.values)
     return ()
+
+
+def _duplicate_arrows(office: OfficeFile) -> list[str]:
+    """An arrow written twice is two connections: every message goes along
+    it twice. Legal, and almost never meant, so a note, not a problem.
+
+    Micro-course review, 8 Dec 2026: ``Rex.approve -> console_printer``
+    written twice printed each approved ticket twice, and ``dsl check``
+    said nothing. ``Felix -> Rex`` and ``Felix.out -> Rex.in`` are the
+    same arrow.
+    """
+    notes: list[str] = []
+    first: dict[tuple[str, str, str, str], int] = {}
+    for c in office.connections:
+        key = (c.sender.name, c.out_port, c.receiver.name, c.in_port)
+        if key not in first:
+            first[key] = c.line
+            continue
+        where = "twice on this line" if first[key] == c.line else f"on line {first[key]} too"
+        notes.append(
+            f"line {c.line}: {c.sender} -> {c.receiver} is written {where}, so every "
+            "message goes along it twice. Delete one, unless that is what you mean."
+        )
+    return notes
 
 
 def _router_values(office: OfficeFile, found: dict[str, Found]) -> list[str]:

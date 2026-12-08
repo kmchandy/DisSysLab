@@ -214,3 +214,41 @@ def test_an_annotator_does_not_stop_the_text(tmp_path):
                  "        return {\"label\": \"news\"}\n")
     (note,) = check_office(_mailer(tmp_path, "annotator", annotator)).notes
     assert "text from bbc_world can reach gmail_sink" in note
+
+
+# ── An arrow written twice (micro-course review, 8 Dec 2026) ───────────────
+
+
+def _twice(tmp_path, connections):
+    return check_office(write(tmp_path / "twice", {
+        "office.md": (
+            "sources:\n    items: file_source(path=\"items.jsonl\")\n"
+            "sinks:\n    console_printer\n"
+            "agents:\n    Sam: brief\n"
+            "connections:\n" + "".join(f"    {c}\n" for c in connections)),
+        "roles/brief.md": SUMMARIZER,
+        "items.jsonl": "{}\n",
+    }))
+
+
+def test_an_arrow_written_twice_is_a_note(tmp_path):
+    report = _twice(tmp_path, ["items -> Sam -> console_printer", "Sam -> console_printer"])
+    assert report.ok, report.problems
+    assert report.notes == [
+        "line 9: Sam -> console_printer is written on line 8 too, so every message "
+        "goes along it twice. Delete one, unless that is what you mean."]
+
+
+def test_an_arrow_written_twice_on_one_line_is_a_note(tmp_path):
+    (note,) = _twice(tmp_path, ["items -> Sam -> console_printer, console_printer"]).notes
+    assert "written twice on this line" in note
+
+
+def test_naming_the_default_boxes_is_the_same_arrow(tmp_path):
+    (note,) = _twice(tmp_path, ["items -> Sam -> console_printer", "Sam.out -> console_printer.in"]).notes
+    assert note.startswith("line 9: Sam.out -> console_printer.in is written on line 8 too")
+
+
+def test_different_arrows_are_not_noted(tmp_path):
+    assert _twice(tmp_path, ["items -> Sam", "Sam -> console_printer",
+                             "items -> console_printer"]).notes == []

@@ -185,8 +185,8 @@ Labs 1–3 are finished. In order:
    pages; `test_microcourse_basics.py` checks the new claims. Found on the
    way: the missing-key message offered `demo_ai_agent` (gone in 2.0) and
    never mentioned `.env` (fixed, tested); a duplicated arrow delivers each
-   message twice, silently (the screen warns; a `dsl check` note would be a
-   2.0.x change).
+   message twice, silently (the screen warns, and since 8 Dec `dsl check`
+   notes an arrow written twice).
 5. **A final read-through of the course text.**
 
 The cost-guard note on `project.html` is Mani's (Open 7). The plan below
