@@ -1750,7 +1750,7 @@ def build_parser() -> argparse.ArgumentParser:
         epilog=(
             "Common workflow:\n"
             "  dsl init returns_desk my_desk        # copy a gallery office\n"
-            "  cd briefing\n"
+            "  cd my_desk\n"
             "  dsl run .                            # run it; Ctrl-C to stop\n"
             "\n"
             "Build with Claude (plain English):\n"
@@ -1796,7 +1796,7 @@ def build_parser() -> argparse.ArgumentParser:
         epilog=(
             "Example:\n"
             "  dsl init returns_desk my_desk\n"
-            "  cd briefing\n"
+            "  cd my_desk\n"
             "  dsl run ."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
