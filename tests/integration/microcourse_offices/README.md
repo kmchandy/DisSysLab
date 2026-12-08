@@ -16,3 +16,8 @@ one: `python_scheduler`, the gallery's `meeting_room` with Sam's English
 role replaced by `roles/scheduler.py`, a Python role. At test time
 `tests/integration/test_whiteboard_microcourse.py` copies `meeting_room`
 from the gallery and drops this file in, so only Sam's role is new.
+
+`sports_filter` is the new role written on the network micro-course's
+"Writing a new role" screen. `tests/integration/test_microcourse_basics.py`
+copies `org_news_filter`, adds this role and `Sol: sports_filter`, and
+checks what `dsl check` prints.

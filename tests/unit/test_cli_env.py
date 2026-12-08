@@ -28,3 +28,19 @@ def test_the_env_file_in_the_current_folder_is_read(tmp_path, monkeypatch):
         assert os.environ.get("DSL_TEST_ENV_PROBE") == "from-the-office-folder"
     finally:
         os.environ.pop("DSL_TEST_ENV_PROBE", None)
+
+
+def test_the_missing_key_message_names_the_env_file_and_nothing_that_is_gone(monkeypatch):
+    """8 Dec 2026: it told students to export the key in their shell
+    profile, never mentioned .env, and offered demo_ai_agent, a version-1
+    role that 2.0 does not have."""
+    pytest.importorskip("anthropic")
+    from dissyslab.backends.anthropic_backend import AnthropicBackend
+
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    with pytest.raises(ValueError) as caught:
+        AnthropicBackend()._get_client()
+    message = str(caught.value)
+    assert "ANTHROPIC_API_KEY not set" in message  # cli.py's triage matches this
+    assert ".env" in message and "dsl doctor" in message
+    assert "demo_ai_agent" not in message

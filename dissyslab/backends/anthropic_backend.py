@@ -99,13 +99,13 @@ class AnthropicBackend:
             # rewrite without also updating cli.py.
             raise ValueError(
                 "ANTHROPIC_API_KEY not set in environment.\n\n"
-                "To fix this:\n"
-                "1. Get an API key from: https://console.anthropic.com\n"
-                "2. Set environment variable: export ANTHROPIC_API_KEY='your-key-here'\n"
-                "3. Or add to your shell profile (~/.bashrc or ~/.zshrc):\n"
-                "   export ANTHROPIC_API_KEY='your-key-here'\n\n"
-                "Note: This will cost real money (~$0.001-0.003 per message).\n"
-                "For learning, use demo_ai_agent instead (no cost, no API key needed)."
+                "To fix this, put your key in a file called .env in the office folder,\n"
+                "one line:\n"
+                "   ANTHROPIC_API_KEY=your-key-here\n"
+                "Get a key from https://console.anthropic.com. `dsl doctor`, run in\n"
+                "the office folder, checks that the key is found.\n\n"
+                "Every call to a hosted model costs money. An office whose agents are\n"
+                "all Python, such as returns_desk, needs no key."
             )
 
         self._client = Anthropic(api_key=api_key)

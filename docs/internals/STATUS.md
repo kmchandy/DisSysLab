@@ -172,6 +172,21 @@ Labs 1–3 are finished. In order:
    every quotation. Open: where it sits (before Lab 1, or before Lab 2), and
    whether a member should take `ai=` (every LLM member now uses the default
    model).
+**Micro-courses split (8 Dec, Mani's review of `microcourse.html`):**
+   `microcourse.html` is now *Building a network of agents* (29 screens: a
+   first run with no key, messages, names, connections and their one-arrow
+   equivalents, inboxes and outboxes, Rex animated, roles and their prompt,
+   where a role is found, writing one, a labelled Python agent, what to do
+   when something goes wrong, the gallery, a glossary). The new
+   `microcourse_contracts.html` (14 screens) has the dangers, the four rules,
+   contracts, guards and sinks, and leads to Lab 1. The whiteboard
+   micro-course points to it instead of repeating it (18 screens). "Model"
+   is "LLM" wherever it means one. Tests: `test_course_pages.py` covers both
+   pages; `test_microcourse_basics.py` checks the new claims. Found on the
+   way: the missing-key message offered `demo_ai_agent` (gone in 2.0) and
+   never mentioned `.env` (fixed, tested); a duplicated arrow delivers each
+   message twice, silently (the screen warns; a `dsl check` note would be a
+   2.0.x change).
 5. **A final read-through of the course text.**
 
 The cost-guard note on `project.html` is Mani's (Open 7). The plan below

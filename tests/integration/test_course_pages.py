@@ -24,7 +24,8 @@ GALLERY = REPO / "dissyslab" / "gallery"
 STUDENT_PAGES = ["index.html", "setup.html", "microcourse.html", "OfficeToolkit.html",
                  "lab1.html", "lab2.html", "safety_case.html", "DistributedSystemModel.html",
                  "Whiteboard.html", "Homework2.html", "lab3.html",
-                 "AgentsThatAct.html", "HuggingFaceIncident.html", "microcourse_whiteboard.html"]
+                 "AgentsThatAct.html", "HuggingFaceIncident.html", "microcourse_whiteboard.html",
+                 "microcourse_contracts.html"]
 # The worked Tahoe case shows Lab 1's answer. It is tracked and published
 # anyway, since students grade themselves (Mani, 7 Dec), so its tests always run.
 STUDENT_PAGES.append("tahoe_case.html")
@@ -32,6 +33,15 @@ STUDENT_PAGES.append("tahoe_case.html")
 
 def page(name: str) -> str:
     return (COURSE / name).read_text(encoding="utf-8")
+
+
+#: The network micro-course and the contracts micro-course, split from it
+#: on 8 Dec 2026. What one quotes is checked as if it were one page.
+MICRO = ("microcourse.html", "microcourse_contracts.html")
+
+
+def micro() -> str:
+    return "\n".join(page(name) for name in MICRO)
 
 
 def text(fragment: str) -> str:
@@ -114,7 +124,7 @@ def test_the_dsl_check_output_on_the_slide_is_what_dsl_check_prints(tmp_path):
 
 
 def test_the_microcourse_names_only_commands_and_flags_that_exist():
-    source = text(page("microcourse.html"))
+    source = text(micro() + page("microcourse_whiteboard.html"))
     for gone in (r"--trace", r"--resume", r"--prompt", r"dsl checks\b", r"\brecord\b",
                  r"\bselect\b", r"\bmatch\b"):
         assert not re.search(gone, source), f"the micro-course still mentions {gone!r}"
@@ -127,7 +137,7 @@ ILLUSTRATIONS = Path(__file__).resolve().parent / "microcourse_offices"
 def test_every_role_or_sink_file_on_a_slide_is_real():
     """A slide headed roles/x or sinks/x quotes the gallery's file, or an
     illustration's, line for line."""
-    source = page("microcourse.html")
+    source = micro()
     quoted = re.findall(r'<div class="file">((?:roles|sinks)/\w+\.(?:py|md))[^<]*(?:<span[^>]*>[^<]*</span>)?'
                         r'[^<]*</div>\s*<pre[^>]*>(.*?)</pre>', source, re.S)
     assert len(quoted) >= 5
@@ -140,8 +150,12 @@ def test_every_role_or_sink_file_on_a_slide_is_real():
                 assert line.strip() in lines, f"{path} on a slide shows {line.strip()!r}; the file does not"
 
 
-def _run(office: Path, script: Path | None = None) -> str:
+def _run(office: Path, script: Path | None = None, no_key: bool = False) -> str:
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    if no_key:  # as a student sees it before setting up a key
+        for name in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "OPENROUTER_API_KEY",
+                     "GEMINI_API_KEY", "DSL_BACKEND", "DSL_BACKEND_MODULE"):
+            env.pop(name, None)
     env["PYTHONPATH"] = os.pathsep.join([str(REPO)] + ([env["PYTHONPATH"]]
                                                        if env.get("PYTHONPATH") else []))
     if script is not None:
@@ -167,7 +181,21 @@ def test_every_line_of_output_on_the_slides_is_what_dsl_prints(tmp_path):
                 tmp_path / "felix" / "roles")
     shutil.copytree(GALLERY / "returns_desk", tmp_path / "desk",
                     ignore=shutil.ignore_patterns("__pycache__"))
+    # The network micro-course: a run with no key, a misspelt role, the arrows.
+    shutil.copytree(ILLUSTRATIONS / "felix", tmp_path / "my_filter")
+    (tmp_path / "my_filter" / "roles").mkdir()
+    shutil.copy(GALLERY / "org_news_filter" / "roles" / "topic_filter.md",
+                tmp_path / "my_filter" / "roles")
+    misspelt = tmp_path / "misspelt"
+    shutil.copytree(GALLERY / "org_news_filter", misspelt)
+    md = misspelt / "office.md"
+    md.write_text(md.read_text(encoding="utf-8").replace(
+        "Felix: topic_filter", "Felix: topic_filtr"), encoding="utf-8")
     printed = " ".join([
+        _run(tmp_path / "my_filter", no_key=True),
+        dsl("check", str(misspelt), cwd=tmp_path),
+        dsl("draw", str(GALLERY / "org_news_filter"), cwd=tmp_path),
+        dsl("roles", cwd=tmp_path),
         _run(tmp_path / "requests", tmp_path / "requests" / "script.json"),
         _run(tmp_path / "refunds"),
         _run(tmp_path / "felix", tmp_path / "felix" / "script.json"),
@@ -177,8 +205,8 @@ def test_every_line_of_output_on_the_slides_is_what_dsl_prints(tmp_path):
         dsl("check", str(GALLERY / "car_dealer"), cwd=tmp_path),
     ])
     printed = re.sub(r"\s+", " ", printed)
-    shown = re.findall(r'<pre class="out"[^>]*>(.*?)</pre>', page("microcourse.html"), re.S)
-    assert len(shown) >= 6
+    shown = re.findall(r'<pre class="out"[^>]*>(.*?)</pre>', micro(), re.S)
+    assert len(shown) >= 11
     for block in shown:
         for line in text(block).splitlines():
             if line.strip().startswith("$"):

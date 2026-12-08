@@ -183,7 +183,9 @@
   <p><b>Read the following:</b></p>
   <ul class="plain">
     <li><a href="microcourse.html">microcourse.html</a>
-        <span>29 short screens describing a distributed system framework</span></li>
+        <span>29 short screens: building a network of agents, from your first run</span></li>
+    <li><a href="microcourse_contracts.html">microcourse_contracts.html</a>
+        <span>14 short screens: why LLM agents need bounds, and how contracts and guards bound them</span></li>
     <li><a href="setup.html">setup.html</a>
         <span>Install DisSysLab, run an office, read what you ran, and set up
         your API key.</span></li>
@@ -214,17 +216,19 @@
     <li>
       <div class="li-body">
         <h3>Building a network of agents</h3>
-        <p>The micro-course: the office file, roles, contracts, routers and
-          coordinators, guards and sinks, choosing models, and what to expect
-          of them: nondeterminism, hallucination, cost, and what gets
-          recorded.</p>
+        <p>Two micro-courses. The first builds a network: the office file,
+          roles and their prompts, routers and coordinators, LLM and Python
+          agents, and what an LLM costs. The second bounds it: the dangers,
+          contracts on what each agent takes in and sends out, guards, and
+          sinks.</p>
         <div class="links">
-          <a class="primary" href="microcourse.html">Open</a>
+          <a class="primary" href="microcourse.html">Open: building a network</a>
+          <a class="primary" href="microcourse_contracts.html">Open: contracts</a>
         </div>
 
         <h3 class="hw">Homework 1 - Lab 1: the one-dollar Tahoe</h3>
-        <p>Contracts, refusals, guards and <code>dsl check</code> are in the
-          <a href="microcourse.html">micro-course</a>; Lab 1 puts them to work.</p>
+        <p>Contracts, refusals and guards are in the
+          <a href="microcourse_contracts.html">contracts micro-course</a>; Lab 1 puts them to work.</p>
         <p class="q"><b>Safety question.</b> What happens when one agent is
           talked into something? In Lab 1 a customer's message makes a
           salesperson agree to sell a car for a dollar, and you build the guard
