@@ -1,6 +1,6 @@
 # Logical clocks, activity-log recording, and trace playback — DRAFT
 
-> **Status in 2.0.** The runtime implements what this note describes, but the 2.0 office build does not wire it in yet: `dsl run` refuses `--snapshot-interval`, `--resume` and `--trace` (docs/internals/STATUS.md, "Not built yet"). The algorithm is unchanged, and this note explains it.
+> **Status in 2.0.** The runtime implements what this note describes, but the 2.0 office build does not wire it in yet: `dsl run` refuses `--snapshot-interval`, `--resume` and `--trace` (docs/internals/STATUS.md, "Not built yet"). The algorithm is unchanged, and this note explains it. The commands this note describes for reading the results, `dsl explain-trace` and `dsl show-checkpoint`, were removed from 2.0.0 (8 Dec 2026) because nothing in 2.0 writes what they read; they come back when the build wires the runtime in.
 
 Design note, not yet coded. Written to be reviewed before implementation
 starts. Mirrors the structure of `CHECKPOINT_RESUME.md` since this feature

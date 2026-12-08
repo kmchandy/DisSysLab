@@ -55,6 +55,7 @@ from dissyslab.office.build import (
     _runtime_connection,
     _synchronizer,
     english_args_problem,
+    member_role_problems,
     role_names,
 )
 from dissyslab.office.frontmatter import FrontMatterError, read_front_matter
@@ -197,6 +198,7 @@ def _check(office_dir: Path, stack: tuple[Path, ...]) -> tuple[Report, OfficeFil
             report.problems.append(str(exc))
 
     report.problems.extend(_chat_reply_without_page(office, found))
+    report.problems.extend(member_role_problems(office, found))
     report.notes.extend(_router_values(office, found))
     report.notes.extend(_untrusted_reaches_acting(office, found))
     report.notes.extend(_python_reach(office, found, office_dir))
@@ -220,7 +222,17 @@ def _chat_reply_without_page(office: OfficeFile, found: dict[str, Found]) -> lis
         return f is not None and f.origin == "builtin" and d.kind == kind
 
     pages = {port(d) for d in office.sources if builtin(d, "chat_page")}
-    return [
+    replies = {port(d) for d in office.sinks if builtin(d, "chat_reply")}
+    # The other half (Lab 1 review, 8 Dec 2026): the sink swapped and the
+    # source not, so the page takes customers' words and never shows a reply.
+    unanswered = [
+        f"line {d.line}: {d.name} is a chat page on port {port(d)}, but no chat_reply "
+        f"sink in this office is on that port, so the page would never show a reply. "
+        "If the office reads a file, use file_source instead "
+        "(Lab 1, Step 5: swap both pairs of lines, the source and the sink)."
+        for d in office.sources if builtin(d, "chat_page") and port(d) not in replies
+    ]
+    return unanswered + [
         f"line {d.line}: {d.name} shows replies in the chat page, but no chat_page "
         f"source in this office is on port {port(d)}, so every reply would be lost. "
         "If the office reads a file, record its replies with jsonl_recorder instead "

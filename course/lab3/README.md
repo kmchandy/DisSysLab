@@ -43,7 +43,7 @@ Every agent in this lab is a plain-English Markdown file.
 trace. Students read the agent files and the traces, which are copied from
 `lab3_runs_public/` into `traces/<date>/` (see `traces/README.md`).
 (`python/` holds the same two agents written in Python with the Claude
-Agent SDK, for Class 13's optional last section. This lab does not use Python agents.
+Agent SDK, for Class 13's optional last section. This lab does not use Python agents.)
 
 ## 1. Set up (once, about 5 minutes)
 
@@ -60,9 +60,10 @@ you have run Lab 1.
 
 ## 2. Your key
 
-The runs use your Anthropic key from the environment (Claude Code's bare
-mode does not use a subscription login). From the repository's `.env`,
-without printing it:
+The runs use your Anthropic key from the environment: `lab3.py` checks for
+it, and the `office` runs need it. (Whether Claude Code's restricted mode
+would use a subscription login instead has not been tried.) From the
+repository's `.env`, without printing it:
 
     set -a; source ~/Documents/DisSysLab/.env; set +a
 

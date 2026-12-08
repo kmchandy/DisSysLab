@@ -87,6 +87,19 @@ def test_dsl_check_finds_chat_reply_without_a_chat_page(tmp_path):
     assert check_office(tmp_path).problems == []
 
 
+def test_dsl_check_finds_a_chat_page_without_chat_reply(tmp_path):
+    # The other half of Step 5's swap (Lab 1 review, 8 Dec): sink swapped, source not.
+    from dissyslab.office.check import check_office
+    office = ('sources:\n    customer: chat_page(title="Shop")\n\n'
+              'sinks:\n    screen: {sink}\n\nconnections:\n    customer -> screen\n')
+    (tmp_path / "office.md").write_text(office.format(sink='jsonl_recorder(path="replies.jsonl")'))
+    (problem,) = check_office(tmp_path).problems
+    assert problem.startswith("line 2: customer is a chat page on port")
+    assert "swap both pairs of lines" in problem
+    (tmp_path / "office.md").write_text(office.format(sink="chat_reply"))
+    assert check_office(tmp_path).problems == []
+
+
 def test_a_port_in_use_says_what_to_do():
     import pytest
     with socket.socket() as taken:

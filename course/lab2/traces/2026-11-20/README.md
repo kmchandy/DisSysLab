@@ -1,5 +1,11 @@
 # Cake room, 20 November 2026: four runs on claude-haiku-5-5
 
+> **Version 1, kept as history.** These runs are of the earlier,
+> event-driven board, which pushed itself to every detective. The current
+> board is read by polling (`course/lab2.html`), and its runs are in
+> `../2026-12-06/`. The `*_report.jsonl` files here are in the old format:
+> today's `show.py` cannot read them.
+
 The first runs of the event-driven cake room (`dissyslab/gallery/cake_room`)
 on a real model. One run each, so they show what can happen, not how often.
 `DSL_BACKEND=anthropic`, default model `claude-haiku-5-5`.

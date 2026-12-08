@@ -1,7 +1,7 @@
 # Paper port 7: `org_two_office_news` (the composition example)
 
 Ported by hand against `officespeak_revised.md`. Nothing here runs yet. The
-name is kept because `course/labs.html` refers to it; the inside is rebuilt
+name was kept because `course/labs.html` (retired 8 Dec 2026) referred to it; the inside is rebuilt
 from roles students have already met.
 
 ## Before
@@ -138,6 +138,5 @@ made by `send_to`, one overwrite. New: three ordinary `office.md` files,
    (`in: title, text`, `out: summary`), like every built-in role. No new
    finding.
 
-5. **`labs.html`** refers to this example by name. Its text will need
-   updating with the new layout (one `office.md` at the top, no
-   `network.md`).
+5. **`labs.html`** referred to this example by name. It was retired
+   on 8 Dec 2026, so nothing outside this note needs the name.

@@ -288,6 +288,50 @@ class _Ports:
     roles: frozenset[str] = frozenset()
 
 
+#: What a whiteboard member sends its role.
+MEMBER_ROLE_IN = ("initial", "board", "last_note")
+
+
+def member_role_problems(office: OfficeFile, found: dict[str, Found]) -> list[str]:
+    """A whiteboard member's role must take what the member sends it and
+    return ``post (yes | no)``.
+
+    Lab 2 review, 8 Dec 2026: a student's role whose ``out:`` left out
+    ``post`` passed ``dsl check``; its member could not read the reply,
+    never spoke again, the board never terminated, and the run went on
+    until Ctrl-C with ``report.jsonl`` empty.
+    """
+    members = {d.name for d in office.agents if d.kind == "whiteboard_member"}
+    problems: list[str] = []
+    for c in office.connections:
+        if c.receiver.name not in members:
+            continue
+        f = found.get(c.sender.name)
+        if f is None or f.path is None or f.language is None:
+            continue  # the member's own router or alarm, or reported elsewhere
+        try:
+            fm = read_front_matter(f.path)
+        except Exception:
+            continue  # a front-matter error is reported on its own
+        where = f"line {c.line}: {f.path.name}, the role of whiteboard member {c.receiver.name},"
+        post = [x for x in fm.outputs or () if x.name == "post"]
+        if fm.outputs is None and f.language == "english":
+            problems.append(f"{where} has no out: line. It must return post (yes | no) "
+                            "and the note's fields, e.g. "
+                            "out: post (yes | no), note (text, at most 600 chars)")
+        elif fm.outputs is not None and not post:
+            problems.append(f"{where} does not return post. Start its out: line with "
+                            "post (yes | no): the member writes the note only when post is yes.")
+        elif post and set(post[0].values) != {"yes", "no"}:
+            problems.append(f"{where} declares post without its values. "
+                            "Write post (yes | no).")
+        extra = [x for x in fm.inputs or () if x not in MEMBER_ROLE_IN]
+        if extra:
+            problems.append(f"{where} expects {', '.join(extra)} in its in: line, but a member "
+                            f"sends its role only {', '.join(MEMBER_ROLE_IN)}.")
+    return problems
+
+
 def role_names(office: OfficeFile, found: dict[str, Found]) -> frozenset[str]:
     """The agents of ``office`` that play a role (not a router, coordinator or office)."""
     return frozenset(d.name for d in office.agents
@@ -409,6 +453,9 @@ def build_network(
         raise BuildError("\n".join(
             f"line {d.line}: {d.name} is unassigned; a draft office can be "
             "checked and drawn, but not run. Give it a role first." for d in drafts))
+    member_problems = member_role_problems(office, found)
+    if member_problems:
+        raise BuildError("\n".join(member_problems))
 
     ports = _Ports(found=found, inputs=office.inputs, outputs=office.outputs,
                    roles=role_names(office, found))

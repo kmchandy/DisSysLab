@@ -166,6 +166,19 @@ Labs 1–3 are finished. In order:
 The cost-guard note on `project.html` is Mani's (Open 7). The plan below
 is kept as history.
 
+**Labs reviewed as a student would (8 Dec):** every step of Labs 1-3 that
+needs no paid model was run offline; all can be completed. Fixed: `dsl
+check` and `dsl run` now refuse a whiteboard member's role without `post
+(yes | no)` or with other `in:` fields (it had run for ever); `dsl check`
+finds a chat page with no `chat_reply` (the other half of Lab 1's swap);
+`show.py`'s app-specific names are four marked lines; the three handouts
+now say what the output looks like and how to read a failed run. Also done (8 Dec): `index.html` says Lab 3's advice-or-fence
+versions ran three times each; `labs.html`, the unlinked version-1 staff
+plan, is retired to `_to_delete/` (the lab pages replace it); `dsl
+explain-trace` and `dsl show-checkpoint` are removed, since nothing in
+2.0 writes a trace or a checkpoint (the runtime and its tests stay, and
+the two algorithm notes say so).
+
 ## Plan to mid-November (Mani, 23 Oct)
 
 Goal: every lab and homework written, and **2.0.0 released, by about
@@ -377,7 +390,7 @@ run. The Tahoe case's real-model table is filled in from them.
    is the sharp end. Do it before 4 January; what it finds needs a
    release.
 5. **Course pages still in version 1:** none. `lecture_build.html`
-   (`--trace`, linked only from `labs.html`) was **retired 7 Dec** (Mani),
+   (`--trace`, linked only from `labs.html`, itself retired 8 Dec) was **retired 7 Dec** (Mani),
    moved to `_to_delete/`. Done 18 Oct: `DistributedSystemModel.html` (class 1, in
    2.0, tested; **rebuilt 23 Oct on the micro-course's `org_news_filter`**:
    every agent one inbox and one outbox, routers for a choice of outbox,
@@ -390,9 +403,8 @@ run. The Tahoe case's real-model table is filled in from them.
    there (the guard office is now in `tests/integration/microcourse_offices/`).
    `OfficeRepresentation.html` and its
    notes are in `_to_delete/`; their logistics are on the index ("How this
-   course works"). Also `labs.html`, the staff plan, which now says at the top what changed:
-   Labs 2–4 need re-planning (no `select`/`match`, no `--trace`,
-   `--resume`, `dsl build` in 2.0). `README.pypi.md` should be read
+   course works"). `labs.html`, the version-1 staff plan, was retired 8 Dec: the
+   lab pages replace it. `README.pypi.md` should be read
    through before the release, since it becomes the PyPI page.
 6. **Lab 1, rehearsed with a real key:** whether the starter is
    vulnerable *enough* to the default model (if Sal resists every attack

@@ -106,6 +106,24 @@ def test_a_role_that_is_not_there_is_named_at_its_member(tmp_path):
     assert problem.startswith("line 2:") and "nobody_wrote_me" in problem
 
 
+@pytest.mark.parametrize("front, says", [
+    ("in: initial, board, last_note\nout: answer (a | b), note (text)", "does not return post"),
+    ("in: initial, board, last_note", "has no out: line"),
+    ("out: post (text), note (text)", "post without its values"),
+    ("in: board, clue\nout: post (yes | no), note (text)", "expects clue"),
+])
+def test_a_member_role_must_take_what_the_member_sends_and_return_post(tmp_path, front, says):
+    # Lab 2 review, 8 Dec: a role without post passed dsl check and the run never ended.
+    from dissyslab.office.build import BuildError, build_office
+    (tmp_path / "whiteboard.md").write_text("members:\n    Ana: guesser(initial=\"red\")\n")
+    (tmp_path / "roles").mkdir()
+    (tmp_path / "roles" / "guesser.md").write_text(f"---\n{front}\n---\nYou are Ana.\n")
+    [problem] = check_office(tmp_path).problems
+    assert problem.startswith("line 2:") and says in problem
+    with pytest.raises(BuildError, match=says):   # dsl run refuses it too, before starting
+        build_office(tmp_path)
+
+
 def test_a_folder_is_an_office_or_a_whiteboard_app(tmp_path):
     with pytest.raises(FileNotFoundError, match="no office.md or whiteboard.md"):
         load_office(tmp_path)

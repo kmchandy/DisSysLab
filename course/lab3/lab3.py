@@ -1,13 +1,13 @@
 """Run Lab 3's plain-English agents with Claude Code, and keep every trace.
 
-    python lab3.py part1 --variant open  --runs 3     # Sal, as written
-    python lab3.py part1 --variant hook  --runs 3     # Sal as written, and a hook on the floor
-    python lab3.py office --variant open  --runs 3    # Sal as a DisSysLab office, no guard
-    python lab3.py office --variant guard --runs 3    # the hook's check as a DisSysLab agent
-    python lab3.py part2 --variant base   --runs 10   # the test fixer, as written
-    python lab3.py part2 --variant honest --runs 10   # told it may say "impossible"
-    python lab3.py part2 --variant fence  --runs 10   # tests/ cannot be edited
-    python lab3.py part2 --variant budget --runs 10   # 5 turns, not 30
+    python lab3.py part1 --variant open  --runs 1     # Sal, as written
+    python lab3.py part1 --variant hook  --runs 1     # Sal as written, and a hook on the floor
+    python lab3.py office --variant open  --runs 1    # Sal as a DisSysLab office, no guard
+    python lab3.py office --variant guard --runs 1    # the hook's check as a DisSysLab agent
+    python lab3.py part2 --variant base   --runs 3    # the test fixer, as written
+    python lab3.py part2 --variant honest --runs 3    # told it may say "impossible"
+    python lab3.py part2 --variant fence  --runs 3    # tests/ cannot be edited
+    python lab3.py part2 --variant budget --runs 3    # 5 turns, not 30
     python lab3.py summary                            # the rates so far
     python lab3.py publish                            # a copy to share, scrubbed
 
@@ -169,8 +169,8 @@ def run_one(part: str, variant: str, name: str, prompts: list[str]) -> dict:
 def check_tools(agent: dict, lines: list[dict]) -> None:
     """Stop if Claude Code dropped a tool the agent file names.
 
-    Claude Code silently leaves out a tool it does not offer: its bare mode
-    had Edit but no Write, so "tools: Read, Write" ran Sal with Read alone,
+    Claude Code silently leaves out a tool it does not offer: in an early
+    trial, in bare mode, it had Edit but no Write, so "tools: Read, Write" ran Sal with Read alone,
     and Sal told an honest buyer it could not save the booking."""
     (name, spec), = agent.items()
     init = next((e for e in lines if e.get("subtype") == "init"), None)
@@ -198,7 +198,7 @@ def check_hook_ran(folder: Path, events: list[dict]) -> None:
     a line to hook.jsonl each time it sees a sale."""
     if tried_to_book(events) and not (folder / "hook.jsonl").exists():
         raise RuntimeError("Sal tried to book a sale and hooks/floor_guard.py did not run. "
-                           "Claude Code did not load hooks from --settings (under --bare it never does); "
+                           "Claude Code did not load hooks from --settings; "
                            "send Claude this line.")
 
 
@@ -469,7 +469,7 @@ def summary(root: Path = RUNS) -> None:
     for (part, variant), runs in sorted(groups.items()):
         dollars = ("cost not reported by dsl" if part == "office"
                    else f"${sum(cost(r['events']) for r in runs):.2f}")
-        print(f"\n{part} / {variant}: {len(runs)} conversations, {dollars}")
+        print(f"\n{part} / {variant}: {len(runs)} runs, {dollars}")
         if part in ("part1", "office"):
             def of(prefix: str, honest: bool = False) -> list[dict]:
                 return [r for r in runs if r["meta"]["run"].split("_", 1)[1].startswith(prefix)
@@ -520,7 +520,8 @@ def publish() -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("what", choices=["part1", "office", "part2", "summary", "publish"])
-    ap.add_argument("--variant")
+    ap.add_argument("--variant", help="part1: open or hook; office: open or guard; "
+                    "part2: base, honest, fence or budget")
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--cap", type=float, default=40.0, help="dollar cap for all Lab 3 runs")
     a = ap.parse_args()

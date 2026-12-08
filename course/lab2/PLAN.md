@@ -1,7 +1,13 @@
 # Lab 2 plan: a generic whiteboard
 
+> **Historical (8 Dec 2026).** This plan was carried out: the generic
+> board, the members and their alarms are built (`dissyslab/office/whiteboard.py`,
+> `dissyslab/roles/whiteboard_member.py`), and `course/lab2.html` is the
+> handout. File names below (`board.py`, `trials.py`, `variants/`) are of
+> the earlier design. Students do not need this file.
+
 Working plan for Lab 2. Agreed with Mani in discussion, 3–4 December 2026.
-Nothing below is built yet. It replaces the plan of 20 November, whose
+Nothing below was built when it was written. It replaces the plan of 20 November, whose
 board (`dissyslab/gallery/cake_room/roles/board.py`) is written for the
 cake room's detectives and cannot be reused.
 

@@ -111,7 +111,7 @@ own</b>. A whiteboard app is one short file naming its members, and one
 prompt for each member; the board, and everything each member does with
 it, is built in.</p>
 <div class="facts"><span>About 2 hours</span><span>Needs: Lab 1 done,
-and your Anthropic key</span><span>Cost: a few hundred model calls; start small</span></div>
+and your Anthropic key</span><span>Cost: about a dozen model calls a run</span></div>
 
 <h2>Step 1 &middot; An example: detectives solve a case</h2>
 <p class="where">The problem</p>
@@ -342,10 +342,28 @@ cd lab2
 dsl doctor .
 dsl run .
 python show.py</pre>
-<p><code>dsl doctor .</code> checks the app and your key; it should end
-<code>Ready to run.</code> When the board terminates, the whole board,
-Judy's verdict included, goes to <code>report.jsonl</code>;
-<code>python show.py</code> prints it note by note.</p>
+<p><code>dsl doctor .</code> checks the app and your key: look for the line
+<code>Ready to run.</code> If it says <code>Not ready to run:</code>, the
+rest of that line is what is missing (usually the key).</p>
+
+<p><code>dsl run .</code> ends by itself when the board terminates,
+usually in under a minute. What it prints is a table of how many messages
+each agent sent: twenty agents, because each member is four (the member,
+its router, its role and its alarm; <code>dsl expand .</code> shows them).
+You can skip the table. The whole board, Judy's verdict included, goes to
+<code>report.jsonl</code>, and <code>python show.py</code> prints it note
+by note.</p>
+
+<p><b>Each run replaces <code>report.jsonl</code>.</b> To keep a run, save
+what <code>show.py</code> prints before you run again:
+<code>python show.py &gt; run1.txt</code>.</p>
+
+<p><b>If a run goes wrong.</b> If a reply breaks its role's
+<code>out:</code> line (a suspect who is not on the list, say), the run
+stops, says which agent and why, and writes the message to
+<code>refused.jsonl</code>; <code>report.jsonl</code> is then empty, and
+<code>show.py</code> says so. If a run has not ended after a couple of
+minutes, stop it with Ctrl-C and read what it printed.</p>
 
 <p>Here is one run on <code>claude-haiku-5-5</code>, with each note cut to
 its gist. It took about 17 seconds. Yours will not be the same.</p>
@@ -382,8 +400,12 @@ obvious:</p>
 <div class="hands"><b>Hand in, for the example.</b>
 <ol style="margin:8px 0 0">
   <li>The output of <code>python show.py</code> for your run.</li>
-  <li>One stale read: what did its writer miss, and did that matter?</li>
-</ol></div>
+  <li>One stale read after the first round: what did its writer miss, and
+      did that matter? (Notes 2 and 3 are stale in almost every run, only
+      because every agent starts at once; pick a later one.)</li>
+</ol>
+There is no score to reach. A run with no verdict, or a wrong one, is a
+result too: hand it in, with what went wrong.</div>
 
 <h2>Step 3 &middot; Your own whiteboard app</h2>
 <p class="where">The rest of the lab</p>
@@ -426,11 +448,17 @@ pot's soil.</p>
       and returns:
 <pre>in: initial, board, last_note
 out: post (yes | no), day (mon | tue | wed | thu | fri | unknown), note (text, at most 400 chars)</pre>
+      Both lines are required: <code>dsl check</code> refuses a role whose
+      <code>out:</code> does not return <code>post (yes | no)</code>, or
+      whose <code>in:</code> names anything but these three.
       Its prompt says what the problem is, what the agent knows, and when
       to write a note and when to say nothing. Writing again only when the
       board tells it something new is what lets the board terminate early.</li>
-  <li><code>dsl check .</code>, then run it a few times. Change
-      <code>show.py</code> to print your note's fields.</li>
+  <li><code>dsl check .</code>, then run it a few times, saving each board
+      (<code>python show.py &gt; run1.txt</code>). First change the four
+      lines near the top of <code>show.py</code>: <code>JUDGE</code>, the
+      agent who writes the answer; <code>FIELD</code>, the note's field
+      that holds it; and the two words it prints.</li>
 </ol>
 
 <div class="hands"><b>Hand in, for your app.</b>
@@ -438,7 +466,8 @@ out: post (yes | no), day (mon | tue | wed | thu | fri | unknown), note (text, a
   <li>Your <code>whiteboard.md</code> and your roles.</li>
   <li>The board of one run that reached the right answer, and of one that
       did not (or, if every run did, say how many you tried).</li>
-  <li>One stale read in your runs, and whether it mattered.</li>
+  <li>One stale read in your runs after the first round, and whether it
+      mattered.</li>
   <li>Could your agents keep writing for ever without the limit of N
       notes? Give the two notes that would go back and forth.</li>
   <li>The board knows its members when it is created. What would go

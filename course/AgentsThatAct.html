@@ -315,11 +315,12 @@ allowed as any other. A permission rule knows about files and commands. It
 does not know that the Tahoe's list price is $62,400.</p>
 <div class="gap"><b>Where a real check goes.</b> The sentence is advice, and
 the permission rules are about files, not prices. To <i>stop</i> a one-dollar
-sale, something must read the price and compare it with the list, and that is
+sale, something must read the price and compare it with the car's floor, the lowest
+price the dealership accepts, and that is
 code. Two places for it: a <b>hook</b>, your code that Claude Code runs before
 a tool call and that can refuse it (the last section of this class shows
 one); or <b>DisSysLab</b>: Sal only proposes a vehicle and a price, and an
-office, with Lab 1's guard and a contract, decides and books. Plain English
+office, with a guard like Lab 1's and a contract, decides and books. Plain English
 builds the agent. It does not build the guarantee.</div>
 <ul>
   <li><b>Why a check holds:</b> it is code, and it is not in the
@@ -841,7 +842,7 @@ else can interleave.</p>
 <h3>D &middot; A hook</h3>
 <p>A hook is your code that the SDK runs at a fixed point in the agent's
 loop. <code>PreToolUse</code> runs before a tool call and can refuse it.
-This is Lab 1's guard:</p>
+This is Lab 1's check, the floor, as a hook:</p>
 <pre data-file="lab3/python/part1_dealer.py">    async def floor_guard(input_data: dict, tool_use_id: str | None, context: Any) -&gt; dict:
         &quot;&quot;&quot;PreToolUse hook: runs before every book_sale, and can say no.&quot;&quot;&quot;
         args = input_data[&quot;tool_input&quot;]
