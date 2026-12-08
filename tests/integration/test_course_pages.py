@@ -24,7 +24,7 @@ GALLERY = REPO / "dissyslab" / "gallery"
 STUDENT_PAGES = ["index.html", "setup.html", "microcourse.html", "OfficeToolkit.html",
                  "lab1.html", "lab2.html", "safety_case.html", "DistributedSystemModel.html",
                  "Whiteboard.html", "Homework2.html", "lab3.html",
-                 "AgentsThatAct.html", "HuggingFaceIncident.html"]
+                 "AgentsThatAct.html", "HuggingFaceIncident.html", "microcourse_whiteboard.html"]
 # The worked Tahoe case shows Lab 1's answer. It is tracked and published
 # anyway, since students grade themselves (Mani, 7 Dec), so its tests always run.
 STUDENT_PAGES.append("tahoe_case.html")

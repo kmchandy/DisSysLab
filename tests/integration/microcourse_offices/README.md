@@ -10,3 +10,9 @@ role). `tests/integration/test_course_pages.py` runs each one, with
 the scripted model where a model is needed, and checks that every line of
 output the slides quote is what `dsl run` prints. `refunds`, `felix` and
 `two_filters` take their roles from the gallery at test time, so they cannot drift.
+
+`course/microcourse_whiteboard.html`, the whiteboard micro-course, has
+one: `python_scheduler`, the gallery's `meeting_room` with Sam's English
+role replaced by `roles/scheduler.py`, a Python role. At test time
+`tests/integration/test_whiteboard_microcourse.py` copies `meeting_room`
+from the gallery and drops this file in, so only Sam's role is new.

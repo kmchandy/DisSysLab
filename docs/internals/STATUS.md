@@ -154,20 +154,24 @@ branches and pull requests, see [CONTRIBUTING.md](../../CONTRIBUTING.md)).
 ## Plan from 7 December (Mani)
 
 Labs 1–3 are finished. In order:
-1. **11 Dec:** Mani releases 2.0.0 (Open 3).
+1. **9 Dec, morning** (moved from 11 Dec): Mani releases 2.0.0 (Open 3).
 2. **After the release:** the TA checks the installation from PyPI:
    `GETTING_STARTED` parts 1–8, Labs 1 and 2, and Lab 3's office part.
    Thirty at once and Windows (Open 4) if possible. Whatever it finds
    goes into a 2.0.x.
 3. **Homework 4–9 with solutions** (Homework 7's Byzantine half; its
    Lab 3 half is done).
-4. **A whiteboard micro-course** (Mani, 8 Dec), drafted after the
-   homework: one board, its members and a judge, the general case of many
-   shared objects left to the research paper. Adapt `microcourse.html`:
-   roles, the two kinds, models, contracts and attacks carry over; rewrite
-   the wiring sections ("Write where messages go", coordinators) as the
-   board, members and judge. End with "Beyond one board": an office is
-   agents sharing many objects, each channel a queue.
+4. **A whiteboard micro-course: drafted 8 Dec, for Mani's review.**
+   `course/microcourse_whiteboard.html`, 20 screens on the meeting room:
+   the file, the board, roles, members and their promise, termination,
+   stale reads (cake room run 2), the four rules, a Python Sam
+   (`tests/integration/microcourse_offices/python_scheduler`), contracts,
+   `dsl check`, and "Beyond one board" (an office is agents sharing one
+   queue per inbox). Linked from the index (Class 6) and Lab 2's
+   introduction; `tests/integration/test_whiteboard_microcourse.py` checks
+   every quotation. Open: where it sits (before Lab 1, or before Lab 2), and
+   whether a member should take `ai=` (every LLM member now uses the default
+   model).
 5. **A final read-through of the course text.**
 
 The cost-guard note on `project.html` is Mani's (Open 7). The plan below
