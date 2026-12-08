@@ -92,6 +92,25 @@
   .note{margin-top:30px; padding:14px 18px; background:var(--panel);
     border:1px solid var(--line); border-left:3px solid var(--teal);
     border-radius:0 10px 10px 0; font-size:14.5px; color:var(--body)}
+  /* Start here: the first steps, in order */
+  .start{margin:26px 0 0; padding:16px 20px 14px; background:var(--panel);
+    border:1px solid var(--line); border-left:4px solid var(--orange);
+    border-radius:0 12px 12px 0}
+  .start b.h{display:block; font:700 12px var(--sans); letter-spacing:.12em;
+    text-transform:uppercase; color:var(--orange); margin-bottom:6px}
+  .start ol{margin:0; padding-left:22px; font-size:15px; color:var(--body)}
+  .start li{margin:0 0 5px}
+  .start a{color:var(--ink); font-weight:700}
+  .start a:hover{color:var(--teal)}
+  table.mc{width:100%; border-collapse:collapse; font-size:14.5px; margin:6px 0 0}
+  table.mc th{text-align:left; font:700 11.5px var(--sans); letter-spacing:.1em;
+    text-transform:uppercase; color:var(--muted); padding:0 10px 6px 0}
+  table.mc td{padding:10px 10px 10px 0; border-top:1px solid var(--line);
+    vertical-align:baseline; color:var(--body)}
+  table.mc td:first-child a{font-weight:700; color:var(--ink); text-decoration:none}
+  table.mc td:first-child a:hover{color:var(--teal)}
+  table.mc td.n{white-space:nowrap}
+  @media (max-width:560px){ table.mc td.n, table.mc th.n{display:none} }
   footer{margin-top:56px; padding-top:18px; border-top:1px solid var(--line);
     font-size:14px; color:var(--muted)}
   footer a{color:var(--teal)}
@@ -106,6 +125,21 @@
     This course is about enhancing safety of multi-agent systems in which
     agents may use LLMs.
   </p>
+
+  <div class="start">
+    <b class="h">Start here, in this order</b>
+    <ol>
+      <li><a href="setup.html">Set up</a>: install DisSysLab, run your first
+        office, and set up an API key (about an hour).</li>
+      <li><a href="microcourse.html">Building a network of agents</a>:
+        the micro-course for Class 2.</li>
+      <li><a href="microcourse_contracts.html">Contracts for LLM agents</a>:
+        why LLM agents need bounds, and how to give them some.</li>
+      <li><a href="lab1.html">Lab 1, the one-dollar Tahoe</a>: Homework 1.</li>
+      <li><a href="project.html#deliverables">Your project proposal</a>:
+        due after the first week.</li>
+    </ol>
+  </div>
 
   <h2>This course</h2>
   <p>AI has changed computer science and many aspects of life.
@@ -144,7 +178,6 @@
     turn in a progress report later in the term, and turn in a final report and
     make a presentation at the end of term.
 </p>
-    Look at:
   <div class="links">
     <a class="primary" href="project.html">Project outline, ideas, and papers</a>
   </div>
@@ -168,6 +201,9 @@
       you ran, and the number of attacks that succeeded.
     </li>
   </ol>
+  <div class="links">
+    <a class="primary" href="safety_case.html">The safety case: what to write, with an example</a>
+  </div>
 
   <h2>Preparation for the class</h2>
   <p>
@@ -182,16 +218,27 @@
     the setup guide on your computer.</p>
   <p><b>Read the following:</b></p>
   <ul class="plain">
-    <li><a href="microcourse.html">microcourse.html</a>
-        <span>29 short screens: building a network of agents, from your first run</span></li>
-    <li><a href="microcourse_contracts.html">microcourse_contracts.html</a>
-        <span>14 short screens: why LLM agents need bounds, and how contracts and guards bound them</span></li>
     <li><a href="setup.html">setup.html</a>
         <span>Install DisSysLab, run an office, read what you ran, and set up
         your API key.</span></li>
     <li><a href="OfficeToolkit.html">OfficeToolkit.html</a>
         <span>Every command, role, source and sink, and where to read more.</span></li>
   </ul>
+
+  <p style="margin-top:26px"><b>Micro-courses.</b> Short screens you click
+    through at your own pace; each has commands to try as you go.</p>
+  <table class="mc">
+    <tr><th>Micro-course</th><th class="n">Screens</th><th>Goes with</th></tr>
+    <tr><td><a href="microcourse.html">Building a network of agents</a></td>
+        <td class="n">29</td><td>Class 2. The office file, roles and prompts,
+        routers and coordinators, LLM and Python agents, and cost.</td></tr>
+    <tr><td><a href="microcourse_contracts.html">Contracts for LLM agents</a></td>
+        <td class="n">14</td><td>Class 2 and Lab 1. Why LLM agents need bounds,
+        and how contracts and guards bound them.</td></tr>
+    <tr><td><a href="microcourse_whiteboard.html">A team on a whiteboard</a></td>
+        <td class="n">18</td><td>Class 6 and Lab 2. Agents that share one
+        whiteboard instead of sending messages.</td></tr>
+  </table>
 
   <div class="note">
     <b>Presentation mode.</b> On pages with a <b>Present</b> button,
@@ -208,7 +255,7 @@
         <h3>A model of a distributed system</h3>
         <p>Agents and messages. Sequential model of concurrent systems.</p>
         <div class="links">
-          <a class="primary" href="DistributedSystemModel.html">Open</a>
+          <a class="primary" href="DistributedSystemModel.html">Open: the model</a>
         </div>
       </div>
     </li>
@@ -234,7 +281,8 @@
           salesperson agree to sell a car for a dollar, and you build the guard
           that stops it.</p>
         <div class="links">
-          <a class="primary" href="lab1.html">Open</a>
+          <a class="primary" href="lab1.html">Open: Lab 1</a>
+          <a href="tahoe_case.html">After you hand in: the Tahoe case, to grade your own lab</a>
         </div>
       </div>
     </li>
@@ -251,7 +299,7 @@
         <p>Timeline diagrams, computations, interleaving of agent computations,
         sequential execution of actions.</p>
         <div class="links">
-          <a class="primary" href="ComputationsAndDataFlow.html">Open</a>
+          <a class="primary" href="ComputationsAndDataFlow.html">Open: computations</a>
         </div>
       </div>
     </li>
@@ -263,7 +311,7 @@
           we record a consistent state of the whole system, and go back to
           it?</p>
         <div class="links">
-          <a class="primary" href="GlobalSnapshots.html">Open</a>
+          <a class="primary" href="GlobalSnapshots.html">Open: global snapshots</a>
         </div>
         <h3 class="hw">Homework 2 - (a) Global snapshots and (b) turn in project plan</h3>
         <div class="links">
@@ -278,7 +326,7 @@
         <p>Logical clocks, snapshots at a logical time, vector clocks,
            termination detection and deadlock detection.</p>
         <div class="links">
-          <a class="primary" href="LogicalTime.html">Open</a>
+          <a class="primary" href="LogicalTime.html">Open: logical time</a>
         </div>
       </div>
     </li>
@@ -310,14 +358,13 @@
         communication?
         </p>
         <div class="links">
-          <a class="primary" href="Whiteboard.html">Open</a>
-          <a href="microcourse_whiteboard.html">Micro-course: a team on a whiteboard</a>
+          <a class="primary" href="Whiteboard.html">Open: the cake room</a>
+          <a class="primary" href="microcourse_whiteboard.html">Micro-course: a team on a whiteboard</a>
           <a href="HuggingFaceIncident.html">Reading: the Hugging Face incident</a>
         </div>
 
         <h3 class="hw">Homework 3 - Lab 2: communication using whiteboards</h3>
-        <p>
-          <ol>
+        <ol>
             <li>
               <b>Example</b> Someone took the cake!
               Three detectives (agents), one piece of evidence each, and a shared
@@ -328,10 +375,8 @@
               <b>Build your own multi-LLM app</b> where agents communicate on a whiteboard.
             </li>
           </ol>
-          
-        </p>
         <div class="links">
-          <a class="primary" href="lab2.html">Open</a>
+          <a class="primary" href="lab2.html">Open: Lab 2</a>
         </div>
       </div>
     </li>
@@ -348,8 +393,8 @@
         <p class="q"><b>Safety question.</b> How do we say exactly what must
           always hold, and what must eventually happen?</p>
         <div class="links">
-          <a class="primary" href="TemporalLogic1.html">Open part 1</a>
-          <a class="primary" href="TemporalLogic2.html">Open part 2</a>
+          <a class="primary" href="TemporalLogic1.html">Open: temporal logic 1</a>
+          <a class="primary" href="TemporalLogic2.html">Open: temporal logic 2</a>
         </div>
       </div>
     </li>
@@ -362,10 +407,11 @@
           (something good eventually happens), and proofs that rely on each
           agent keeping its contract.</p>
         <div class="links">
-          <a class="primary" href="TemporalLogic3.html">Open part 3</a>
-          <a class="primary" href="UNITY.html">Open part 4</a>
+          <a class="primary" href="TemporalLogic3.html">Open: temporal logic 3</a>
+          <a class="primary" href="UNITY.html">Open: UNITY</a>
         </div>
         <h3 class="hw">Homework 4 - termination detection; temporal logic</h3>
+        <p class="unwritten">Not posted yet.</p>
       </div>
     </li>
 
@@ -377,7 +423,7 @@
           determining message flows.
         </p>
         <div class="links">
-          <a class="primary" href="WhatAgentsKnow.html">Open</a>
+          <a class="primary" href="WhatAgentsKnow.html">Open: what agents know</a>
         </div>
       </div>
     </li>
@@ -395,17 +441,21 @@
            termination. Why no deterministic algorithm can guarantee all three
            if even one agent may halt &mdash; the FLP theorem.</p>
         <div class="links">
-          <a class="primary" href="DistributedConsensus.html">Open</a>
+          <a class="primary" href="DistributedConsensus.html">Open: consensus and FLP</a>
         </div>
         <h3 class="hw">Homework 5 - agent knowledge; FLP theorem; mid-term project report</h3>
+        <p class="unwritten">Not posted yet.</p>
       </div>
     </li>
 
     <li>
       <div class="li-body">
         <h3>The Paxos algorithm for partial consensus: serializing transactions</h3>
+        <p>Read this one first. Paxos gives up termination, as the FLP theorem
+          says it must. The fault model, what it means for transactions to be
+          serializable, and a protocol for serializable transactions.</p>
         <div class="links">
-          <a class="primary" href="PaxosTransactions.html">Open</a>
+          <a class="primary" href="PaxosTransactions.html">Open: Paxos and transactions</a>
         </div>
       </div>
     </li>
@@ -413,10 +463,14 @@
     <li>
       <div class="li-body">
         <h3>The Paxos algorithm for partial consensus</h3>
+        <p>The algorithm itself: proposers, acceptors and learners; its
+          specification (validity, agreement, stability); and a proof that it
+          meets it.</p>
         <div class="links">
-          <a class="primary" href="Paxos.html">Open</a>
+          <a class="primary" href="Paxos.html">Open: Paxos</a>
         </div>
         <h3 class="hw">Homework 6 - the Paxos algorithm</h3>
+        <p class="unwritten">Not posted yet.</p>
       </div>
     </li>
 
@@ -452,6 +506,7 @@
           given a goal it cannot reach honestly, what does it do, and what
           stops it?</p>
         <div class="links">
+          <a class="primary" href="AgentsThatAct.html">Open: agents that act</a>
           <a href="lab3.html">Lab 3, the handout</a>
         </div>
       </div>
@@ -469,11 +524,11 @@
         <p>Consensus when agents may lie. Using signed
            messages.</p>
         <div class="links">
-          <a class="primary" href="ByzantineGenerals.html">Open</a>
+          <a class="primary" href="ByzantineGenerals.html">Open: Byzantine generals</a>
         </div>
         <h3 class="hw">Homework 7 - lab 3; Byzantine consensus</h3>
         <div class="links">
-          <a href="lab3.html">Lab 3</a>
+          <a href="lab3.html">Lab 3: what to hand in</a>
         </div>
       </div>
     </li>
@@ -484,7 +539,7 @@
         <p>Hash functions, commitments, search puzzles, block chains, Merkle
            trees and digital signatures.</p>
         <div class="links">
-          <a class="primary" href="Cryptography.html">Open</a>
+          <a class="primary" href="Cryptography.html">Open: cryptography</a>
         </div>
       </div>
     </li>
@@ -496,9 +551,10 @@
            without a trusted party: proof of work, the longest chain,
            incentives and attacks, and how Bitcoin is engineered.</p>
         <div class="links">
-          <a class="primary" href="Bitcoin.html">Open</a>
+          <a class="primary" href="Bitcoin.html">Open: Bitcoin</a>
         </div>
         <h3 class="hw">Homework 8: Bitcoin and Block chain</h3>
+        <p class="unwritten">Not posted yet.</p>
       </div>
     </li>
 
@@ -517,7 +573,7 @@
           Algorithms that guarantee that no agent waits for a resource
           for ever.</p>
         <div class="links">
-          <a class="primary" href="DiningPhilosophers.html">Open</a>
+          <a class="primary" href="DiningPhilosophers.html">Open: dining philosophers</a>
         </div>
       </div>
     </li>
@@ -528,9 +584,10 @@
         <p>Agents compete for indivisible resources such as write-access
         to files. Algorithms that share resources fairly.</p>
         <div class="links">
-          <a class="primary" href="SharingResources.html">Open</a>
+          <a class="primary" href="SharingResources.html">Open: sharing resources</a>
         </div>
         <h3 class="hw">Homework 9: Sharing resources in distributed systems</h3>
+        <p class="unwritten">Not posted yet.</p>
       </div>
     </li>
 
@@ -539,6 +596,10 @@
       <div class="li-body">
         <h3>Student project presentations</h3>
         <h3 class="hw">Turn in project</h3>
+        <div class="links">
+          <a href="project.html#deliverables">What to turn in</a>
+          <a href="safety_case.html">The safety case</a>
+        </div>
       </div>
     </li>
 
@@ -551,7 +612,7 @@
           other agents, which hand it on again, how does the first agent learn
           that everything it started has stopped?</p>
         <div class="links">
-          <a class="primary" href="DiffusingComputations.html">Open</a>
+          <a class="primary" href="DiffusingComputations.html">Open: diffusing computations</a>
         </div>
       </div>
     </li>
