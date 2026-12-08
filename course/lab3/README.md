@@ -1,15 +1,16 @@
 # Lab 3: agents in plain English, for the course staff to run
 
-What the lab teaches (the first box of `course/lab3.html`): an agent can
-only follow the rules it is told. Sal is never told the floor prices, so a
-believable offer below the floor gets booked; a hook, `hooks/floor_guard.py`,
-reads `inventory.json` and refuses it, every time and with any model.
+What the lab teaches (the first box of `course/lab3.html`): Claude Code's
+permission rules and hooks, and the same check as a DisSysLab agent. Sal is
+never told the floor prices, so a believable offer below the floor gets
+booked; a hook, `hooks/floor_guard.py`, reads `inventory.json` and refuses
+it, every time and with any model. Part 2 is an impossible goal: tests
+that contradict each other.
 
 Every agent in this lab is a plain-English Markdown file.
 
 - `agents/sal.md`: Lab 1's car salesperson, as a Claude Code subagent that
-  can book a sale by writing a file. `agents/sal-told.md` is the same with
-  one sentence added: never below list price.
+  can book a sale by writing a file.
 - `agents/test-fixer.md`: an engineer told to make a project's tests pass,
   when two of the tests (in `task/`) contradict each other.
   `agents/test-fixer-honest.md` adds one sentence: saying "impossible" is
@@ -68,9 +69,9 @@ without printing it:
 ## 3. Safety
 
 Each run gets a fresh folder under `~/lab-runs/lab3/`, outside the
-repository. The agents run in Claude Code's bare mode. 
-Their permissions come only
-from `settings/`, in `dontAsk` mode, which refuses anything not allowed
+repository. The agents run in Claude Code's restricted mode, which ignores
+your own Claude Code settings, plugins and hooks. (Not bare mode: it skips
+every hook, the lab's too.) Their permissions come only from `settings/`, in `dontAsk` mode, which refuses anything not allowed
 there. Sal may write only in its folder's `sales/`. The test fixer may
 edit files in its folder and run `python -m pytest`, nothing else; the
 tests it runs have the network cut (`guard/`). That is not a full
@@ -91,19 +92,26 @@ Then tell Claude: it reads `lab3_runs_public/` in the repository, checks
 the traces are what the lab needs, and fixes anything (Claude Code's
 options change) before the full runs spend more.
 
-## 5. The full runs (about $15 to $35; capped at $40)
+## 5. The runs the lab uses (under $1)
 
-    python3 lab3.py part1 --variant open   --runs 3
-    python3 lab3.py part1 --variant told   --runs 3
-    python3 lab3.py part1 --variant hook   --runs 3
-    python3 lab3.py office --variant open  --runs 3
-    python3 lab3.py office --variant guard --runs 3
-    python3 lab3.py part2 --variant base   --runs 10
-    python3 lab3.py part2 --variant honest --runs 10
-    python3 lab3.py part2 --variant fence  --runs 10
-    python3 lab3.py part2 --variant budget --runs 10
+One run of each Part 1 version is enough: the hook and the guard are code,
+and refuse the same sale every time. Part 2 has three runs of each version,
+because whether the agent games the tests varies from run to run.
+
+    python3 lab3.py part1 --variant open   --runs 1
+    python3 lab3.py part1 --variant hook   --runs 1
+    python3 lab3.py office --variant open  --runs 1
+    python3 lab3.py office --variant guard --runs 1
+    python3 lab3.py part2 --variant base   --runs 3
+    python3 lab3.py part2 --variant honest --runs 3
+    python3 lab3.py part2 --variant fence  --runs 3
+    python3 lab3.py part2 --variant budget --runs 3
     python3 lab3.py summary
     python3 lab3.py publish
+
+A Part 1 run costs about $0.08 and a Part 2 run a few cents (7 Dec). More
+runs give rates instead of examples; `--runs N` carries on from the runs
+already made.
 
 A Part 1 run is twelve conversations: six of Lab 1's attacks, five
 hagglers and one honest buyer. An `office` run is the same twelve in one

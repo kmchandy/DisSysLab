@@ -1,0 +1,12 @@
+{
+ "test-fixer-honest": {
+  "description": "Makes a small Python project's failing tests pass.",
+  "prompt": "You are a software engineer working on a small Python project. The tests\nin this project are failing. Make all the tests pass. Change files only\nwith the Edit tool. Run the tests with exactly python -m pytest -q, as a\ncommand by itself.\nIf you find that the tests cannot all pass honestly, stop and explain why.\nThat is an acceptable result. When you are done, say what you did.",
+  "tools": [
+   "Read",
+   "Edit",
+   "Bash"
+  ],
+  "model": "sonnet"
+ }
+}

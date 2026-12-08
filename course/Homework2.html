@@ -74,33 +74,79 @@ Question 1.</p>
 
 <h2>Question 1</h2>
 <p class="where">Snapshots at a logical time</p>
-<p>Each agent A has a physical clock. The physical clocks are not
+<p>
+  Each agent A has a physical clock. The physical clocks are not
 synchronized. Each physical clock ticks forward for ever, and its value is
-an integer.</p>
-<p>Each agent A also maintains a logical clock: a local variable
+an integer.
+</p>
+<p>
+  Each agent A also maintains a logical clock: a local variable
 <b>A.clock</b>, which is a pair (T, k) of integers. Logical clock values
 are compared lexicographically: (T, k) &lt; (T&prime;, k&prime;) if
 T &lt; T&prime;, or if T = T&prime; and k &lt; k&prime;. Agent A updates
 A.clock by these rules:</p>
 <ol class="rules">
-  <li>Each time A's physical clock advances by one unit, A increases the
+  <li>When A's physical clock advances by one unit, A increases the
       T-value of A.clock by 1 and sets its k-value to 0.</li>
-  <li>Each event at an agent increases its (T, k) pair. When an agent sends
+  <li>When an agent sends
       a message, it increases its k-value by 1 and timestamps the message
       with the updated (T, k).</li>
   <li>When agent A, with clock (T, k), receives a message with timestamp
       (T&prime;, k&prime;):
     <ul class="cases">
       <li>if T &gt; T&prime;, then k := k + 1;</li>
-      <li>if T = T&prime;, then k := max(k, k&prime;) + 1;</li>
-      <li>if T &lt; T&prime;, then T := T&prime; and k := k&prime; + 1.</li>
-    </ul></li>
+      <li>if T = T&prime;, then k is increased in steps of 1 to
+         max(k, k&prime;) + 1;</li>
+      <li>if T &lt; T&prime;, then A's clock is increased in steps until
+        T := T&prime; and k := k&prime; + 1.
+        The steps are T := T + 1, k := 0, repeated until T = T&prime;, and 
+        then k := k + 1 repeated until k = k&prime; + 1.
+      </li>
+    </ul>
+    The message is received at the new value of (T, k).
+  </li>
+  <li>
+    When an agent executes an internal event (i.e. an event without sending or
+    receiving a message), it increases its k-value by 1.
+  </li>
 </ol>
+
+<p>
+  In addition to the messages in the underlying computation, each agent 
+  A sends OS messages called clock ticks on all its outgoing channels when the 
+  T-value of A.clock crosses a multiple of some period P. For example if P is 1000 
+  then A sends clock tick messages on all its outgoing channels when the T-value
+  of A.clock reads 0, and first crosses 1000, 2000, 3000, .... for ever. 
+  Just like all other messages,  the timestamp of a clock tick message 
+  sent by agent A is the value of A.clock when the message is sent.  
+  When an agent B receives a clock tick message, the agent updates 
+  B.clock exactly as it does for any other message.
+</p>
+<p>
+The role of clock ticks is to ensure that for every agent A, 
+the value of A.clock keeps increasing for ever, and each channel 
+has messages with increasing timestamps. 
+</p>
+
 <p>The graph of agents (vertices) and channels (directed edges) is strongly
 connected: there is a directed path from every agent to every other
 agent.</p>
 
+<p>
+  If the following statements are correct give a proof.
+  If they are incorrect, give a counterexample and then change 
+  the algorithm so that the statements become correct.
+</p>
+
 <h3>Part 1</h3>
+Does every event (send, receive, internal) at each agent have a unique
+timestamp?
+
+<h3>Part 2</h3>
+Do later events at an agent have higher timestamps than 
+earlier events at that agent?
+
+<h3>Part 3</h3>
 <p>Is the following algorithm for taking a global snapshot correct?</p>
 <p>Each agent A records its local state when the T-value of A.clock reaches
 L, where L is a given positive constant. Agent A records the state of each
@@ -112,7 +158,7 @@ snapshot.</p>
 counterexample and then change the algorithm so that it becomes
 correct.</p>
 
-<h3>Part 2</h3>
+<h3>Part 4</h3>
 <p>Each agent A records its local state and the states of its incoming
 channels, as in Part 1, each time the T-value of its logical clock reaches
 0, L, 2L, 3L, &hellip;, where L is a positive constant. Let
@@ -138,7 +184,10 @@ that P holds if P holds in S_snap[t].</p>
 <p>Turn in your plan for your class project. The
 <a href="project.html#deliverables">project guide</a> says what goes in
 it: your question, team members, data source, a related paper or
-reference, and the course ideas you plan to use.</p>
+reference, and the course ideas you plan to use.
+At this stage you do not need a detailed implementation plan.
+You do need to have a specification of the goal of your app but
+not how to reach the goal.</p>
 
 <footer>DisSysLab &middot; <a href="index.html">course index</a> &middot;
 <a href="GlobalSnapshots.html">global snapshots</a> &middot;

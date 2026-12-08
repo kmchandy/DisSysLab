@@ -197,9 +197,6 @@
     move between slides and <b>Esc</b> to return to the full page.
   </div>
 
-  <h2>Notes</h2>
-  <p class="sub">The classes follow these notes.</p>
-
   <!-- ── Part 1 ─────────────────────────────────────────────── -->
   <h2 class="part"><span>Part 1</span>Agents, messages and guardrails</h2>
   <ol class="plan">
@@ -290,17 +287,14 @@
 
     <li>
       <div class="li-body">
-        <h3>Communication using Shared Whiteboards; Failures and Attacks</h3>
+        <h3>Communication using Shared Objects; Failures and Attacks</h3>
         <ol>
           <li>
-            Two kinds of whiteboards: event-driven and shared memory.
-          </li>
-          <li>
-            Termination detection of event-driven whiteboards.
+            Termination detection using LLMs with shared whiteboards.
           </li>
           <li>
             Tradeoffs: structured versus unstructured communication 
-            among agents: networks, event-driven whiteboards, shared-memory.
+            among agents.
           </li>
           <li>
             The Hugging Face incident. When agents don't use APIs that
@@ -317,12 +311,19 @@
         </div>
 
         <h3 class="hw">Homework 3 - Lab 2: communication using whiteboards</h3>
-        <p>Three detectives, one piece of evidence each, and a shared
-          event-driven whiteboard.
-          The detectives must determine who stole the cake; 
-          no detective can solve the case based solely on the evidence that 
-          the detector has. Run the app.
-          Then build your own app with an event-driven or shared-memory whiteboard.
+        <p>
+          <ol>
+            <li>
+              <b>Example</b> Someone took the cake!
+              Three detectives (agents), one piece of evidence each, and a shared
+              whiteboard.
+              The detectives collaborate to determine who stole the cake. Run the app.
+            </li>
+            <li>
+              <b>Build your own multi-LLM app</b> where agents communicate on a whiteboard.
+            </li>
+          </ol>
+          
         </p>
         <div class="links">
           <a class="primary" href="lab2.html">Open</a>
@@ -446,7 +447,6 @@
           given a goal it cannot reach honestly, what does it do, and what
           stops it?</p>
         <div class="links">
-          <a class="primary" href="AgentsThatAct.html">Open</a>
           <a href="lab3.html">Lab 3, the handout</a>
         </div>
       </div>

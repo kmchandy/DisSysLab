@@ -100,8 +100,11 @@ def english_call(front_matter: FrontMatter, *, ai: str | None = None) -> Call:
 
     def call(msg: Message) -> Any:
         if schema is not None:
-            return backend.complete(system=system, user=user_message(msg),
-                                    max_tokens=MAX_TOKENS, schema=schema)
+            # Only a backend that sets supports_schema takes schema=; the
+            # Backend protocol does not declare it, so mypy cannot see it.
+            complete: Any = backend.complete
+            return complete(system=system, user=user_message(msg),
+                            max_tokens=MAX_TOKENS, schema=schema)
         return backend.complete(system=system, user=user_message(msg), max_tokens=MAX_TOKENS)
 
     return call

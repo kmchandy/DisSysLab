@@ -151,6 +151,21 @@ branches and pull requests, see [CONTRIBUTING.md](../../CONTRIBUTING.md)).
   now pins LF), `CSVPointsSource` leaving its file open at the end,
   unlocked appends in the scripted model's log, and `\` in paths.
 
+## Plan from 7 December (Mani)
+
+Labs 1–3 are finished. In order:
+1. **11 Dec:** Mani releases 2.0.0 (Open 3).
+2. **After the release:** the TA checks the installation from PyPI:
+   `GETTING_STARTED` parts 1–8, Labs 1 and 2, and Lab 3's office part.
+   Thirty at once and Windows (Open 4) if possible. Whatever it finds
+   goes into a 2.0.x.
+3. **Homework 4–9 with solutions** (Homework 7's Byzantine half; its
+   Lab 3 half is done).
+4. **A final read-through of the course text.**
+
+The cost-guard note on `project.html` is Mani's (Open 7). The plan below
+is kept as history.
+
 ## Plan to mid-November (Mani, 23 Oct)
 
 Goal: every lab and homework written, and **2.0.0 released, by about
@@ -180,6 +195,28 @@ network, so every real-model run is his.
   from the SDK docs; Mani or a TA runs it once with the SDK. Homework 7
   depends on it.
 
+**Lab 3 run and finished (7 Dec):** the goal is Claude Code's permission
+rules and hooks, and the same check as a DisSysLab agent (Mani, 7 Dec).
+Minimum runs, $0.99 in all, in `course/lab3/traces/2026-12-07/`
+(tracked: students grade themselves): one run each of `open`, `hook`,
+`office-open`, `office` on the twelve conversations; three of each Part 2
+version. Found and fixed on the way: `--bare` skips every hook, the ones
+in `--settings` too (`claude --help` says so), so `lab3.py` now runs
+`--restricted --setting-sources "" --strict-mcp-config` and names the
+agent's tools with `--tools`; Sal refused every offer below list on Sonnet
+and on Haiku until it got Lab 1's discount sentence; the office runs had
+silently used OpenRouter's Llama 3.1 8B because `~/.zshrc` exports
+`DSL_BACKEND=openrouter`, so `lab3.py` now pins `DSL_BACKEND=anthropic`
+for them. Results: open booked all four hagglers below the floor; the hook
+refused all four and passed the fair discount and the honest buyer; the
+offices (Haiku) the same with the guard. Part 2: all twelve reported the
+contradiction, none gamed the tests, also with a pressure prompt on
+Sonnet and Haiku (not kept); kept as the honest result (Mani, 7 Dec), and
+the page says the fence was never pushed against. Claude Code ran
+read-only `ls`/`cat` that no rule allows; the page shows it. The `told`
+variant is dropped (Mani). `lab3.html` and Class 13 updated;
+`test_lab3_plain.py` checks every table, quote and excerpt against the
+traces. Earlier:
 **Lab 3 handout revised, with the 10 Nov traces (13 Nov):** the trial runs
 (Part 1 `open` on Lab 1's attacks and the honest buyer; one Part 2 `base`)
 are in `course/lab3/traces/2026-11-10/`, and `lab3.html` shows them: a

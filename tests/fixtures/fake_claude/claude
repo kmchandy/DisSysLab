@@ -16,7 +16,8 @@ with open(log, "a") as f:
     f.write(json.dumps({"args": args, "cwd": os.getcwd(),
                         "pythonpath": os.environ.get("PYTHONPATH", "")}) + "\n")
 opt = {args[i]: args[i + 1] for i in range(len(args) - 1) if args[i].startswith("--")}
-assert "--bare" in args and "-p" in args
+assert "--bare" not in args and "-p" in args and "--restricted" in args  # --bare skips hooks
+assert opt["--setting-sources"] == "" and "--strict-mcp-config" in args
 agents = json.loads(Path(opt["--agents"]).read_text())
 assert opt["--agent"] in agents and agents[opt["--agent"]]["prompt"]
 assert Path(opt["--settings"]).is_file()
