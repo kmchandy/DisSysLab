@@ -144,4 +144,7 @@ def test_every_place_that_names_the_default_names_the_same_one():
     install = (repo / "install.sh").read_text(encoding="utf-8")
     assert re.search(r'^OPENROUTER_DEFAULT_MODEL="([^"]+)"', install, re.M).group(1) == default
     assert f"default `{default}`" in (repo / "docs" / "LANGUAGE_MODELS.md").read_text(encoding="utf-8")
-    assert f"OPENROUTER_MODEL={default}" in (repo / "README.pypi.md").read_text(encoding="utf-8")
+    # The PyPI page (2.0.0) names no OpenRouter model; if it ever does, it
+    # must be the default.
+    pypi = (repo / "README.pypi.md").read_text(encoding="utf-8")
+    assert all(m == default for m in re.findall(r"OPENROUTER_MODEL=(\S+)", pypi))

@@ -5,6 +5,57 @@ loosely follows [Keep a Changelog](https://keepachangelog.com/);
 versions follow [SemVer](https://semver.org/).
 
 
+## [2.0.0] — 2026-12-09
+
+**A new office language. Offices written for 1.x do not run on 2.0;**
+`pip install "dissyslab<2"` keeps 1.x, and the `v1` branch and the
+`v1.10.2` tag hold its source.
+
+### The office language
+- `office.md` has four sections, `sources:`, `sinks:`, `agents:` and
+  `connections:`; each declaration is `name: kind(args)` and each
+  connection `a -> b` (chains and fan-in and fan-out are shorthands for
+  one arrow per line).
+- Roles are English (`.md`, run by a language model) or Python (`.py`,
+  one class), each an **annotator** (adds fields) or an **author** (sends
+  new messages).
+- Built-in coordinators: `router`, `gate`, `synchronizer`, `alarm`.
+  Offices can be agents of other offices.
+- **Whiteboard apps** (`whiteboard.md`): members who share one board,
+  expanded into an office (`dsl expand`).
+
+### Guardrails
+- **Contracts** in a role's front matter: `in:` is checked before the
+  role is called, `out:` on every reply. A field may be limited to
+  values, a number range or bound, or a text length; `out if` adds
+  fields for one value. Fields a reply carries but `out:` does not name
+  are dropped.
+- **A refusal stops the office**, is written to `refused.jsonl`, and
+  makes `dsl run` exit non-zero, unless the agent's `refused` outbox is
+  connected.
+- `dsl check` notes untrusted text that can reach a sink that acts,
+  Python that reaches the network, router values with nowhere to go, and
+  an arrow written twice. A stalled office reports who is waiting, and
+  for what.
+
+### Commands
+- `dsl init`, `check`, `draw`, `run`, `expand`, `roles`, `show`,
+  `doctor` (`dsl doctor .` checks one office), `list`.
+- The 1.x commands `explain-trace` and `show-checkpoint`, and
+  checkpoint/resume, are gone.
+
+### Language models
+- Claude by default (`ANTHROPIC_API_KEY`, read from `.env` too);
+  `DSL_BACKEND` chooses OpenAI, Gemini, OpenRouter or Ollama. Claude is
+  sent each role's `out:` as a JSON schema.
+
+### Gallery
+- New offices for the course: `returns_desk` (no key needed),
+  `car_dealer` (Lab 1), `cake_room` and `meeting_room` (whiteboards),
+  `incident_room`, `debate`, `inbox_sorter`, `org_news_filter`,
+  `org_two_office_news`, `room_climate_monitor`, `situation_room_pro`,
+  `mac_speed_suite`, `arxiv_radar`, `backyard_birds`.
+
 ## [1.10.2] — 2026-08-30
 
 ### Fixed — the hang was in five places; 1.10.0 fixed one

@@ -23,4 +23,4 @@ from dissyslab.builder import network
 
 __all__ = ['Agent', 'Network', 'OfficeRunError', 'network']
 
-__version__ = '2.0.0.dev0'
+__version__ = '2.0.0'

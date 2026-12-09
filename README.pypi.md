@@ -1,138 +1,113 @@
-# DisSysLab — Build an Office of Specialist Agents
+# DisSysLab: build a network of agents, then study the algorithms underneath
 
-AI chatbots answer when you ask. **DisSysLab runs an office of
-specialist agents that works for you continuously** — monitoring
-sources, filtering, analyzing, and delivering results, until you
-tell it to stop. Each agent has one well-defined job. You describe
-the office in plain English.
+DisSysLab runs **offices**: small distributed systems in which **agents**
+pass messages to each other. Some agents are language models following
+instructions you write in English; others are a few lines of Python. A
+**source** brings messages in, a **sink** writes results out, and a file
+called `office.md` says who is connected to whom.
+
+It was written for a Caltech course on distributed systems and the
+safety of multi-agent systems, and is meant for anyone who wants to build
+a team of agents they can reason about.
 
 
-## Try it in seconds
+## Try it, with no API key
 
 ```bash
 pip install dissyslab
-dsl run periodic_brief
-open brief.html
+dsl init returns_desk my_desk
+cd my_desk
+dsl run .
 ```
 
-You'll get a single styled HTML page with three headlines from BBC,
-three from NPR, current weather for Pasadena, and three stock
-tickers. No API key, no model download.
-
-`dsl list` shows every office that ships with DisSysLab.
-`dsl init periodic_brief my_brief` copies one into a folder you own
-so you can edit it.
+`returns_desk` is a refund desk built from Python agents only, so it
+needs no key and costs nothing. `dsl list` shows every office that ships
+with DisSysLab; `dsl init <office> <folder>` copies one into a folder you
+own, to read and change.
 
 
-## Mix and match agents to fit your accuracy, budget, and privacy needs
+## What an office looks like
 
-A single office can mix agents that run on different engines: paid
-AI services (Anthropic Claude, OpenAI, Google Gemini); free local
-models such as Qwen on Ollama for roles where cost or privacy
-matters more than accuracy; specialized open-weight models for
-narrow jobs like coding or entity extraction; and plain Python
-functions for deterministic tasks. Pick the right engine per agent:
-
-- **Ollama** — free, local, private. Download a ~19 GB model
-  (Qwen3) one time. Office runs take 15–60 min on a typical Mac.
-- **OpenRouter** — hundreds of hosted models through one key; the
-  default is Llama 3.1 8B, and `OPENROUTER_MODEL` chooses any other.
-  Pennies per run, finishes in 1–5 min on any laptop. API key from
-  [openrouter.ai/keys](https://openrouter.ai/keys).
-- **Claude** — Anthropic's hosted model. Highest quality, ~25–50¢
-  per office run. API key from
-  [console.anthropic.com](https://console.anthropic.com).
-
-```bash
-# Example: OpenRouter, the fast-and-cheap path
-export DSL_BACKEND=openrouter
-export OPENROUTER_API_KEY=sk-or-v1-...
-export OPENROUTER_MODEL=meta-llama/llama-3.1-8b-instruct   # optional: the default
-
-dsl run situation_room
-```
-
-Or use the one-line installer to be guided through engine choice
-and shell-rc setup:
-
-```bash
-curl -sSf https://raw.githubusercontent.com/kmchandy/DisSysLab/main/install.sh | bash
-```
-
-
-## What is an office?
-
-An office is a team of specialist agents with **roles**. Connections
-between agents are specified by an **network**. You specify each
-role as a job description in English (or as a Python function for
-deterministic work), and you specify the network in English.
-
-A single role file looks like this:
+`office.md` from `org_news_filter`, which ships with DisSysLab:
 
 ```
-# Role: analyst
+sources:
+    al_jazeera(max_articles=2)
+    bbc_world(max_articles=2)
 
-You are a news analyst who reviews articles and forwards items of
-political or economic significance to an editor. Exclude celebrity
-gossip, sports, and personal opinions.
+sinks:
+    console_printer
+    discard
 
-If the item is relevant, send to editor.
-Otherwise send to discard.
+agents:
+    Felix: topic_filter
+    Rex: router(on="on_topic")
+
+connections:
+    al_jazeera, bbc_world -> Felix -> Rex
+    Rex.yes -> console_printer
+    Rex.no -> discard
 ```
 
-That's an agent. Combine a handful of them with sources and sinks
-in an `office.md` file, and you have an office that runs
-continuously.
+Felix's role, `roles/topic_filter.md`, is a prompt in English, with a
+**contract** on top that DisSysLab checks on every message:
 
-**Offices can contain offices.** Each office is a black box — the
-organization around it only sees what goes in and what comes out.
-You can build an office whose agents are offices. So you can
-structure a complex office as a network of sub-offices, just as a
-university has sub-offices responsible for the medical school, the
-engineering school, and the college of humanities.
+```
+---
+emits: whether a news article is on the topic
+in: title, text
+out: on_topic (yes | no)
+---
+You read one news article, given as a JSON object. ...
+```
+
+A reply outside the contract (`"on_topic": "maybe"`) never reaches Rex:
+the office stops, and the refusal is recorded. Contracts can limit a
+field to a few values, a number range, or a text length.
 
 
-## New in v1.6: checkpoint and resume
+## The commands
 
-DisSysLab v1.6 ships an implementation of the **Chandy-Lamport
-distributed snapshot algorithm**, adapted for office-shaped
-systems. With `dsl run --snapshot-interval N`, the office takes a
-consistent global checkpoint every N seconds. With `dsl run
---resume latest`, the office restarts from the most recent
-snapshot and continues without losing or duplicating work. The
-`recovery_demo` gallery office demonstrates the protocol on a small
-Monte Carlo π estimator. See [CHANGELOG.md](https://github.com/kmchandy/DisSysLab/blob/main/CHANGELOG.md)
-for full release notes.
+| Command | Does |
+|---|---|
+| `dsl list` | the offices that ship with DisSysLab |
+| `dsl init <office> <folder>` | copy one into a folder of your own |
+| `dsl check .` | check an office without running it |
+| `dsl draw .` | draw who sends to whom |
+| `dsl run .` | run it |
+| `dsl roles`, `dsl show <role>` | the built-in roles, and one in full |
+| `dsl doctor` | is everything set up, and is a key found? |
+
+
+## Language models
+
+With nothing set, English roles run on Anthropic's Claude and need
+`ANTHROPIC_API_KEY`, in the environment or in a `.env` file in the
+office's folder. `DSL_BACKEND` chooses another: `openai`, `gemini`,
+`openrouter`, or `ollama` for a model on your own computer. Python roles
+need no model. Every call to a hosted model costs money.
 
 
 ## Learn more
 
-- Full documentation, source, and contributing guide on
-  [GitHub](https://github.com/kmchandy/DisSysLab).
-- The [gallery](https://github.com/kmchandy/DisSysLab/blob/main/dissyslab/gallery/README.md)
-  ships ready-to-run offices: `periodic_brief` (morning HTML
-  brief), `situation_room` (multi-agent news enrichment),
-  `arxiv_radar` (arXiv paper rater), `kalshi_market_watch`
-  (prediction-market briefing), `backyard_birds` (BirdNET audio
-  classifier), `wildlife_watcher` (image classifier), and
-  `recovery_demo` (v1.6 checkpoint-recovery demo). Three React/
-  FastAPI apps by Caltech undergraduate Nyasha Makaya — a
-  job-hunting assistant, a wardrobe stylist, and a local-events
-  calendar matcher — use `dissyslab` as a PyPI dependency.
-- Visual walk-through in the
-  [micro-course](https://kmchandy.github.io/DisSysLab/course/microcourse.html).
+- [Getting started](https://github.com/kmchandy/DisSysLab/blob/main/docs/GETTING_STARTED.md):
+  install, run, break and build an office, step by step.
+- Micro-courses: [building a network of agents](https://kmchandy.github.io/DisSysLab/course/microcourse.html),
+  [contracts for LLM agents](https://kmchandy.github.io/DisSysLab/course/microcourse_contracts.html),
+  and [a team on a whiteboard](https://kmchandy.github.io/DisSysLab/course/microcourse_whiteboard.html).
+- [The course](https://kmchandy.github.io/DisSysLab/course/index.html),
+  and the [source on GitHub](https://github.com/kmchandy/DisSysLab).
+- [CHANGELOG](https://github.com/kmchandy/DisSysLab/blob/main/CHANGELOG.md).
+
+Version 2.0 is a new office language. Offices written for 1.x do not run
+on it; `pip install "dissyslab<2"` keeps 1.x.
 
 
 ## Requirements
 
-- Python 3.10 or newer.
-- macOS or Linux for the shell installer; Windows works for the
-  core framework via `pip install`.
-- An LLM backend if you want to run the agentic offices — see
-  the engine list above. The `periodic_brief` demo needs none.
+Python 3.10 or newer, on macOS, Linux or Windows.
 
 
 ## License
 
-MIT — see [LICENSE](https://github.com/kmchandy/DisSysLab/blob/main/LICENSE)
-on GitHub.
+MIT; see [LICENSE](https://github.com/kmchandy/DisSysLab/blob/main/LICENSE).
