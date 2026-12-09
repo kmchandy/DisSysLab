@@ -159,6 +159,14 @@ Labs 1–3 are finished. In order:
    `GETTING_STARTED` parts 1–8, Labs 1 and 2, and Lab 3's office part.
    Thirty at once and Windows (Open 4) if possible. Whatever it finds
    goes into a 2.0.x.
+2a. **A passive whiteboard, as 2.1.0, before 4 January** (Mani, 9 Dec;
+   after 2.0.0, not before). The board becomes an abstract data type with
+   `read` and `write` only; termination is each app's own algorithm (a
+   member's LLM says `stop`, or its Python stops at `max_notes` or
+   `max_reads`); what to do with the result is the app designer's, by
+   connecting a member to a sink in `whiteboard.md`. No new agent, and the
+   board sends no report. Design, ready to code:
+   `docs/internals/design/passive_whiteboard_design.md`.
 3. **Homework 4–9 with solutions** (Homework 7's Byzantine half; its
    Lab 3 half is done).
 4. **A whiteboard micro-course: drafted 8 Dec, for Mani's review.**
