@@ -147,3 +147,81 @@ def test_the_contracts_pages_out_if_claim_holds():
     assert not isinstance(check_author_reply([reply], fm), Accepted)
     done = dict(reply, final_answer="1", agreement="high", rounds_used=1)
     assert isinstance(check_author_reply([done], fm), Accepted)
+
+
+# ── "Everything a contract can say" (microcourse_contracts.html) ──────────
+
+
+def _every_form_screen() -> str:
+    page = (COURSE / "microcourse_contracts.html").read_text(encoding="utf-8")
+    start = page.index('id="every-form"')
+    return page[start:page.index("</section>", start)]
+
+
+#: Each form the screen says a contract can hold, and what it must parse to:
+#: (values, type, low, high, max_chars). Kept equal to the screen's list, so
+#: a form added to the page without a line here fails, and so does one
+#: the parser stops reading as the screen says.
+_FORMS = {
+    "verdict (publish | revise)": (("publish", "revise"), None, None, None, None),
+    "verdict (yes)": (("yes",), None, None, None, None),
+    "price (number)": ((), "number", None, None, None),
+    "count (integer)": ((), "integer", None, None, None),
+    "score (0..10)": ((), "number", 0, 10, None),
+    "temp (<= 40)": ((), "number", None, 40, None),
+    "price (number, >= 0)": ((), "number", 0, None, None),
+    "amount (integer, 1..1000)": ((), "integer", 1, 1000, None),
+    "reply (text)": ((), "text", None, None, None),
+    "reply (text, at most 600 chars)": ((), "text", None, None, 600),
+    "ticket_id": ((), None, None, None, None),
+}
+
+
+def _parse(form: str):
+    from dissyslab.office.frontmatter import parse_front_matter
+    (field,) = parse_front_matter(f"---\nout: {form}\n---\n").outputs
+    return field
+
+
+def test_every_form_on_the_contracts_screen_means_what_it_says():
+    screen = _every_form_screen()
+    table = screen[:screen.index("You cannot write")]
+    written = {html.unescape(c) for c in re.findall(r"<code>([^<]+)</code>", table)
+               if "(" in c or c == "ticket_id"}
+    assert written == set(_FORMS), written ^ set(_FORMS)
+    for form, (values, type_, low, high, max_chars) in _FORMS.items():
+        f = _parse(form)
+        assert (f.values, f.type, f.low, f.high, f.max_chars) == (
+            values, type_, low, high, max_chars), form
+
+
+def test_what_the_contracts_screen_says_you_cannot_write_is_refused():
+    import pytest
+    from dissyslab.office.frontmatter import FrontMatterError
+
+    screen = _every_form_screen()
+    refused = [html.unescape(c) for c in re.findall(r'<code class="no">([^<]+)</code>', screen)]
+    assert len(refused) == 4
+    for form in refused:
+        with pytest.raises(FrontMatterError):
+            _parse(form)
+    # and what the screen says to write instead is read
+    for form in ("amount (1..1000)", "amount (integer, >= 1)"):
+        assert form in html.unescape(screen)
+        _parse(form)
+
+
+def test_the_contracts_screens_claims_about_values_hold():
+    """'Approve is not approve'; 'The text "62400" is not one; nor are true,
+    NaN or Infinity'; 'a missing one is a refusal'."""
+    from dissyslab.agents.reply import Accepted, check_annotator_reply, check_incoming
+    from dissyslab.office.frontmatter import parse_front_matter
+
+    fm = parse_front_matter("---\nin: price (number)\nout: verdict (approve | escalate)\n---\n")
+    assert not isinstance(check_annotator_reply('{"verdict": "Approve"}', fm, {}), Accepted)
+    assert isinstance(check_annotator_reply('{"verdict": "approve"}', fm, {}), Accepted)
+    assert not isinstance(check_annotator_reply("{}", fm, {}), Accepted)
+    for bad in ("62400", True, float("nan"), float("inf")):
+        assert check_incoming({"price": bad}, fm) is not None, bad
+    assert check_incoming({}, fm) is not None
+    assert check_incoming({"price": 62400}, fm) is None

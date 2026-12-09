@@ -310,10 +310,13 @@ docstring.
   say, in parentheses, what it may hold. These are contracts, checked by
   Python on every message:
   - values: `verdict (publish | revise)`; a single word that is not a type
-    is one value, `verdict (yes)`;
+    is one value, `verdict (yes)`. Values are compared exactly, so
+    `Approve` is not `approve`;
   - a number: `price (number)`; a range, ends included, `score (0..10)`;
     one bound, `price (number, >= 0)` or `temp (<= 40)`; `integer` for a
-    whole number. A range or bound alone implies `number`. A JSON string
+    whole number. A range or bound alone implies `number`. Bounds include
+    their ends; there is no strict bound (`> 0`), so write `>= 1` with
+    `integer`, or `>= 0.01`. A JSON string
     is not a number, nor is `true`, `NaN` or `Infinity`;
   - text: `reply (text)`, `reply (text, at most 600 chars)`.
 

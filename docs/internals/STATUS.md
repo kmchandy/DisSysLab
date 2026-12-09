@@ -178,7 +178,7 @@ Labs 1–3 are finished. In order:
    equivalents, inboxes and outboxes, Rex animated, roles and their prompt,
    where a role is found, writing one, a labelled Python agent, what to do
    when something goes wrong, the gallery, a glossary). The new
-   `microcourse_contracts.html` (14 screens) has the dangers, the four rules,
+   `microcourse_contracts.html` (15 screens) has the dangers, the four rules,
    contracts, guards and sinks, and leads to Lab 1. The whiteboard
    micro-course points to it instead of repeating it (18 screens). "Model"
    is "LLM" wherever it means one. Tests: `test_course_pages.py` covers both

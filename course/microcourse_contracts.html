@@ -58,6 +58,9 @@ pre.out .ok { color: #7ee2cf; }
 .tag { display: inline-block; font: 600 11px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--purple-deep); border: 1px solid var(--purple); border-radius: 10px; padding: 1px 8px; margin-left: 6px; vertical-align: middle; }
 table { border-collapse: collapse; width: 100%; margin: 0 0 12px; font-size: 16px; }
 th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--surface-border); vertical-align: top; }
+table.forms td { font-size: 15px; }
+@media (min-width: 1000px) { table.forms td code { white-space: nowrap; } }
+code.no { text-decoration: line-through; text-decoration-color: #d13d0e; }
 th { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); }
 svg text { font-family: var(--font-body); }
 
@@ -252,13 +255,7 @@ out: clerk_decision (approve | escalate)
     </div>
     <div>
       <p>The lines between <code>---</code> are optional. They are not sent to an LLM. <code>dsl</code> uses them to check contracts.</p>
-      <table>
-        <tr><th>Written</th><th>Means</th></tr>
-        <tr><td><code>(yes | no)</code></td><td>one of these values</td></tr>
-        <tr><td><code>(number)</code>, <code>(0..10)</code>, <code>(&gt;= 0)</code></td><td>a number, in a range</td></tr>
-        <tr><td><code>(integer, 1..5)</code></td><td>a whole number</td></tr>
-        <tr><td><code>(text, at most 2000 chars)</code></td><td>text, no longer than that</td></tr>
-      </table>
+      <p>In parentheses, a field can be limited to a few values <code>(yes | no)</code>, a number range <code>(&gt;= 0)</code>, or a text length <code>(text, at most 2000 chars)</code>. <a href="#every-form">The whole list</a> is two slides on.</p>
       <p>A length limit keeps an enormous message, a common place to hide an instruction, from reaching the LLM at all.</p>
       <div class="file">dsl run on tickets -&gt; Clerk -&gt; console_printer <span class="tag">illustration</span></div>
 <pre class="out">refunds::Clerk  sent 1  received 4  <span class="bad">failed 1</span>
@@ -296,6 +293,40 @@ out: vehicle (tahoe | silverado | equinox | trax | malibu)</span></pre>
     </div>
   </div>
   <div class="note"><p><b>An author with <code>out:</code> is a barrier.</b> Only the fields it lists leave it, and one of five car names cannot carry an instruction. An annotator is not a barrier: the message it passes on still carries the customer's words.</p></div>
+</div></section>
+
+<!-- everything a contract can say (Mani, 8 Dec 2026; tested by
+     test_microcourse_basics.py: every form below parses as it says, every
+     "cannot write" form is refused) -->
+<section class="slide" id="every-form"><div class="inner">
+  <div class="kicker">Contracts · the whole list</div>
+  <h1>Everything a contract can say.<br><span class="soft">Nothing else, on purpose.</span></h1>
+  <div class="cols">
+    <div>
+      <table class="forms">
+        <tr><th>Written</th><th>Means</th></tr>
+        <tr><td><code>verdict (publish | revise)</code><br><code>verdict (yes)</code></td><td>one of these values, spelt exactly: <code>Approve</code> is not <code>approve</code></td></tr>
+        <tr><td><code>price (number)</code></td><td>a number. The text <code>"62400"</code> is not one; nor are <code>true</code>, NaN or Infinity</td></tr>
+        <tr><td><code>count (integer)</code></td><td>a whole number</td></tr>
+        <tr><td><code>score (0..10)</code><br><code>temp (&lt;= 40)</code><br><code>price (number, &gt;= 0)</code><br><code>amount (integer, 1..1000)</code></td><td>a number in a range, ends included. A range or a bound on its own means a number</td></tr>
+        <tr><td><code>reply (text)</code><br><code>reply (text, at most 600 chars)</code></td><td>text, no longer than that</td></tr>
+        <tr><td><code>ticket_id</code></td><td>no parentheses: anything at all</td></tr>
+      </table>
+    </div>
+    <div>
+      <p>The same forms work in <code>in:</code> and in <code>out:</code>. Every field listed must be in the message or the reply; a missing one is a refusal.</p>
+      <p><b>You cannot write:</b></p>
+      <table class="forms">
+        <tr><td><code class="no">amount ([1, 1000])</code></td><td>write <code>amount (1..1000)</code></td></tr>
+        <tr><td><code class="no">amount (&gt; 0)</code></td><td>no strict bounds: write <code>amount (integer, &gt;= 1)</code></td></tr>
+        <tr><td><code class="no">price (number, text)</code></td><td>one type only</td></tr>
+        <tr><td><code class="no">price (number, at most 10 chars)</code></td><td>a length is for text</td></tr>
+      </table>
+      <p><code>dsl check</code> names the part it cannot read.</p>
+      <p>One more line, for an author whose messages differ: <code>out if &lt;field&gt; is &lt;value&gt;:</code>, two slides on.</p>
+      <div class="note"><p>A field limited to values or a range cannot carry an instruction. Anything that compares two fields is the next slide: it takes code.</p></div>
+    </div>
+  </div>
 </div></section>
 
 <!-- what a contract cannot say (from class 2) -->
@@ -454,7 +485,13 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' || e.key === 'PageDown') go(1);
   if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(-1);
 });
-show(0);
+// A link to a slide's id (microcourse_contracts.html#every-form) opens that slide.
+function fromHash() {
+  const i = slides.findIndex(sl => location.hash && sl.id === location.hash.slice(1));
+  show(i < 0 ? 0 : i);
+}
+window.addEventListener('hashchange', fromHash);
+fromHash();
 
 // Card animations: on the current slide, an element with data-at="s"
 // is shown from s seconds into a loop of the slide's data-period seconds.
