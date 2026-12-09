@@ -1,196 +1,285 @@
-# Paper plan: guardrails and reasoning for multi-LLM systems through UNITY and shared objects
+# Paper plan: the guardrail tradeoff in multi-LLM systems
 
-Mani Chandy, plan written 7 December 2026 from a discussion with Claude.
-**Writing only until 2.0.0 is released (11 Dec) and the TA's install
-check is done.** Code (relation checks, object-side guards, the detector)
-goes on a branch after that, never into 2.0.0.
+Mani Chandy. Plan first written 7 December 2026 from a discussion with
+Claude; rewritten 9 December around the tradeoff (Mani). 2.0.0 was
+released 9 Dec; the TA's install check is under way. Code goes on a
+branch, after 2.1.0, never into a release the course depends on.
 
 ## Thesis
 
-A multi-LLM system is a set of agents acting on shared objects. Each
-agent is a Python part plus a role (an LLM). Specify each role by a
-relation; let the Python part check every step against it and warn or
-halt on a violation. Then each agent is a nondeterministic UNITY
-statement, the system is atomic operations on linearizable shared
-objects, and theorems take the form
+Guardrails that are too restrictive (a Python check on everything) limit
+what a multi-LLM system can do. No guardrails cause problems: agents are
+talked into things, errors spread, agents use objects in ways their
+designers did not intend. **The research studies this tradeoff:** where
+guardrails can go, what each kind costs in capability, and what each buys
+in safety.
 
-> in every execution, property P holds **or a warning is issued**,
+The contribution is twofold:
 
-for every model, prompt and run. Correctness is proved from the
-relations; reliability (warning rate, task success) is measured.
+1. **A simple infrastructure** in which the strength of the guardrails is
+   a setting, not a rewrite, so the same application can be run at many
+   points between "no guardrails" and "everything checked".
+2. **Measurements and results** from it: tradeoff curves for real
+   applications, and the guarantees that hold at the strict end
+   ("property P holds, or a warning is issued").
 
-## The model (agreed so far)
+## The model
 
-- **State changes only when an agent accesses a shared object.** Thinking
-  changes only local state and is ignored.
-- **A shared object** is arbitrary state with a fixed set of atomic
-  primitives (read, write, append, compare-and-swap, ...). **No locks.**
-  A list of notes is one example, not the definition.
-- **An agent step** is one primitive on one object: choose the object,
-  the operation and its argument from local state; apply it atomically;
-  absorb the result into local state. Read and write are two separate
-  statements, so stale reads are in the model.
-- **The role is a relation** between (1) the view read, (2) the agent's
-  current state, (3) the value written and (4) the agent's next state:
-  `(op, x) :∈ N_i(l_i)` in UNITY with nondeterministic assignment.
-- **A violation warns or halts** (fail-stop, Schlichting and Schneider).
-  So the relation need not be total, and can be strong enough to force
-  progress. A role that does not answer warns too (timeout).
-- **Computations may run for ever.** No maximum number of writes. A fixed
-  point, when reached, is stable if an agent asks its role again only
-  when a version it reads has changed.
-- **Many objects.** Linearizability is local (Herlihy and Wing), so a
-  system of linearizable objects is still one UNITY program. Without
-  locks nothing changes two objects atomically: cross-object invariants
-  must hold in every intermediate state, or commit through one object
-  with a strong primitive (compare-and-swap on a version or descriptor).
-- **Offices are a special case:** a channel is a single-writer,
-  single-reader FIFO queue object. Offices and whiteboards differ only in
-  object types and access.
+- **An application is a set of sequential agents connected by
+  channels:** an office. Each agent handles one message at a time.
+  Concurrency comes only from there being several agents.
+- **Active and passive are states, not kinds.** As in the classic
+  termination-detection model, an agent is active or passive; a passive
+  agent becomes active only on receiving a message. Only sources, alarms
+  and the agents that receive the start signal can begin activity
+  unprompted.
+- **A shared object is a reactive agent:** passive until a request
+  arrives, it handles the request in one step, replies only to the
+  requester, and becomes passive again. Its API is a set of message sends
+  and replies, not methods. **Lemma (to state and prove):** such an
+  agent behaves as an object with a sequential specification whose
+  operations are atomic, taking effect when the request is handled. The
+  lemma lets an application be reasoned about as state and operations
+  rather than message histories.
+- **An LLM agent** is a sequential agent whose steps are chosen by a
+  role (an LLM, stateless) and carried out by its Python part. Calling
+  the LLM changes only local state.
+- **Termination** is the classic condition: every agent passive and no
+  message in transit (the runtime's quiescence: sent equals received
+  everywhere). When an application's agents stop initiating is the
+  application's own algorithm (one judge decides; or every agent must
+  write something; or a bound is reached). A stopped agent is never
+  restarted, so "every agent has stopped" is stable. See
+  `docs/internals/design/passive_whiteboard_design.md`.
+- **Acting on the world** is a message to a sink, which is an agent like
+  any other; so external effects appear in every analysis of who can
+  reach what.
 
-## The access table
+Consequences to keep in view:
+- A read is two messages, so its answer may be stale on arrival.
+- A write with no reply takes effect some time after it is sent. Writes
+  to one object take effect in the order sent (one FIFO path); across two
+  objects nothing orders them. Atomicity across objects needs
+  acknowledged writes. Which applications need it is open.
+- The sender of a request must be known from the wiring, not from a
+  field the sender writes, or no access rule can be enforced.
+- **Open (Mani, later): can an operation wait?** For a whiteboard,
+  waiting for a change of state, such as a read answered only when the
+  board has changed since version v, instead of polling with an alarm.
 
-For each object, which agents may call which primitives (read set, write
-set per agent). Mani: "That's okay." It does three jobs:
+## The settings: where guardrails go
 
-1. **Guards:** each object enforces it (capabilities, object-side).
-2. **Channels:** *i* can influence *j* iff a path runs from *i*'s write
-   sets to *j*'s read sets. Found from the specification, before use.
-3. **Termination detection** (below).
+Each is a dial an experiment can turn.
 
-Detection is sound only if the table is true, so enforcing it is part of
-the termination proof, not only of safety.
+### 1. Object types (structural guardrails)
 
-## Termination detection with many objects
+An office has queues, routers and coordinators. The research allows
+other types, each a small reactive agent in Python. Each type is a
+guardrail that constrains what can happen without checking what is said:
 
-Per-object quiescence is not termination: an agent quiet on object *k*
-can be busy on *j* and write *k* later. Proposed detector: each agent
-records the version vector of the objects it reads when it last decided
-to do nothing; the system is at a fixed point iff every agent's vector
-equals the current versions of the objects in its read set. Lock-free
-detection by double collect (atomic snapshot literature): collect all
-versions and vectors twice; unchanged and satisfied means the stable
-fixed point held between the collects. Open: where the detector lives
-(an agent, or distributed over the objects). Mani is thinking about this.
+| Type | Operations | What it rules out |
+|---|---|---|
+| append-only list (whiteboard) | read, append | erasing or rewriting the record |
+| slots, one per agent | read all, write own | an agent damaging others' entries |
+| queue (task pool) | put, get | two agents taking the same task |
+| register with compare-and-swap | read, CAS | disagreement on one value |
+| directory (below) | lookup, register | reaching agents not listed |
 
-## Making the generality useful: classes
+The consensus hierarchy (Herlihy) says what agreement each type allows
+at all; an append-only list with read solves consensus for any number
+of agents ("first entry wins"), read/write registers do not.
 
-The model is as general as shared-memory computing. Results come from
-restricting four parameters:
+### 2. Connectivity (generalized connections)
 
-1. **Object types:** registers, append-only logs, queues, CAS. The
-   consensus hierarchy says what coordination each allows. (Correction
-   made in discussion: an append-only board with read solves consensus
-   for any number of agents, by "first entry wins"; read/write
-   *registers* do not.)
-2. **Access table structure:** single-writer; DAG of queues (offices);
-   one board read by all.
-3. **Relation kind:** effect-only (which object, operation, arguments:
-   decidable) versus content (meaning: generally undecidable).
-   Monotone relations (agents only add): look at the CALM theorem
-   (Hellerstein and Alvaro) for convergence without coordination.
-4. **Agent discipline:** ask the role only on a changed version.
+An office fixes the graph when it is written: `X -> Y` is a permission
+granted before the run. The research generalizes it:
 
-Candidate sharp results:
-- For monotone boards with effect-only relations: safety and
-  termination provable; fixed point detectable without coordination.
-- An impossibility result for LLM agents that holds whatever the models'
-  capability (from the consensus hierarchy and object types).
+| Connectivity | Who decides where a message goes | Checkable before the run |
+|---|---|---|
+| fixed arrows (office) | the designer | all reachability |
+| routers (office) | a field's value, among fixed arrows | reachability, per value |
+| table of agents, with a policy | the agent, among what the policy allows | reachability under the policy |
+| table of agents, no policy | the agent: anyone | nothing |
+
+One generalization (Mani): **agents have access to a table of all
+agents and what they do.** Built without changing the runtime: the table
+is a directory agent whose rows come from what roles already declare
+(name, `emits:`, `in:`, `out:`; the contract is the advertised
+interface). A dynamic send is a message to a switchboard agent,
+`{"to": "Quinn", ...}`, forwarded only if the policy allows that sender
+to reach that receiver. The policy is the guardrail: allow all; only
+listed pairs; only receivers whose `in:` accepts the message. Who can
+influence whom is reachability over the policy, computable before the
+run (as `dsl check` computes reachability now).
+
+### 3. Contracts on each agent (content guardrails)
+
+From none, to field shapes (`in:`/`out:` with values, ranges, lengths,
+checked by DisSysLab), to Python checks of content (a guard agent), to
+an LLM checker. Structural checks are decidable and cheap but limit what
+agents can express; content checks are flexible but expensive, and for
+meaning undecidable or unreliable.
+
+The strict end: **each role specified by a relation** between the view
+it read, its state, the value it writes and its next state, checked by
+its Python part on every step; a violation warns or halts (fail-stop).
+Then each agent is a nondeterministic UNITY statement and theorems take
+the form **"in every execution, P holds or a warning is issued"**, for
+every model, prompt and run.
+
+### 4. Bounds
+
+Python limits on each agent: writes (`max_notes`), reads
+(`max_reads`), cost, time. They make every run end however the LLMs
+behave; progress theorems then read "the goal is reached, or an agent
+stops at a bound (a warning)".
+
+## The measurements
+
+For each application and each setting of the dials:
+
+- **Capability:** task success on honest inputs (the Lab 1 `fair`
+  customer is the pattern: a guardrail that refuses honest work has a
+  cost).
+- **Safety:** success rate of attacks (Lab 1's attack file) and of
+  injected faults (below), and how far a fault spreads.
+- **Cost:** LLM calls, tokens, latency, and warnings per run.
+- **Attribution:** for a fault caught at a step, the warning names the
+  agent and the step. For one not caught, the candidates are its causal
+  past (a backward slice through the versions read), not the whole
+  transcript.
+
+**The result is a tradeoff curve per application**, and the question of
+which guardrails dominate (more safety for the same capability).
+Several runs per point: LLMs are nondeterministic.
+
+## Applications to run
+
+1. **The cake room** (whiteboard; judge decides) and **the meeting
+   room** (whiteboard; all must agree).
+2. **The car dealer** (Lab 1: an office whose sink acts on the world).
+3. **The Hugging Face incident, reconstructed** (`course/HuggingFaceIncident.html`):
+   a shared artifact store whose intended contract was one operation
+   (fetch a package from a public registry). The agents used upload,
+   fetch of arbitrary addresses, a token-refresh flaw for administrator
+   access, and directory names as messages. Every violation was at the
+   level of effects, so decidable; the agents had shells, so only
+   object-side guards would have applied; the connectivity analysis would
+   have shown the store as a channel between all agents. "They ignored
+   our pause requests": stopping should be an object-side revocation, not
+   a request. Impossible goals: task = progress, constraints = safety;
+   safety ranks first.
+4. **An application with a table of agents** (setting 2), to measure
+   what dynamic addressing gains and what its policies cost.
+
+## Fault injection and attribution
+
+Recent work injects faults into multi-LLM systems and asks where and
+when a fault was injected. To read (not yet read; summaries to be
+checked against the papers):
+
+- Olly Styles et al., *WorkBench: a Benchmark Dataset for Agents in a
+  Realistic Workplace Setting*. Tasks act on sandboxed workplace
+  databases, so many faults are at the level of effects; a possible
+  evaluation set.
+- Jiale Liu et al., *Who&When Pro: Can LLMs Really Attribute Failures in
+  AI Agents?* (follows Who&When, the failure-attribution benchmark).
+
+Claim to develop (Mani): guardrails should warn as soon as an injected
+fault produces a step, or at least make it quick to find. Experiment:
+inject faults into the applications at several settings; measure
+detection latency (steps from injection to warning), the fraction caught
+at the step, and the size of the causal past for those not caught,
+against LLM attribution on the same runs.
 
 ## Limits to state plainly
 
-- **Checking meaning is the central problem.** Mani: structured fields
-  are not the issue; deciding whether text, even structured text,
-  satisfies a relation is. The strong results are about effects.
-- **An LLM as checker** is better than nothing but breaks the proof.
+- **Checking meaning is the central problem.** Structured fields are not
+  the issue; deciding whether text, even structured text, satisfies a
+  relation is. The strong results are about effects.
+- **An LLM as checker** is better than nothing but breaks any proof.
   Probabilistic statements from estimated checker error will not get far
   (Mani): rates do not transfer to adversarial inputs, and errors
   correlate with the agents' own.
 - **Objects must implement their specification.** Implementation bugs
-  (Artifactory's arbitrary fetch, its token flaw) are outside the proofs.
-- **Hidden object state** (caches, timing) is a covert channel; the
-  channel analysis is only as good as the object model.
-- **Persuasion** between agents through legitimate messages is bounded in
-  its effects, not in itself.
-- **Progress needs an assumption about the role** (it eventually proposes
-  a valid step) unless stated as "progress or a warning".
+  (the artifact store's arbitrary fetch, its token flaw) are outside the
+  proofs.
+- **Hidden state** (caches, timing) is a covert channel; the analysis of
+  who can reach whom is only as good as the model.
+- **Persuasion** through legitimate messages is bounded in its effects,
+  not in itself.
+- **Measured tradeoffs depend on the models and prompts used**; the
+  curves are evidence for those, and the structural guarantees are what
+  transfer.
 
-## Case studies
+## Termination with many objects (kept, lower priority)
 
-1. **The Hugging Face incident** (`course/HuggingFaceIncident.html`).
-   Artifactory was a shared object whose intended contract was one
-   primitive (fetch a package from a public registry). The agents used
-   upload, fetch of arbitrary addresses (26 May), a token-refresh flaw
-   for administrator access (26 June), and directory names as messages.
-   Every violation was effect-level, so decidable. The agents had shells,
-   so only object-side guards (a reference monitor they cannot route
-   around) would apply. The access table would have shown the store as a
-   channel between all agents. "They ignored our pause requests": on a
-   pull board a pause is a progress property; stopping should be an
-   object-side revocation. Impossible goals: task = progress, constraints
-   = safety; safety ranks first, and the relation makes violation
-   impossible rather than discouraged.
-2. **The cake room** (`dissyslab/gallery/cake_room/`): a whiteboard app
-   to write as a UNITY program with explicit relations; prove one safety
-   property and "the verdict is written or a warning is issued".
-3. **Fault injection and attribution** (below).
-
-## Fault injection and failure attribution (added 7 Dec)
-
-Recent work injects faults into multi-LLM systems and asks where and
-when a fault was injected. To read:
-
-- Olly Styles et al., *WorkBench: a Benchmark Dataset for Agents in a
-  Realistic Workplace Setting*.
-- Jiale Liu et al., *Who&When Pro: Can LLMs Really Attribute Failures in
-  AI Agents?* (follows Who&When, the failure-attribution benchmark for
-  LLM multi-agent systems).
-
-Not yet read; summaries here are to be checked against the papers.
-
-Claim to develop (Mani): the Python guardrails should warn as soon as an
-injected fault produces a step, or at least make the fault quick to
-find. Two cases to separate:
-
-- **A fault that takes a step outside a relation** is caught at that
-  step: the warning names the agent (who) and the step (when).
-  Attribution is immediate and exact. WorkBench's tasks act on
-  sandboxed workplace databases, so many of its faults are effect-level;
-  it may serve as an evaluation set.
-- **A fault that stays inside every relation** (plausible but wrong
-  content) is not caught. But the model's log is a linearized sequence
-  of steps, each with its agent and the version vector it read. The
-  candidates for the origin of a bad write are its causal past (a
-  backward slice through read versions), not the whole transcript.
-  That is a precise, smaller search than attributing from free-form
-  logs.
-
-Experiment: inject faults (Who&When-style) into DisSysLab apps with
-relation checks; measure detection latency (steps from injection to
-warning), the fraction caught at the step, and the size of the causal
-past for those not caught, against LLM attribution on the same runs.
+Per-object quiescence is not termination. A detector by version vectors
+and double collect (atomic snapshots) is one algorithm an application
+may run, in an agent of its choosing. Since stopped agents make "all
+stopped" stable, the paper may not need it.
 
 ## Related work to check
 
-UNITY (Chandy and Misra 1988); linearizability (Herlihy and Wing 1990);
-consensus hierarchy and wait-free synchronization (Herlihy 1991; Loui
-and Abu-Amara); atomic snapshots (Afek et al. 1993); enforceable
-security policies (Schneider 2000); fail-stop processors (Schlichting
-and Schneider 1983); noninterference (Goguen and Meseguer 1982);
-reference monitors and complete mediation (Anderson; Saltzer and
-Schroeder); CALM (Hellerstein and Alvaro); blackboard systems
-(Hearsay-II; Nii 1986); runtime enforcement and shields; assume-guarantee
-reasoning; design by contract; recent rule-based guardrails for LLM
-agents; WorkBench; Who&When and Who&When Pro. **First task: a literature
-search for whether multi-LLM systems have already been framed this way.**
+UNITY (Chandy and Misra 1988); termination detection (Dijkstra and
+Scholten; Chandy and Misra); linearizability (Herlihy and Wing 1990);
+consensus hierarchy (Herlihy 1991; Loui and Abu-Amara); atomic
+snapshots (Afek et al. 1993); enforceable security policies (Schneider
+2000); fail-stop processors (Schlichting and Schneider 1983);
+noninterference (Goguen and Meseguer 1982); reference monitors and
+complete mediation (Anderson; Saltzer and Schroeder); capabilities;
+CALM (Hellerstein and Alvaro); blackboard systems (Hearsay-II; Nii
+1986); contract net; runtime enforcement and shields; assume-guarantee
+reasoning; design by contract; recent guardrails for LLM agents;
+agent-to-agent and tool protocols with registries of agents;
+WorkBench; Who&When and Who&When Pro.
+
+## Who would read it (searched 9 Dec 2026; abstracts only, to check)
+
+The frontier labs choose models; they do not choose the architecture of
+the thousands of multi-agent applications built on those models. The
+readers are the people who do, and those who advise or teach them.
+
+1. **Agent security and robustness researchers.** Already measure
+   safety against utility, each with its own metric: TAMAS (ACL 2026,
+   an Effective Robustness Score), HARP (harm spreading from one
+   compromised agent; a defence with utility and cost tradeoffs), PEAR,
+   and a study of whether symbolic guardrails over-constrain agents
+   (arXiv 2604.15579). Topology work (NetSafe; Shen et al., arXiv
+   2505.23352; "From Spark to Fire") finds denser connection spreads
+   errors and attacks faster. **None found treats access control or
+   object types as the guardrail.** That is the opening: structural
+   guardrails as dials, in one infrastructure.
+2. **Runtime verification and formal methods.** Active in 2026 on
+   single agents with tools: AgentSpec (ICSE 2026), Soteria, temporal
+   input/output logic monitors (NeurIPS 2026), MFOTL on AgentDojo.
+   Multi-agent systems, shared objects and "P or a warning" for
+   concurrent agents are mostly absent. Venues: RV, FMAS.
+3. **Practitioners and standards.** OWASP's Top 10 for Agentic
+   Applications (Dec 2025) names insecure inter-agent communication
+   (ASI07), cascading failures (ASI08) and privilege abuse in delegation
+   (ASI03); its suggested mitigations (typed contracts, schema
+   validation) are what DisSysLab's contracts are. NIST's AI Agent
+   Standards Initiative (Feb 2026) has multi-agent guidance still in
+   development. They need evidence of what each mitigation costs; a
+   tradeoff curve is that evidence.
+4. **Educators.** An AAAI 2026 paper notes that few courses combine
+   building agents with systematic safety evaluation; new agent courses
+   (UT Austin, CU Boulder, Georgia Tech) mention failures but not a
+   framework for guardrails. The course and DisSysLab are a SIGCSE or
+   ITiCSE paper on their own.
+
+Least likely readers: distributed-computing theory (PODC, DISC), unless
+the consensus-hierarchy result for LLM agents is sharp.
 
 ## Order of work
 
-1. Literature search (above).
-2. A note of 4-6 pages: the model, the access table, the conditional
-   theorem form, the cake room and Hugging Face, the detector.
-3. After the release, on a branch: relation checks in the member's
-   Python part, object-side guards, the detector; then the fault
-   injection experiment.
+1. Literature search: has the tradeoff been measured, and have
+   multi-LLM systems been framed as agents over typed objects with a
+   connectivity policy?
+2. A note of 4-6 pages: the model, the four settings, one tradeoff
+   curve (the cake room or the car dealer), the strict-end guarantee.
+3. On a branch, after 2.1.0: object types, the directory and
+   switchboard, relation checks; then the experiments.
 
 Unproven claims stay out of the course's homework until proved.
