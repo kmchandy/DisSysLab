@@ -234,6 +234,69 @@ reasoning; design by contract; recent guardrails for LLM agents;
 agent-to-agent and tool protocols with registries of agents;
 WorkBench; Who&When and Who&When Pro.
 
+## Literature search (9 Dec 2026)
+
+Six closest papers read in full text (the end of two only in summary);
+the rest from abstracts. **The pieces exist; the combination does not.**
+
+| Paper | What it does | What it lacks, for us |
+|---|---|---|
+| Hagag, Anderson, Schroeder de Witt, Scheffler, *Architecture Matters for Multi-Agent Security* (arXiv 2604.23459, Apr 2026) | measures security against benign accuracy across 13 architectures: star, chain, mesh; private vs shared memory; tools per agent. Attack success varies up to 3.8x at equal accuracy; "no single design is universally safer" | no guardrails tested; fixed graphs only; no object types; no formal guarantees |
+| Peters-Gill, ..., Schroeder de Witt, *Can CaMeLs Talk?* (arXiv 2610.05640, Oct 2026) | CaMeL's information flow extended to trees of agents; proves per-agent control-flow integrity does not compose; Multi-CaMeL: 0.0% attacks, utility cost falling with model capability | trees only (DAGs, peer-to-peer, asynchronous are future work); no shared objects; no concurrency |
+| Zhang et al., *PatchBoard* (arXiv 2605.29313, 2026) | a blackboard: workers propose JSON Patches; a kernel commits only schema-valid, authorized ones; per-role read/write paths, append-only paths, removes off, test-before-write (in effect CAS); **stricter structure raised task success** (ALFWorld 84.6% vs 30.8% LangGraph) | one JSON tree, not object types; no adversary; no proofs |
+| Wei, Xiong, *Access Control for Agentic AI: From Permissions to Effects* (arXiv 2611.40914, Nov 2026) | authority as task-scoped effects over five planes; five theorems (delegation attenuates; data cannot widen authority; atomic reservations keep shared limits under concurrency) | conceptual: "we do not yet measure" |
+| Khan, *Verified Detection and Prevention of Concurrency Anomalies in Multi-Agent LLM Systems* (arXiv 2606.17182, Jun 2026) | agents as concurrent processes on shared cells; TLA+ and Verus proofs of a chain of isolation levels; cost of prevention measured | correctness of state, not safety against attackers; assumes deterministic LLMs |
+| Safin et al., *Trust propagation and structural containment* (arXiv 2609.17648, CARS 2026) | a fixed LangGraph pipeline with signed, task-bound tokens and an allowlist the LLM never reads; unsafe actions 100% -> 0% | one pipeline, one model, 60 tasks |
+
+Also relevant: CaMeL (Debenedetti et al., arXiv 2503.18813) and FIDES
+(Costa, Köpf et al., arXiv 2505.23643), single-agent information flow;
+SEAgent (arXiv 2601.11893), mandatory access control with a multi-agent
+confused deputy; TAMAS (ACL 2026) and HARP (arXiv 2605.27489),
+adversarial multi-agent benchmarks with a safety/utility measure;
+NetSafe (arXiv 2410.15686) and Shen et al. (arXiv 2505.23352), denser
+topologies spread errors faster; blackboard LLM systems (arXiv
+2507.01701; Salemi et al., arXiv 2510.01285, NeurIPS 2026); Who&When
+(arXiv 2505.00212), Who&When Pro, BLADE (arXiv 2610.18780) for
+attribution; Schroeder de Witt et al., *Open Challenges in Multi-Agent
+Security* (arXiv 2505.02077): "security in multi-agent systems is
+non-compositional".
+
+**What is new here, stated against them:**
+1. A family of **object types** (append-only list, per-agent slots,
+   queue, CAS register, directory) as guardrails, compared with each
+   other. PatchBoard has one typed tree; nobody compares types.
+2. **Connectivity as a range**, from fixed arrows to a directory with a
+   policy. Architecture Matters varies three fixed graphs; Multi-CaMeL
+   stops at trees.
+3. **One infrastructure** in which these and content checks are
+   settings, measuring capability, attack success and cost together.
+4. **Guarantees at the strict end** for concurrent agents ("P or a
+   warning", UNITY), where the others prove properties of trees
+   (Multi-CaMeL), of authority (AGAC) or of isolation (Khan).
+5. A hypothesis PatchBoard's numbers suggest: **structure can raise
+   capability as well as safety**, so the "tradeoff" may not be one for
+   structural guardrails. Worth testing directly; it would be the
+   headline if it holds.
+
+**Risk:** Schroeder de Witt's group (Oxford, with CMU) wrote three of
+these and is moving in exactly this direction (architecture, then
+information flow across agents). Expect a related paper by spring; cite
+their work generously and say clearly what is different.
+
+## Venues (searched 9 Dec 2026; 2027 dates mostly projected from 2026)
+
+| Venue | Community | Expected deadline | Fit |
+|---|---|---|---|
+| **ACM CCS 2027**, second cycle | security | late April (2026: abstract 22 Apr, paper 29 Apr) | where Architecture Matters and CaMeL-style work goes; needs strong experiments and a threat model |
+| **NeurIPS 2027** (main, or Datasets and Benchmarks) | ML | about 14 May abstract, 21 May paper (projected) | infrastructure plus tradeoff curves across models; the AI agent community reads it |
+| ESORICS 2027, second cycle | security | about 21 April (projected) | a smaller CCS alternative on the same timeline |
+| COLM 2027 | language models | about end of March (2026: 31 March) | earlier than April; agent papers common |
+| RV 2027 | runtime verification | about end of May (2026: 31 May) | the formal half on its own (the lemma, "P or a warning") |
+| ACSAC 2027 | applied security | about 26 May (projected) | practitioner-facing security |
+
+Later, separately: the course and DisSysLab as an education paper
+(SIGCSE TS 2028, deadline usually August).
+
 ## Who would read it (searched 9 Dec 2026; abstracts only, to check)
 
 The frontier labs choose models; they do not choose the architecture of
