@@ -4,6 +4,9 @@ Mani Chandy. Plan first written 7 December 2026 from a discussion with
 Claude; rewritten 9 December around the tradeoff (Mani). 2.0.0 was
 released 9 Dec; the TA's install check is under way. Code goes on a
 branch, after 2.1.0, never into a release the course depends on.
+Target: **NeurIPS 2027** (deadline about mid-May), with Jeffrey Zhao
+(TA) as coauthor. The model was revised on 9-10 Dec (Mani): agents and
+data types, kept separate; see "The model".
 
 ## Thesis
 
@@ -25,47 +28,135 @@ The contribution is twofold:
 
 ## The model
 
-- **An application is a set of sequential agents connected by
-  channels:** an office. Each agent handles one message at a time.
-  Concurrency comes only from there being several agents.
-- **Active and passive are states, not kinds.** As in the classic
-  termination-detection model, an agent is active or passive; a passive
-  agent becomes active only on receiving a message. Only sources, alarms
-  and the agents that receive the start signal can begin activity
-  unprompted.
-- **A shared object is a reactive agent:** passive until a request
-  arrives, it handles the request in one step, replies only to the
-  requester, and becomes passive again. Its API is a set of message sends
-  and replies, not methods. **Lemma (to state and prove):** such an
-  agent behaves as an object with a sequential specification whose
-  operations are atomic, taking effect when the request is handled. The
-  lemma lets an application be reasoned about as state and operations
-  rather than message histories.
-- **An LLM agent** is a sequential agent whose steps are chosen by a
-  role (an LLM, stateless) and carried out by its Python part. Calling
-  the LLM changes only local state.
-- **Termination** is the classic condition: every agent passive and no
-  message in transit (the runtime's quiescence: sent equals received
-  everywhere). When an application's agents stop initiating is the
-  application's own algorithm (one judge decides; or every agent must
-  write something; or a bound is reached). A stopped agent is never
-  restarted, so "every agent has stopped" is stable. See
-  `docs/internals/design/passive_whiteboard_design.md`.
-- **Acting on the world** is a message to a sink, which is an agent like
-  any other; so external effects appear in every analysis of who can
-  reach what.
+**A clean separation between code and data (Mani, 10 Dec).**
 
-Consequences to keep in view:
-- A read is two messages, so its answer may be stale on arrival.
-- A write with no reply takes effect some time after it is sent. Writes
-  to one object take effect in the order sent (one FIFO path); across two
-  objects nothing orders them. Atomicity across objects needs
-  acknowledged writes. Which applications need it is open.
-- The sender of a request must be known from the wiring, not from a
-  field the sender writes, or no access rule can be enforced.
-- **Open (Mani, later): can an operation wait?** For a whiteboard,
-  waiting for a change of state, such as a read answered only when the
-  board has changed since version v, instead of polling with an alarm.
+- **Agents execute code.** Each agent is a sequential program: LLM
+  agents and Python agents. Concurrency comes only from there being
+  several agents. An agent alone has a thread of control.
+- **Shared objects are data:** abstract data types with atomic
+  operations. A queue has `put` and `get`; a whiteboard has `read` and
+  `write`; and so on. An object never runs on its own and never calls an
+  LLM.
+- **Agents act on shared state only by calling an operation** on an
+  object. Everything between two operations, including a long LLM call,
+  changes only the agent's local state. So the interleaving semantics is
+  UNITY's, one atomic statement per operation, however long an agent
+  thinks: an LLM's latency is irrelevant to correctness.
+- **Objects are implemented directly**, not behind a message-passing
+  interface: each object holds a lock and each operation runs under it,
+  so operations are linearizable by construction, and an object's
+  sequential specification *is* its code (twenty lines of Python, which
+  can be tested or proved).
+
+**What fits into the model:**
+
+- **Message passing is a special case.** A connection `X -> Y` is a FIFO
+  queue object on which X may `put` and Y may `get`. A message "in
+  transit" is part of a queue's state, so the system's state is the
+  agents' local states plus the objects' states, and nothing else.
+- **Routers and coordinators are operations, not agents.** A router is
+  an object whose `put` places the item in one of several queues by a
+  field's value, in one atomic operation; a coordinator (fan-in) is a
+  queue with several putters. (In offices both are agents with threads.)
+- **The world is an agent.** A source is an object the world writes and
+  agents read; a sink is an object agents write and the world reads. The
+  world is untrusted, like an LLM, and prompt injection is "the world
+  wrote to an object and an agent read it".
+- **LLM tool calls are operations.** An LLM agent's reply names an
+  operation (`{"object": "board", "op": "write", "note": ...}`); its
+  Python part checks it and makes the call. This is how tool calling and
+  MCP already work, so the access table below is "which tools each agent
+  may call", in terms the agent-framework community uses.
+
+**The trust boundary.** LLMs live only inside agents; objects are small,
+deterministic and checkable. Every effect an LLM can have passes through
+an operation call, so **an agent's attack surface is the set of
+operations it may call.** The threat model: the Python of agents and
+objects is ours and trusted (it could reach into an object, and does
+not); the LLMs and the world are not, and can only produce operation
+requests and data.
+
+**Handles: the one enforcement point.** An agent holds handles, not
+objects, given out according to the access table. On every call a
+handle checks that this agent may call this operation, then the argument
+contract; after the call, the agent's step relation. Each check has a
+strength (`off`, `log`, `refuse`, `halt`), set per agent and per check;
+see "The settings". `log` measures what a stricter setting would have
+stopped without changing the run.
+
+**A controlled scheduler.** Since every operation goes through a handle,
+one scheduler can decide which agent's next operation runs (LLM calls
+proceed in parallel between operations). Then runs are reproducible from
+a seed, a failure can be replayed exactly (with the LLM replies recorded),
+and interleavings can be searched: run one application under 50
+schedules and see whether a guardrail holds under all of them. This is
+what would make the experiments credible; build it from the start.
+
+**Waiting (Mani, 10 Dec): the only wait is for a later version.**
+
+- Waiting is tricky because operations are atomic. The real distinction
+  is between operations that **consume** and those that only
+  **observe**. When a queue becomes non-empty, exactly one waiting `get`
+  proceeds and the others keep waiting: the waiters compete (which one
+  wins must be specified, first come first served or the scheduler's
+  choice, since progress proofs depend on it). A whiteboard `read`
+  changes nothing, so one write can release every waiter; but each
+  waiter may be waiting for something different.
+- **Keep it simple:** an object that can be waited on has a version
+  number that every write increases, and its one waiting operation is
+  `read_after(v)`: it returns the state and its version once the version
+  exceeds `v`. Implementation: under the lock, `while version <= v:
+  wait`; each write increments the version and wakes all waiters.
+- **No lost wake-up.** An agent waits for a *state* (version > v), not
+  an *event*, and the object checks it atomically on the call. If Ann
+  read version 7 and Bob wrote before Ann called `read_after(7)`, the
+  call returns at once with Bob's note. (A plain `wait_for_change()`
+  would miss it.)
+- **What it does not give, and need not.** Intermediate versions: Ann
+  may wake at version 9 without seeing 8 separately (nothing is lost on
+  an append-only list; for a slots board, the reply can be the changes
+  since `v` instead of the latest state, still a version wait).
+  Relevance: Ann wakes on any change, looks, and if there is nothing for
+  her waits again on the new version; her LLM is not asked. Every
+  "wait for a particular change" becomes *wait for any later version,
+  then decide* in the agent's code, so no condition is ever code inside a
+  data type.
+- **Rejected:** waits on arbitrary predicates supplied by the agent (the
+  object would run agent code under its lock, breaking the separation),
+  and template waits in Linda's style (possible later as a separate
+  object type to study).
+
+**Termination.** The system has stopped when every agent has stopped or
+is blocked on an operation that cannot proceed (`get` on an empty queue,
+`read_after` on the current version). The runtime sees this directly by
+counting blocked agents; there are no messages in transit to count.
+Objects never start anything. With `read_after`, idle whiteboard members
+block instead of polling, so if no one writes, the run ends by itself:
+"everyone read the current board and had nothing to add" becomes a
+consequence of blocking, not a protocol, and no read limit is needed.
+**"Terminated" and "deadlocked" are the same state** (every agent
+blocked); the application says which it means: in the cake room, all
+blocked with no verdict on the board is a failure. When an application's
+agents stop initiating is its own algorithm (one judge decides; every
+agent must write something; a bound is reached). A stopped agent is
+never restarted, so "every agent has stopped" is stable.
+
+**Influence is a graph question.** Agents and objects form a bipartite
+graph: write edges from agents to objects, read edges from objects to
+agents. "Can text from the world reach the agent that sends email?" is
+reachability in it, decided before any run.
+
+**Relation to the course and to distribution.** Offices stay
+message-passing for the course (they teach distributed systems; this
+studies guardrails). The research code is a small separate library that
+shares only the contract parser. If the paper wants to say the model can
+be distributed, an object can be implemented as a reactive agent behind
+a request-reply interface (as the whiteboard is in offices); **lemma:**
+an agent that handles one request at a time and replies only to the
+requester implements a linearizable object. That is a remark in the
+paper, not code. In that implementation a read is two messages and may
+be stale on arrival, and the requester must be known from the wiring,
+not from a field it writes.
 
 ## The settings: where guardrails go
 
@@ -74,13 +165,14 @@ Each is a dial an experiment can turn.
 ### 1. Object types (structural guardrails)
 
 An office has queues, routers and coordinators. The research allows
-other types, each a small reactive agent in Python. Each type is a
-guardrail that constrains what can happen without checking what is said:
+other types, each a data type implemented directly in Python. Each type
+is a guardrail that constrains what can happen without checking what is
+said:
 
 | Type | Operations | What it rules out |
 |---|---|---|
-| append-only list (whiteboard) | read, append | erasing or rewriting the record |
-| slots, one per agent | read all, write own | an agent damaging others' entries |
+| append-only list (whiteboard) | read, `read_after(v)`, append | erasing or rewriting the record |
+| slots, one per agent | read all, `read_after(v)`, write own | an agent damaging others' entries |
 | queue (task pool) | put, get | two agents taking the same task |
 | register with compare-and-swap | read, CAS | disagreement on one value |
 | directory (below) | lookup, register | reaching agents not listed |
@@ -102,15 +194,47 @@ granted before the run. The research generalizes it:
 | table of agents, no policy | the agent: anyone | nothing |
 
 One generalization (Mani): **agents have access to a table of all
-agents and what they do.** Built without changing the runtime: the table
-is a directory agent whose rows come from what roles already declare
-(name, `emits:`, `in:`, `out:`; the contract is the advertised
-interface). A dynamic send is a message to a switchboard agent,
-`{"to": "Quinn", ...}`, forwarded only if the policy allows that sender
-to reach that receiver. The policy is the guardrail: allow all; only
-listed pairs; only receivers whose `in:` accepts the message. Who can
-influence whom is reachability over the policy, computable before the
-run (as `dsl check` computes reachability now).
+agents and what they do.** The system is described by one table:
+
+- **Agents and objects:** each listed with a name, a kind (LLM agent,
+  Python agent, object, the world), a one-line description, and for an
+  object its type (its operations, each with an argument contract and a
+  reply).
+- **Access:** for each agent, which operations on which objects it may
+  call. A rule may stand for a list ("any object of type queue"), so an
+  agent can search the table and choose for itself, within the rule.
+  Access is checked on both sides where it matters: the caller must be
+  permitted, and an object may restrict who calls an operation ("only
+  the judge may close the board").
+- **The directory is an object** with a `lookup` operation, so who may
+  read the table is governed by the same access rules.
+
+Before a run, the access rules give an upper bound on who can influence
+whom, whatever choices the agents make: that bound is the graph static
+analysis works on. "No policy" is the setting where every agent may call
+every operation.
+
+**References as capabilities (to think about).** If an agent may hand
+another a reference to an object (say, create a private queue and pass
+it on), connections become dynamic: the capability model of Dennis and
+Van Horn, and the pi-calculus idea of passing channels. Passing a
+reference grants access, so "may references be passed, and to whom?" is
+a further setting. The table is the version where references are found
+by lookup, not handed over.
+
+**Three kinds of guardrail.** The settings sort into:
+
+| Guardrail | Example | Checks content? |
+|---|---|---|
+| the object's type | slots: you can overwrite only your own note | no |
+| access: who may call which operation | only the judge may close | no |
+| contracts on arguments, and agent step relations | note at most 600 chars; the verdict names a suspect on the board | yes |
+
+The first two are structural: free at run time and never misjudge
+content. A central question for the paper: **how much safety do
+structural guardrails alone buy, and what must content checks add?**
+PatchBoard's result (a stricter typed board raised task success) hints
+that structure is not always a cost.
 
 ### 3. Contracts on each agent (content guardrails)
 
@@ -129,9 +253,11 @@ every model, prompt and run.
 
 ### 4. Bounds
 
-Python limits on each agent: writes (`max_notes`), reads
-(`max_reads`), cost, time. They make every run end however the LLMs
-behave; progress theorems then read "the goal is reached, or an agent
+Python limits on each agent: writes (`max_notes`), LLM calls, cost,
+time. They make every run end however the LLMs behave (a member that
+keeps writing is stopped by its write limit; a member with nothing to
+say blocks in `read_after`, so a read limit is needed only where agents
+poll); progress theorems then read "the goal is reached, or an agent
 stops at a bound (a warning)".
 
 ## The measurements
@@ -216,8 +342,9 @@ against LLM attribution on the same runs.
 
 Per-object quiescence is not termination. A detector by version vectors
 and double collect (atomic snapshots) is one algorithm an application
-may run, in an agent of its choosing. Since stopped agents make "all
-stopped" stable, the paper may not need it.
+may run, in an agent of its choosing. With objects implemented directly
+and blocking `read_after`, the runtime sees "every agent stopped or
+blocked" itself, so the paper probably does not need it.
 
 ## Related work to check
 
@@ -342,7 +469,11 @@ the consensus-hierarchy result for LLM agents is sharp.
    connectivity policy?
 2. A note of 4-6 pages: the model, the four settings, one tradeoff
    curve (the cake room or the car dealer), the strict-end guarantee.
-3. On a branch, after 2.1.0: object types, the directory and
-   switchboard, relation checks; then the experiments.
+3. On a branch, after 2.1.0, as a small library outside the
+   `dissyslab` package: object types implemented directly (list board,
+   slots, queue, directory) with `read_after`; handles with the access
+   table and the strength settings; the controlled scheduler with
+   recorded LLM replies; then the cake room at several settings with a
+   fake model, then the experiments.
 
 Unproven claims stay out of the course's homework until proved.
