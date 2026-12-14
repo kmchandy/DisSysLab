@@ -630,6 +630,7 @@ def test_lab1_step_3_explains_the_note_dsl_check_prints():
 
 
 def test_lab1_handout_files_build_run_and_can_be_finished(tmp_path, model):
+    from importlib.util import cache_from_source
     import subprocess
     from dissyslab.office.check import check_office
     files = handout_files()
@@ -655,6 +656,9 @@ def test_lab1_handout_files_build_run_and_can_be_finished(tmp_path, model):
     text = guard.read_text(encoding="utf-8")
     start, end = text.index("def why_refused"), text.index("\n\n\ndef step")
     guard.write_text(text[:start] + handout_solution().rstrip("\n") + text[end:], encoding="utf-8")
+    # With CRLF line endings the starter and solution have the same byte size.
+    # If written in the same second, Python can reuse the starter's bytecode.
+    Path(cache_from_source(str(guard))).unlink(missing_ok=True)
     done = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"],
                           cwd=office / "roles", capture_output=True, text=True)
     assert "3 passed" in done.stdout, done.stdout
