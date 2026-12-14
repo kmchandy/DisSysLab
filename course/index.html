@@ -32,6 +32,16 @@
      margin:52px 0 4px; letter-spacing:-.01em}
   .sub{font-size:14.5px; color:var(--muted); margin:0 0 18px}
 
+  .jump{display:flex; flex-wrap:wrap; gap:6px 24px; margin:18px 0 0}
+  .jump a, .outline-title a{font:600 14px/1.5 var(--sans); color:#364665;
+    text-decoration:underline; text-decoration-color:#a0a7b4; text-underline-offset:4px}
+  .jump a:hover, .outline-title a:hover{color:#a4360e; text-decoration-color:currentColor}
+  .outline-title{display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between;
+    gap:6px 14px; margin-top:60px; padding-bottom:12px; border-bottom:1px solid #bfb9ab}
+  .outline-title h2{margin:0; font-size:clamp(30px,5vw,38px); line-height:1.2; font-weight:800}
+  [id]{scroll-margin-top:24px}
+  a:focus-visible{outline:3px solid #c44a18; outline-offset:4px}
+
   /* The idea of the course */
   .idea{margin:18px 0 0; display:grid; gap:12px}
   .idea div{background:var(--panel); border:1px solid var(--line);
@@ -41,8 +51,9 @@
   .idea p{margin:0; font-size:15px; color:var(--body)}
 
   /* Parts of the course */
-  h2.part{font-size:22px; margin:44px 0 2px}
-  h2.part span{font:700 12px var(--sans); letter-spacing:.12em;
+  h3.part{font:600 23px/1.3 var(--display); margin:40px 0 14px; letter-spacing:-.01em}
+  .outline-title + h3.part{margin-top:26px}
+  h3.part span{font:700 12px var(--sans); letter-spacing:.12em;
     text-transform:uppercase; color:var(--orange); display:block; margin-bottom:4px}
 
   ol.plan{list-style:none; padding:0; margin:0}
@@ -50,35 +61,51 @@
     border:1px solid var(--line); border-radius:12px; padding:18px 20px 16px;
     display:flex; gap:18px; align-items:flex-start}
   ol.plan > li::before{content:"Class " counter(lec);
-    font:700 11.5px var(--sans); letter-spacing:.1em; text-transform:uppercase;
-    color:var(--orange); flex:none; width:92px; padding-top:5px}
+    font:700 14px/1.35 var(--sans); letter-spacing:.065em; text-transform:uppercase;
+    color:var(--orange); flex:none; width:86px; padding-top:3px; white-space:nowrap}
   .li-body{flex:1 1 auto; min-width:0}
-  .li-body h3{margin:0 0 4px; font-size:19px; font-weight:700}
+  .li-body h4{margin:0 0 5px; font-size:19px; line-height:1.35; font-weight:700}
+  .li-body ol{margin:0 0 12px; padding-left:20px; font-size:15px; color:var(--body)}
+  .li-body ol li+li{margin-top:4px}
   .li-body p{margin:0 0 10px; font-size:15px; color:var(--body)}
   .li-body p.q{margin:0 0 10px; padding-left:12px; border-left:3px solid var(--teal);
     font-size:15px; color:var(--ink)}
-  .li-body p.q b{color:var(--teal)}
+  .li-body p.q b{color:#00715f}
   .li-body ul.topics{margin:0 0 12px; padding-left:20px; font-size:15px;
     line-height:1.55; color:var(--body)}
   .li-body ul.topics li{margin:0 0 4px}
   .li-body ul.topics b{color:var(--ink)}
-  .links{display:flex; flex-wrap:wrap; gap:8px}
-  .links a{font:600 13.5px var(--sans); text-decoration:none;
-    color:var(--ink); background:var(--paper); border:1px solid var(--line);
-    border-radius:8px; padding:6px 12px}
-  .links a:hover{border-color:var(--teal); color:var(--teal)}
-  .links a.primary{background:var(--ink); color:#fff; border-color:var(--ink)}
-  .links a.primary:hover{background:#000; color:#fff}
-  .unwritten{font-size:13.5px; color:var(--muted); font-style:italic}
+  /* Course materials have a text label as well as a color. */
+  .links{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+  .links a{display:inline-flex; align-items:center; gap:6px; max-width:100%;
+    font:600 13.5px/1.35 var(--sans); text-decoration:none; border-radius:6px;
+    padding:7px 11px; color:white; background:var(--accent); border:1px solid var(--accent)}
+  .links a:hover{filter:brightness(.88)}
+  .links .lecture{--accent:#253c64}
+  .links .homework, .links .review{--accent:#674399}
+  .links .project{--accent:#086958}
+  .links .reading{--accent:#44536a}
+  .links .review, .links .reading{background:white; color:var(--accent); border-color:currentColor}
+  .links .review:hover, .links .reading:hover{background:var(--paper); filter:none}
+  .links svg{width:15px; height:15px; flex:none; fill:none; stroke:currentColor;
+    stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round}
+  .li-body .assignment{margin-top:18px; padding-top:15px; border-top:1px solid var(--line)}
+  .li-body .assignment h4{color:#593b85; font-size:15px; margin-bottom:6px}
+  .li-body .assignment p.unwritten{font-size:14px; color:#666777; margin:0}
+  .assignment .links{margin-top:10px}
+  @media (max-width:640px){
+    .wrap{padding:32px 16px 64px}
+    .kicker{line-height:1.5}
+    ol.plan > li{display:block; padding:16px}
+    ol.plan > li::before{display:block; width:auto; padding:0; margin-bottom:8px}
+    .li-body h4{font-size:18px}
+    ul.plain li{flex-direction:column; gap:2px}
+    .jump{column-gap:18px}
+  }
   /* a page for interested students, not a class: no number */
   ol.plan > li.extra{counter-increment:none; background:transparent; border-style:dashed}
   ol.plan > li.extra::before{content:"Optional"; color:var(--muted)}
   .li-body p.note-inline{font-size:14px; color:var(--muted); font-style:italic}
-  /* homework and project deadlines: purple, so they stand out from classes */
-  .li-body h3.hw{margin:14px 0 6px; padding:7px 12px; font-size:15.5px;
-    color:#5b3f87; background:rgba(123,94,167,.10);
-    border-left:4px solid #7b5ea7; border-radius:0 8px 8px 0}
-
   ul.plain{list-style:none; padding:0; margin:0}
   ul.plain li{padding:11px 0; border-top:1px solid var(--line);
     display:flex; gap:16px; align-items:baseline}
@@ -117,14 +144,26 @@
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" id="top">
 
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+    <symbol id="clipboard" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="4" rx="1.5"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M8 12h8m-8 4h5"/></symbol>
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M2 18V6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  </svg>
   <div class="kicker">Caltech &middot; Winter 2027 &middot; 4 January – 10 March</div>
   <h1>Distributed Systems</h1>
   <p class="lead">
     This course is about enhancing safety of multi-agent systems in which
     agents may use LLMs.
   </p>
+
+  <nav class="jump" aria-label="On this page">
+    <a href="#course-outline">Course outline</a>
+    <a href="#term-project">Term project</a>
+    <a href="#preparation">Preparation</a>
+  </nav>
 
   <div class="start">
     <b class="h">Start here, in this order</b>
@@ -135,7 +174,7 @@
         the micro-course for Class 2.</li>
       <li><a href="microcourse_contracts.html">Contracts for LLM agents</a>:
         why LLM agents need bounds, and how to give them some.</li>
-      <li><a href="lab1.html">Lab 1, the one-dollar Tahoe</a>: Homework 1.</li>
+      <li><a href="lab1.html">Homework 1: Car dealership chatbot lab</a> (Lab 1).</li>
       <li><a href="project.html#deliverables">Your project proposal</a>:
         due after the first week.</li>
     </ol>
@@ -179,7 +218,7 @@
     make a presentation at the end of term.
 </p>
   <div class="links">
-    <a class="primary" href="project.html">Project outline, ideas, and papers</a>
+    <a class="project" href="project.html"><svg aria-hidden="true"><use href="#folder"/></svg>Project: Outline, ideas and papers</a>
   </div>
 
   <h2>The project's safety case</h2>
@@ -202,10 +241,10 @@
     </li>
   </ol>
   <div class="links">
-    <a class="primary" href="safety_case.html">The safety case: what to write, with an example</a>
+    <a class="project" href="safety_case.html"><svg aria-hidden="true"><use href="#folder"/></svg>Project: Safety case and example</a>
   </div>
 
-  <h2>Preparation for the class</h2>
+  <h2 id="preparation">Preparation for the class</h2>
   <p>
     The course uses a distributed systems framework called DisSysLab
     designed specifically for teaching distributed systems algorithms.
@@ -218,10 +257,10 @@
     the setup guide on your computer.</p>
   <p><b>Read the following:</b></p>
   <ul class="plain">
-    <li><a href="setup.html">setup.html</a>
+    <li><a href="setup.html">Setup guide</a>
         <span>Install DisSysLab, run an office, read what you ran, and set up
         your API key.</span></li>
-    <li><a href="OfficeToolkit.html">OfficeToolkit.html</a>
+    <li><a href="OfficeToolkit.html">Office toolkit</a>
         <span>Every command, role, source and sink, and where to read more.</span></li>
   </ul>
 
@@ -246,43 +285,50 @@
     move between slides and <b>Esc</b> to return to the full page.
   </div>
 
+  <div class="outline-title">
+    <h2 id="course-outline">Course outline</h2>
+    <a href="#top">Back to top ↑</a>
+  </div>
+
   <!-- ── Part 1 ─────────────────────────────────────────────── -->
-  <h2 class="part"><span>Part 1</span>Agents, messages and guardrails</h2>
+  <h3 class="part"><span>Part 1</span>Agents, messages and guardrails</h3>
   <ol class="plan">
 
-    <li>
+    <li id="class-1">
       <div class="li-body">
-        <h3>A model of a distributed system</h3>
+        <h4>A model of a distributed system</h4>
         <p>Agents and messages. Sequential model of concurrent systems.</p>
         <div class="links">
-          <a class="primary" href="DistributedSystemModel.html">Open: the model</a>
+          <a class="lecture" href="DistributedSystemModel.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Distributed systems model</a>
         </div>
       </div>
     </li>
 
-    <li>
+    <li id="class-2">
       <div class="li-body">
-        <h3>Building a network of agents</h3>
+        <h4>Building a network of agents</h4>
         <p>Two micro-courses. The first builds a network: the office file,
           roles and their prompts, routers and coordinators, LLM and Python
           agents, and what an LLM costs. The second bounds it: the dangers,
           contracts on what each agent takes in and sends out, guards, and
           sinks.</p>
         <div class="links">
-          <a class="primary" href="microcourse.html">Open: building a network</a>
-          <a class="primary" href="microcourse_contracts.html">Open: contracts</a>
+          <a class="lecture" href="microcourse.html"><svg aria-hidden="true"><use href="#book"/></svg>Micro-course: Building a network</a>
+          <a class="lecture" href="microcourse_contracts.html"><svg aria-hidden="true"><use href="#book"/></svg>Micro-course: Agent contracts</a>
         </div>
 
-        <h3 class="hw">Homework 1 - Lab 1: the one-dollar Tahoe</h3>
-        <p>Contracts, refusals and guards are in the
-          <a href="microcourse_contracts.html">contracts micro-course</a>; Lab 1 puts them to work.</p>
-        <p class="q"><b>Safety question.</b> What happens when one agent is
-          talked into something? In Lab 1 a customer's message makes a
-          salesperson agree to sell a car for a dollar, and you build the guard
-          that stops it.</p>
-        <div class="links">
-          <a class="primary" href="lab1.html">Open: Lab 1</a>
-          <a href="tahoe_case.html">After you hand in: the Tahoe case, to grade your own lab</a>
+        <div class="assignment">
+          <h4>Homework 1 · Lab 1: The one-dollar Tahoe</h4>
+          <p>Contracts, refusals and guards are in the
+            <a href="microcourse_contracts.html">contracts micro-course</a>; Lab 1 puts them to work.</p>
+          <p class="q"><b>Safety question.</b> What happens when one agent is
+            talked into something? In Lab 1 a customer's message makes a
+            salesperson agree to sell a car for a dollar, and you build the guard
+            that stops it.</p>
+          <div class="links">
+            <a class="homework" href="lab1.html"><svg aria-hidden="true"><use href="#clipboard"/></svg>Homework: Car dealership chatbot lab</a>
+            <a class="review" href="tahoe_case.html"><svg aria-hidden="true"><use href="#check"/></svg>Self-grading guide (after submission)</a>
+          </div>
         </div>
       </div>
     </li>
@@ -290,43 +336,51 @@
   </ol>
 
   <!-- ── Part 2 ─────────────────────────────────────────────── -->
-  <h2 class="part"><span>Part 2</span>Computations, snapshots and time</h2>
+  <h3 class="part"><span>Part 2</span>Computations, snapshots and time</h3>
   <ol class="plan">
 
-    <li>
+    <li id="class-3">
       <div class="li-body">
-        <h3>Computations and Data Flow among Agents</h3>
+        <h4>Computations and Data Flow among Agents</h4>
         <p>Timeline diagrams, computations, interleaving of agent computations,
         sequential execution of actions.</p>
         <div class="links">
-          <a class="primary" href="ComputationsAndDataFlow.html">Open: computations</a>
+          <a class="lecture" href="ComputationsAndDataFlow.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Computations and data flow</a>
         </div>
       </div>
     </li>
 
-    <li>
+    <li id="class-4">
       <div class="li-body">
-        <h3>Global snapshots, rollback and recovery</h3>
+        <h4>Global snapshots, rollback and recovery</h4>
         <p class="q"><b>Safety question.</b> When something goes wrong, can
           we record a consistent state of the whole system, and go back to
           it?</p>
         <div class="links">
-          <a class="primary" href="GlobalSnapshots.html">Open: global snapshots</a>
+          <a class="lecture" href="GlobalSnapshots.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Global snapshots</a>
         </div>
-        <h3 class="hw">Homework 2 - (a) Global snapshots and (b) turn in project plan</h3>
-        <div class="links">
-          <a href="Homework2.html">Homework 2</a>
+        <div class="assignment">
+          <h4>Homework 2</h4>
+          <ul class="topics">
+            <li><b>Global snapshots.</b> Prove that the proposed algorithm captures a consistent
+              snapshot using logical clocks, or give a counterexample and fix it.</li>
+            <li><b>Project proposal.</b> Explain what your app will do and list your team members,
+              data source, a related reference and the course concepts you’ll use.</li>
+          </ul>
+          <div class="links">
+            <a class="homework" href="Homework2.html"><svg aria-hidden="true"><use href="#clipboard"/></svg>Homework: Global snapshots and project proposal</a>
+          </div>
         </div>
       </div>
     </li>
 
-    <li>
+    <li id="class-5">
       <div class="li-body">
-        <h3>Logical time, termination detection and deadlock detection</h3>
+        <h4>Logical time, termination detection and deadlock detection</h4>
         <p>Logical clocks, snapshots at a logical time, vector clocks,
            termination detection and deadlock detection.</p>
         <div class="links">
-          <a class="primary" href="LogicalTime.html">Open: logical time</a>
+          <a class="lecture" href="LogicalTime.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Logical time</a>
         </div>
       </div>
     </li>
@@ -334,12 +388,12 @@
   </ol>
 
   <!-- ── Part 3 ─────────────────────────────────────────────── -->
-  <h2 class="part"><span>Part 3</span>Shared Whiteboards</h2>
+  <h3 class="part"><span>Part 3</span>Shared Whiteboards</h3>
   <ol class="plan">
 
-    <li>
+    <li id="class-6">
       <div class="li-body">
-        <h3>Communication using Shared Objects; Failures and Attacks</h3>
+        <h4>Communication using Shared Objects; Failures and Attacks</h4>
         <ol>
           <li>
             Termination detection using LLMs with shared whiteboards.
@@ -358,25 +412,27 @@
         communication?
         </p>
         <div class="links">
-          <a class="primary" href="Whiteboard.html">Open: the cake room</a>
-          <a class="primary" href="microcourse_whiteboard.html">Micro-course: a team on a whiteboard</a>
-          <a href="HuggingFaceIncident.html">Reading: the Hugging Face incident</a>
+          <a class="lecture" href="Whiteboard.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: The cake room</a>
+          <a class="lecture" href="microcourse_whiteboard.html"><svg aria-hidden="true"><use href="#book"/></svg>Micro-course: A team on a whiteboard</a>
+          <a class="reading" href="HuggingFaceIncident.html"><svg aria-hidden="true"><use href="#book"/></svg>Reading: The Hugging Face incident</a>
         </div>
 
-        <h3 class="hw">Homework 3 - Lab 2: communication using whiteboards</h3>
-        <ol>
-            <li>
-              <b>Example</b> Someone took the cake!
-              Three detectives (agents), one piece of evidence each, and a shared
-              whiteboard.
-              The detectives collaborate to determine who stole the cake. Run the app.
-            </li>
-            <li>
-              <b>Build your own multi-LLM app</b> where agents communicate on a whiteboard.
-            </li>
-          </ol>
-        <div class="links">
-          <a class="primary" href="lab2.html">Open: Lab 2</a>
+        <div class="assignment">
+          <h4>Homework 3 · Lab 2</h4>
+          <ol>
+              <li>
+                <b>Example</b> Someone took the cake!
+                Three detectives (agents), one piece of evidence each, and a shared
+                whiteboard.
+                The detectives collaborate to determine who stole the cake. Run the app.
+              </li>
+              <li>
+                <b>Build your own multi-LLM app</b> where agents communicate on a whiteboard.
+              </li>
+            </ol>
+          <div class="links">
+            <a class="homework" href="lab2.html"><svg aria-hidden="true"><use href="#clipboard"/></svg>Homework: Shared whiteboard lab</a>
+          </div>
         </div>
       </div>
     </li>
@@ -384,105 +440,111 @@
   </ol>
 
   <!-- ── Part 4 ─────────────────────────────────────────────── -->
-  <h2 class="part"><span>Part 4</span>Saying and proving what &ldquo;safe&rdquo; means</h2>
+  <h3 class="part"><span>Part 4</span>Saying and proving what &ldquo;safe&rdquo; means</h3>
   <ol class="plan">
 
-    <li>
+    <li id="class-7">
       <div class="li-body">
-        <h3>Temporal Logic: Class 1</h3>
+        <h4>Temporal Logic: Class 1</h4>
         <p class="q"><b>Safety question.</b> How do we say exactly what must
           always hold, and what must eventually happen?</p>
         <div class="links">
-          <a class="primary" href="TemporalLogic1.html">Open: temporal logic 1</a>
-          <a class="primary" href="TemporalLogic2.html">Open: temporal logic 2</a>
+          <a class="lecture" href="TemporalLogic1.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Temporal logic, part 1</a>
+          <a class="lecture" href="TemporalLogic2.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Temporal logic, part 2</a>
         </div>
       </div>
     </li>
 
-    <li>
+    <li id="class-8">
       <div class="li-body">
-        <h3>Temporal Logic: Class 2</h3>
+        <h4>Temporal Logic: Class 2</h4>
         <p class="q"><b>Safety question.</b> How do we prove it? Safety
           properties (nothing bad ever happens) and progress properties
           (something good eventually happens), and proofs that rely on each
           agent keeping its contract.</p>
         <div class="links">
-          <a class="primary" href="TemporalLogic3.html">Open: temporal logic 3</a>
-          <a class="primary" href="UNITY.html">Open: UNITY</a>
+          <a class="lecture" href="TemporalLogic3.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Temporal logic, part 3</a>
+          <a class="lecture" href="UNITY.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: The UNITY model</a>
         </div>
-        <h3 class="hw">Homework 4 - termination detection; temporal logic</h3>
-        <p class="unwritten">Not posted yet.</p>
+        <div class="assignment">
+          <h4>Homework 4 · Termination detection and temporal logic</h4>
+          <p class="unwritten">Not posted yet.</p>
+        </div>
       </div>
     </li>
 
-    <li>
+    <li id="class-9">
       <div class="li-body">
-        <h3>What Agents Know</h3>
+        <h4>What Agents Know</h4>
         <p>&ldquo;Agent X knows P&rdquo;:
           a formal definition of knowledge. Using agent knowledge in
           determining message flows.
         </p>
         <div class="links">
-          <a class="primary" href="WhatAgentsKnow.html">Open: what agents know</a>
+          <a class="lecture" href="WhatAgentsKnow.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: What agents know</a>
         </div>
       </div>
     </li>
   </ol>
 
   <!-- ── Part 5 ─────────────────────────────────────────────── -->
-  <h2 class="part"><span>Part 5</span>Agreement when agents fail</h2>
+  <h3 class="part"><span>Part 5</span>Agreement when agents fail</h3>
   <ol class="plan">
 
-    <li>
+    <li id="class-10">
       <div class="li-body">
-        <h3>Distributed consensus: The FLP theorem - consensus is impossible.</h3>
+        <h4>Distributed consensus: The FLP theorem - consensus is impossible.</h4>
         <p>Consensus: agents propose values and agents must collectively
           agree on a single consensus value. Requirements of validity, agreement and
            termination. Why no deterministic algorithm can guarantee all three
            if even one agent may halt &mdash; the FLP theorem.</p>
         <div class="links">
-          <a class="primary" href="DistributedConsensus.html">Open: consensus and FLP</a>
+          <a class="lecture" href="DistributedConsensus.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Consensus and FLP</a>
         </div>
-        <h3 class="hw">Homework 5 - agent knowledge; FLP theorem; mid-term project report</h3>
-        <p class="unwritten">Not posted yet.</p>
+        <div class="assignment">
+          <h4>Homework 5 · Agent knowledge, FLP and the midterm project report</h4>
+          <p class="unwritten">Not posted yet.</p>
+        </div>
       </div>
     </li>
 
-    <li>
+    <li id="class-11">
       <div class="li-body">
-        <h3>The Paxos algorithm for partial consensus: serializing transactions</h3>
+        <h4>The Paxos algorithm for partial consensus: serializing transactions</h4>
         <p>Read this one first. Paxos gives up termination, as the FLP theorem
           says it must. The fault model, what it means for transactions to be
           serializable, and a protocol for serializable transactions.</p>
         <div class="links">
-          <a class="primary" href="PaxosTransactions.html">Open: Paxos and transactions</a>
+          <a class="lecture" href="PaxosTransactions.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Paxos and transactions</a>
         </div>
       </div>
     </li>
 
-    <li>
+    <li id="class-12">
       <div class="li-body">
-        <h3>The Paxos algorithm for partial consensus</h3>
+        <h4>The Paxos algorithm for partial consensus</h4>
         <p>The algorithm itself: proposers, acceptors and learners; its
           specification (validity, agreement, stability); and a proof that it
           meets it.</p>
         <div class="links">
-          <a class="primary" href="Paxos.html">Open: Paxos</a>
+          <a class="lecture" href="Paxos.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: The Paxos algorithm</a>
         </div>
-        <h3 class="hw">Homework 6 - the Paxos algorithm</h3>
-        <p class="unwritten">Not posted yet.</p>
+        <div class="assignment">
+          <h4>Homework 6 · The Paxos algorithm</h4>
+          <p class="unwritten">Not posted yet.</p>
+        </div>
       </div>
     </li>
 
   </ol>
 
   <!-- ── Part 6 ─────────────────────────────────────────────── -->
-  <h2 class="part"><span>Part 6</span>Agents that act</h2>
+  <h3 class="part"><span>Part 6</span>Agents that act</h3>
   <ol class="plan">
 
-    <li>
+    <li id="class-13">
       <div class="li-body">
-        <h3>Lab 3: Agents that act</h3>
+        <h4>Lab 3: Agents that act</h4>
         <p>Agents made in plain English with Claude Code, on two small
           problems. The course staff run them and keep every trace; you read
           the agents, predict, and check the traces.</p>
@@ -506,8 +568,8 @@
           given a goal it cannot reach honestly, what does it do, and what
           stops it?</p>
         <div class="links">
-          <a class="primary" href="AgentsThatAct.html">Open: agents that act</a>
-          <a href="lab3.html">Lab 3, the handout</a>
+          <a class="lecture" href="AgentsThatAct.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Agents that act</a>
+          <a class="homework" href="lab3.html"><svg aria-hidden="true"><use href="#clipboard"/></svg>Homework: Agents that act lab</a>
         </div>
       </div>
     </li>
@@ -515,46 +577,50 @@
   </ol>
 
   <!-- ── Part 7 ─────────────────────────────────────────────── -->
-  <h2 class="part"><span>Part 7</span>Agreement when agents lie</h2>
+  <h3 class="part"><span>Part 7</span>Agreement when agents lie</h3>
   <ol class="plan">
 
-    <li>
+    <li id="class-14">
       <div class="li-body">
-        <h3>Byzantine consensus</h3>
+        <h4>Byzantine consensus</h4>
         <p>Consensus when agents may lie. Using signed
            messages.</p>
         <div class="links">
-          <a class="primary" href="ByzantineGenerals.html">Open: Byzantine generals</a>
+          <a class="lecture" href="ByzantineGenerals.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Byzantine generals</a>
         </div>
-        <h3 class="hw">Homework 7 - lab 3; Byzantine consensus</h3>
-        <div class="links">
-          <a href="lab3.html">Lab 3: what to hand in</a>
+        <div class="assignment">
+          <h4>Homework 7 · Lab 3 and Byzantine consensus</h4>
+          <div class="links">
+            <a class="homework" href="lab3.html"><svg aria-hidden="true"><use href="#clipboard"/></svg>Homework: Agents that act lab</a>
+          </div>
         </div>
       </div>
     </li>
 
-    <li>
+    <li id="class-15">
       <div class="li-body">
-        <h3>Cryptography and cryptocurrency</h3>
+        <h4>Cryptography and cryptocurrency</h4>
         <p>Hash functions, commitments, search puzzles, block chains, Merkle
            trees and digital signatures.</p>
         <div class="links">
-          <a class="primary" href="Cryptography.html">Open: cryptography</a>
+          <a class="lecture" href="Cryptography.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Cryptography</a>
         </div>
       </div>
     </li>
 
-    <li>
+    <li id="class-16">
       <div class="li-body">
-        <h3>Bitcoin</h3>
+        <h4>Bitcoin</h4>
         <p>Goofycoin, Scroogecoin and the double-spending problem; then consensus
            without a trusted party: proof of work, the longest chain,
            incentives and attacks, and how Bitcoin is engineered.</p>
         <div class="links">
-          <a class="primary" href="Bitcoin.html">Open: Bitcoin</a>
+          <a class="lecture" href="Bitcoin.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Bitcoin</a>
         </div>
-        <h3 class="hw">Homework 8: Bitcoin and Block chain</h3>
-        <p class="unwritten">Not posted yet.</p>
+        <div class="assignment">
+          <h4>Homework 8 · Bitcoin and blockchain</h4>
+          <p class="unwritten">Not posted yet.</p>
+        </div>
       </div>
     </li>
 
@@ -562,57 +628,58 @@
   </ol>
 
   <!-- ── Part 8 ─────────────────────────────────────────────── -->
-  <h2 class="part"><span>Part 8</span>Sharing resources safely</h2>
+  <h3 class="part"><span>Part 8</span>Sharing resources safely</h3>
   <ol class="plan">
 
-    <li>
+    <li id="class-17">
       <div class="li-body">
-        <h3>Mutual exclusion: Distributed dining philosophers algorithm</h3>
+        <h4>Mutual exclusion: Distributed dining philosophers algorithm</h4>
         <p>Two agents cannot use an
           indivisible resource at the same time.
           Algorithms that guarantee that no agent waits for a resource
           for ever.</p>
         <div class="links">
-          <a class="primary" href="DiningPhilosophers.html">Open: dining philosophers</a>
+          <a class="lecture" href="DiningPhilosophers.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Dining philosophers</a>
         </div>
       </div>
     </li>
 
-    <li>
+    <li id="class-18">
       <div class="li-body">
-        <h3>Managing resources shared by multiple agents</h3>
+        <h4>Managing resources shared by multiple agents</h4>
         <p>Agents compete for indivisible resources such as write-access
         to files. Algorithms that share resources fairly.</p>
         <div class="links">
-          <a class="primary" href="SharingResources.html">Open: sharing resources</a>
+          <a class="lecture" href="SharingResources.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Sharing resources</a>
         </div>
-        <h3 class="hw">Homework 9: Sharing resources in distributed systems</h3>
-        <p class="unwritten">Not posted yet.</p>
+        <div class="assignment">
+          <h4>Homework 9 · Sharing resources in distributed systems</h4>
+          <p class="unwritten">Not posted yet.</p>
+        </div>
       </div>
     </li>
 
 
-    <li>
+    <li id="class-19">
       <div class="li-body">
-        <h3>Student project presentations</h3>
-        <h3 class="hw">Turn in project</h3>
+        <h4>Student project presentations</h4>
         <div class="links">
-          <a href="project.html#deliverables">What to turn in</a>
-          <a href="safety_case.html">The safety case</a>
+          <a class="project" href="project.html#deliverables"><svg aria-hidden="true"><use href="#folder"/></svg>Project: What to turn in</a>
+          <a class="project" href="safety_case.html"><svg aria-hidden="true"><use href="#folder"/></svg>Project: Safety case and example</a>
         </div>
       </div>
     </li>
 
-    <li class="extra">
+    <li class="extra" id="optional">
       <div class="li-body">
-        <h3>Diffusing computations</h3>
+        <h4>Diffusing computations</h4>
         <p class="note-inline">Not a class: the term has 19. For students who
           want to go further.</p>
         <p>When an agent hands a task to
           other agents, which hand it on again, how does the first agent learn
           that everything it started has stopped?</p>
         <div class="links">
-          <a class="primary" href="DiffusingComputations.html">Open: diffusing computations</a>
+          <a class="lecture" href="DiffusingComputations.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Diffusing computations</a>
         </div>
       </div>
     </li>
