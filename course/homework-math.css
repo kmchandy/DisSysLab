@@ -1,0 +1,9 @@
+/* Use native HTML so formulas also work offline and in print. */
+var, .math {
+  font-family: "Cambria Math", "STIX Two Text", "Times New Roman", serif;
+  color: var(--ink, inherit);
+  font-variant-numeric: lining-nums;
+}
+var { font-style: italic; }
+.math { white-space: nowrap; font-style: normal; }
+.math sub, .math sup { font-size: 75%; line-height: 0; font-style: normal; }
