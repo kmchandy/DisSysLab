@@ -17,6 +17,17 @@ The measure of success, against which everything is prioritised:
 
 The course runs 4 January – 10 March 2027.
 
+## Writing homework pages
+
+Follow `course/Homework2.html` for notation. Link `homework-math.css` after
+the page styles. Use `<var>T</var>` for variables and group short expressions
+in `<span class="math">`. For example, write a snapshot as
+`<span class="math"><var>S</var><sub>snap</sub>[<var>t</var>]</span>`.
+Use `<sup>` for exponents, true primes (′), and `&lt;` for less than.
+Use native MathML for complex expressions. Keep actual code in `<code>`.
+Avoid raw TeX and underscore notation in prose. Keep formulas short enough
+for phones. Check the rendered page offline and verify all part references.
+
 ## Two filesystems, and why that matters
 
 If you are running in a cloud container with a bridge to Mani's

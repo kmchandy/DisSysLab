@@ -59,8 +59,8 @@
   ul.cases li{margin:0 0 4px}
   ul.cases li::before{content:"\2013"; margin-right:8px; color:var(--muted)}
   ol.qs{list-style:lower-alpha}
-  .math{font-family:var(--mono); font-size:.92em; color:var(--ink)}
 </style>
+<link rel="stylesheet" href="homework-math.css">
 <link rel="stylesheet" href="course-nav.css">
 </head>
 <body>
@@ -77,57 +77,57 @@ Question 1.</p>
 <h2>Question 1</h2>
 <p class="where">Snapshots at a logical time</p>
 <p>
-  Each agent A has a physical clock. The physical clocks are not
-synchronized. Each physical clock ticks forward for ever, and its value is
+  Each agent <var>A</var> has a physical clock. The physical clocks are not
+synchronized. Each physical clock ticks forward forever, and its value is
 an integer.
 </p>
 <p>
-  Each agent A also maintains a logical clock: a local variable
-<b>A.clock</b>, which is a pair (T, k) of integers. Logical clock values
-are compared lexicographically: (T, k) &lt; (T&prime;, k&prime;) if
-T &lt; T&prime;, or if T = T&prime; and k &lt; k&prime;. Agent A updates
-A.clock by these rules:</p>
+  Each agent <var>A</var> also maintains a logical clock: a local variable
+<code>A.clock</code>, which is a pair <span class="math">(<var>T</var>, <var>k</var>)</span> of integers. Logical clock values
+are compared lexicographically: <span class="math">(<var>T</var>, <var>k</var>) &lt; (<var>T</var>′, <var>k</var>′)</span> if
+<span class="math"><var>T</var> &lt; <var>T</var>′</span>, or if <span class="math"><var>T</var> = <var>T</var>′</span> and <span class="math"><var>k</var> &lt; <var>k</var>′</span>. Agent <var>A</var> updates
+<code>A.clock</code> by these rules:</p>
 <ol class="rules">
-  <li>When A's physical clock advances by one unit, A increases the
-      T-value of A.clock by 1 and sets its k-value to 0.</li>
+  <li>When <var>A</var>'s physical clock advances by one unit, <var>A</var> increases the
+      <var>T</var>-value of <code>A.clock</code> by 1 and sets its <var>k</var>-value to 0.</li>
   <li>When an agent sends
-      a message, it increases its k-value by 1 and timestamps the message
-      with the updated (T, k).</li>
-  <li>When agent A, with clock (T, k), receives a message with timestamp
-      (T&prime;, k&prime;):
+      a message, it increases its <var>k</var>-value by 1 and timestamps the message
+      with the updated <span class="math">(<var>T</var>, <var>k</var>)</span>.</li>
+  <li>When agent <var>A</var>, with clock <span class="math">(<var>T</var>, <var>k</var>)</span>, receives a message with timestamp
+      <span class="math">(<var>T</var>′, <var>k</var>′)</span>:
     <ul class="cases">
-      <li>if T &gt; T&prime;, then k := k + 1;</li>
-      <li>if T = T&prime;, then k is increased in steps of 1 to
-         max(k, k&prime;) + 1;</li>
-      <li>if T &lt; T&prime;, then A's clock is increased in steps until
-        T := T&prime; and k := k&prime; + 1.
-        The steps are T := T + 1, k := 0, repeated until T = T&prime;, and 
-        then k := k + 1 repeated until k = k&prime; + 1.
+      <li>if <span class="math"><var>T</var> &gt; <var>T</var>′</span>, then <span class="math"><var>k</var> := <var>k</var> + 1</span>;</li>
+      <li>if <span class="math"><var>T</var> = <var>T</var>′</span>, then <var>k</var> is increased in steps of 1 to
+         <span class="math">max(<var>k</var>, <var>k</var>′) + 1</span>;</li>
+      <li>if <span class="math"><var>T</var> &lt; <var>T</var>′</span>, then <var>A</var>'s clock is increased in steps until
+        <span class="math"><var>T</var> := <var>T</var>′</span> and <span class="math"><var>k</var> := <var>k</var>′ + 1</span>.
+        The steps are <span class="math"><var>T</var> := <var>T</var> + 1</span>, <span class="math"><var>k</var> := 0</span>, repeated until <span class="math"><var>T</var> = <var>T</var>′</span>, and
+        then <span class="math"><var>k</var> := <var>k</var> + 1</span> repeated until <span class="math"><var>k</var> = <var>k</var>′ + 1</span>.
       </li>
     </ul>
-    The message is received at the new value of (T, k).
+    The message is received at the new value of <span class="math">(<var>T</var>, <var>k</var>)</span>.
   </li>
   <li>
     When an agent executes an internal event (i.e. an event without sending or
-    receiving a message), it increases its k-value by 1.
+    receiving a message), it increases its <var>k</var>-value by 1.
   </li>
 </ol>
 
 <p>
-  In addition to the messages in the underlying computation, each agent 
-  A sends OS messages called clock ticks on all its outgoing channels when the 
-  T-value of A.clock crosses a multiple of some period P. For example if P is 1000 
-  then A sends clock tick messages on all its outgoing channels when the T-value
-  of A.clock reads 0, and first crosses 1000, 2000, 3000, .... for ever. 
-  Just like all other messages,  the timestamp of a clock tick message 
-  sent by agent A is the value of A.clock when the message is sent.  
-  When an agent B receives a clock tick message, the agent updates 
-  B.clock exactly as it does for any other message.
+  In addition to the messages in the underlying computation, each agent
+  <var>A</var> sends OS messages called clock ticks on all its outgoing channels when the
+  <var>T</var>-value of <code>A.clock</code> crosses a multiple of some period <var>P</var>. For example, if <var>P</var> is 1000,
+  then <var>A</var> sends clock tick messages on all its outgoing channels when the <var>T</var>-value
+  of <code>A.clock</code> reads 0, and first crosses 1000, 2000, 3000, &hellip;
+  Just like all other messages, the timestamp of a clock tick message
+  sent by agent <var>A</var> is the value of <code>A.clock</code> when the message is sent.
+  When an agent <var>B</var> receives a clock tick message, the agent updates
+  <code>B.clock</code> exactly as it does for any other message.
 </p>
 <p>
-The role of clock ticks is to ensure that for every agent A, 
-the value of A.clock keeps increasing for ever, and each channel 
-has messages with increasing timestamps. 
+The role of clock ticks is to ensure that for every agent <var>A</var>,
+the value of <code>A.clock</code> keeps increasing forever, and each channel
+has messages with increasing timestamps.
 </p>
 
 <p>The graph of agents (vertices) and channels (directed edges) is strongly
@@ -135,8 +135,8 @@ connected: there is a directed path from every agent to every other
 agent.</p>
 
 <p>
-  If the following statements are correct give a proof.
-  If they are incorrect, give a counterexample and then change 
+  If the following statements are correct, give a proof.
+  If they are incorrect, give a counterexample and then change
   the algorithm so that the statements become correct.
 </p>
 
@@ -145,15 +145,19 @@ Does every event (send, receive, internal) at each agent have a unique
 timestamp?
 
 <h3>Part 2</h3>
-Do later events at an agent have higher timestamps than 
+Do later events at an agent have higher timestamps than
 earlier events at that agent?
 
 <h3>Part 3</h3>
 <p>Is the following algorithm for taking a global snapshot correct?</p>
-<p>Each agent A records its local state when the T-value of A.clock reaches
-L, where L is a given positive constant. Agent A records the state of each
-incoming channel C as the sequence of messages with timestamps less than
-(L, 0) that A receives on C after A.clock reaches (L, 0). The agent states
+<p>Each agent <var>A</var> records its local state when the <var>T</var>-value of <code>A.clock</code> reaches
+<var>L</var>, where <var>L</var> is a given positive constant. For each incoming channel <var>C</var>,
+agent <var>A</var> records, in order of arrival, the messages that meet both conditions:</p>
+<ol>
+  <li>The message’s timestamp is less than <span class="math">(<var>L</var>, 0)</span>.</li>
+  <li>Agent <var>A</var> receives the message on <var>C</var> after its logical clock reaches <span class="math">(<var>L</var>, 0)</span>.</li>
+</ol>
+<p>The agent states
 and channel states recorded in this way together form the global
 snapshot.</p>
 <p>Either give an informal proof that the algorithm is correct, or give a
@@ -161,23 +165,23 @@ counterexample and then change the algorithm so that it becomes
 correct.</p>
 
 <h3>Part 4</h3>
-<p>Each agent A records its local state and the states of its incoming
-channels, as in Part 1, each time the T-value of its logical clock reaches
-0, L, 2L, 3L, &hellip;, where L is a positive constant. Let
-<b>S_snap[t]</b>, for t = 0, L, 2L, &hellip;, be the global state recorded
-when the agents' logical clocks reach (T, k) = (t, 0).</p>
-<p>The following algorithm is proposed for detecting a stable property P.
+<p>Each agent <var>A</var> records its local state and the states of its incoming
+channels, as in Part 3, each time the <var>T</var>-value of its logical clock reaches
+0, <var>L</var>, <span class="math">2<var>L</var></span>, <span class="math">3<var>L</var></span>, &hellip;, where <var>L</var> is a positive constant. Let
+<span class="math"><var>S</var><sub>snap</sub>[<var>t</var>]</span>, for <var>t</var> = 0, <var>L</var>, <span class="math">2<var>L</var></span>, &hellip;, be the global state recorded
+when the agents' logical clocks reach <span class="math">(<var>T</var>, <var>k</var>) = (<var>t</var>, 0)</span>.</p>
+<p>The following algorithm is proposed for detecting a stable property <var>P</var>.
 Each agent sends its recorded local state, and the recorded states of its
 incoming channels, to a separate agent called the <i>detector</i>. (How
-they are sent does not matter.) The detector assembles S_snap[t] from what
-it receives. When it has a complete snapshot S_snap[t], the detector claims
-that P holds if P holds in S_snap[t].</p>
+they are sent does not matter.) The detector assembles <span class="math"><var>S</var><sub>snap</sub>[<var>t</var>]</span> from what
+it receives. When it has a complete snapshot <span class="math"><var>S</var><sub>snap</sub>[<var>t</var>]</span>, the detector claims
+that <var>P</var> holds if <var>P</var> holds in <span class="math"><var>S</var><sub>snap</sub>[<var>t</var>]</span>.</p>
 <p>Answer yes or no to each question, and justify your answer.</p>
 <ol class="qs">
   <li>Is the algorithm correct?</li>
-  <li>If the detector claims that P holds at some point, does P hold at that
+  <li>If the detector claims that <var>P</var> holds at some point, does <var>P</var> hold at that
       point?</li>
-  <li>If P holds at some point, will the detector eventually claim that P
+  <li>If <var>P</var> holds at some point, will the detector eventually claim that <var>P</var>
       holds?</li>
 </ol>
 
