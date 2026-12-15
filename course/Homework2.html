@@ -78,7 +78,7 @@ Question 1.</p>
 <p class="where">Snapshots at a logical time</p>
 <p>
   Each agent <var>A</var> has a physical clock. The physical clocks are not
-synchronized. Each physical clock ticks forward forever, and its value is
+synchronized. Each physical clock ticks forward for ever, and its value is
 an integer.
 </p>
 <p>
@@ -116,9 +116,9 @@ are compared lexicographically: <span class="math">(<var>T</var>, <var>k</var>) 
 <p>
   In addition to the messages in the underlying computation, each agent
   <var>A</var> sends OS messages called clock ticks on all its outgoing channels when the
-  <var>T</var>-value of <code>A.clock</code> crosses a multiple of some period <var>P</var>. For example, if <var>P</var> is 1000,
+  <var>T</var>-value of <code>A.clock</code> crosses a multiple of some period <var>P</var>. For example if <var>P</var> is 1000
   then <var>A</var> sends clock tick messages on all its outgoing channels when the <var>T</var>-value
-  of <code>A.clock</code> reads 0, and first crosses 1000, 2000, 3000, &hellip;
+  of <code>A.clock</code> reads 0, and first crosses 1000, 2000, 3000, .... for ever.
   Just like all other messages, the timestamp of a clock tick message
   sent by agent <var>A</var> is the value of <code>A.clock</code> when the message is sent.
   When an agent <var>B</var> receives a clock tick message, the agent updates
@@ -126,7 +126,7 @@ are compared lexicographically: <span class="math">(<var>T</var>, <var>k</var>) 
 </p>
 <p>
 The role of clock ticks is to ensure that for every agent <var>A</var>,
-the value of <code>A.clock</code> keeps increasing forever, and each channel
+the value of <code>A.clock</code> keeps increasing for ever, and each channel
 has messages with increasing timestamps.
 </p>
 
@@ -135,7 +135,7 @@ connected: there is a directed path from every agent to every other
 agent.</p>
 
 <p>
-  If the following statements are correct, give a proof.
+  If the following statements are correct give a proof.
   If they are incorrect, give a counterexample and then change
   the algorithm so that the statements become correct.
 </p>
@@ -151,13 +151,9 @@ earlier events at that agent?
 <h3>Part 3</h3>
 <p>Is the following algorithm for taking a global snapshot correct?</p>
 <p>Each agent <var>A</var> records its local state when the <var>T</var>-value of <code>A.clock</code> reaches
-<var>L</var>, where <var>L</var> is a given positive constant. For each incoming channel <var>C</var>,
-agent <var>A</var> records, in order of arrival, the messages that meet both conditions:</p>
-<ol>
-  <li>The message’s timestamp is less than <span class="math">(<var>L</var>, 0)</span>.</li>
-  <li>Agent <var>A</var> receives the message on <var>C</var> after its logical clock reaches <span class="math">(<var>L</var>, 0)</span>.</li>
-</ol>
-<p>The agent states
+<var>L</var>, where <var>L</var> is a given positive constant. Agent <var>A</var> records the state of each
+incoming channel <var>C</var> as the sequence of messages with timestamps less than
+<span class="math">(<var>L</var>, 0)</span> that <var>A</var> receives on <var>C</var> after <code>A.clock</code> reaches <span class="math">(<var>L</var>, 0)</span>. The agent states
 and channel states recorded in this way together form the global
 snapshot.</p>
 <p>Either give an informal proof that the algorithm is correct, or give a
