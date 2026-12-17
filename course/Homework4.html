@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Homework 2 · Global snapshots and logical clocks</title>
+<title>Homework 4. Temporal Logic</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
@@ -67,14 +67,92 @@
 <div class="wrap">
 
 <a class="course-back" href="index.html#class-8">Back to course</a>
-<div class="kicker">DisSysLab &middot; Homework 2</div>
-<h1>Global snapshots and logical clocks</h1>
-<p class="lead">Two questions: a snapshot algorithm built on logical clocks,
-and the plan for your project. Class 4,
-<a href="GlobalSnapshots.html">global snapshots</a>, has what you need for
+<div class="kicker">DisSysLab &middot; Homework 4</div>
+<h1>Temporal Logics</h1>
+<p class="lead">Multiple small questions on temporal logics. Classes 7 and 8.
+<a href="TemporalLogic1.html">temporal logic 1</a>, has what you need for
 Question 1.</p>
 
 <h2>Question 1</h2>
+<ol>
+  <li>
+    For sets of vertices X, Y: Is the following true or false? 
+    R(X union Y) = R(X) union R(Y)? R is defined in the notes, and X, Y are
+    sets of vertices.
+  </li>
+  <li>
+    Consider the domain of people. 
+    <ul>
+      <li>
+        Let P be the predicate "person is a caltech student."
+      </li>
+      <li>
+        Let Q be the predicate "person is athletic."
+      </li>
+      <li>
+        Let R be the predicate "person is smart." 
+      </li>
+      <li>
+        Let S be the predicate P implies Q.
+      </li>
+      <li>
+        Let T be the predicate P implies R
+      </li>
+      <li>
+        Let U be the boolean [P implies Q]
+      </li>
+      <li>
+        Let V be the boolean [P implies R]
+      </li>
+    </ul>
+    <ol>
+      <li>
+        Are there people for whom S holds? Are there people for whom S 
+        does not hold (i.e. S applied to that person is false)?
+      </li>
+      <li>
+        Are there people for whom T holds? Are there people for whom T 
+        does not hold?
+      </li>
+      <li>
+        What are the values of U and V?
+      </li>
+    </ol>
+  </li>
+  <li>
+    If there is a transition from every state back to itself (and so in the graph
+    of state transitions there is an edge from each vertex back to itself) then
+    does the following hold. If the statement does not hold then give a counterexample.
+    <ul>
+      <li>
+        for every set B: B is a subset of AX B?
+      </li>
+      <li>
+        for every set B: AX B is a subset of B?
+      </li>
+    </ul>
+    <ul>
+      <li>
+        True or false? For all sets B, C: stable(B) and stable(C) implies stable(B intersect C)
+      </li>
+      <li>
+        True or false? For all sets B, C: stable(B) and stable(C) implies stable(B union C)
+      </li>
+      <li>
+        True or false? For all sets B, C: stable(B) and (C is a subset of B) implies stable(C)
+      </li>
+    </ul>
+  </li>
+  <li>
+    Show for all Z: stable(AG Z)
+  </li>
+  <li>
+    Look at figure 6. Use peeling, as in the figure, to compute AG Z for different
+    values of Z.
+  </li>
+</ol>
+
+
 <p class="where">Snapshots at a logical time</p>
 <p>
   Each agent A has a physical clock. The physical clocks are not
