@@ -1,0 +1,9 @@
+{
+  "note": "OpenRouter model ids, one per size. Pinned at the pilot (plan, step 2.1): three sizes of one open-weight family, and one frontier model. null until then.",
+  "models": {
+    "small": null,
+    "mid": null,
+    "large": null,
+    "frontier": null
+  }
+}
