@@ -363,9 +363,13 @@
   </table>
 
   <p>
-    Notice that <code>P <span class="imp">&#x27F9;</span> Q</code> is true
-    at every vertex outside <code>P</code>. It is false exactly at the
+    <code>P <span class="imp">&#x27F9;</span> Q</code> is false exactly at the
     vertices that are in <code>P</code> but not in <code>Q</code>.
+  </p>
+  <p>
+    <code>[P <span class="imp">&#x27F9;</span> Q]</code> says that
+    P <span class="imp">&#x27F9;</span> Q is true everywhere and so
+    P subsetequals Q.
   </p>
 
   <p class="key">
@@ -374,10 +378,8 @@
     is a predicate: it is true at some vertices and false at others, and its
     truth set is <code>&not;P &cup; Q</code>.
     <code>[P <span class="imp">&#x27F9;</span> Q]</code>, with brackets, is
-    a single truth value: it is true when
-    <code>P <span class="imp">&#x27F9;</span> Q</code> holds at every
-    vertex, that is, when no vertex is in <code>P</code> but not in
-    <code>Q</code>.
+    a boolean which says that P <span class="imp">&#x27F9;</span> Q is true 
+    everywhere, and so <code>P &sube; Q</code>.
   </p>
   <div class="calc">[P <span class="imp">&#x27F9;</span> Q] &equiv; (P &sube; Q)<br>[P &equiv; Q] &equiv; (P = Q)</div>
 
