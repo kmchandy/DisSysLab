@@ -242,22 +242,13 @@
     <h2>Part 1. Sets of vertices: all paths, some path, and until</h2>
     <p>
       Temporal logic describes how a system can behave over time. The
-      possible behaviors of a system are the paths in a <b>directed
-      graph</b>: a vertex is a state, and an edge is a step. This lecture
-      defines the operators of the temporal logic <b>CTL</b> as sets of
-      vertices of a graph, where they can be seen. Part 2 adds colored
-      edges and fairness; part 3 brings in initial states, looks at single paths,
-      and explains the logic LTL.
-    </p>
-    <p>
-      <b>Notation.</b> In CTL, <code>AG Z</code> is a formula, and the set
-      of vertices at which it holds is written
-      <code>&#x27E6;AG Z&#x27E7;</code>. Parts 1 and 2 are only about these
-      sets, so we drop the brackets: we write <code>AG Z</code> for the set
-      <code>&#x27E6;AG Z&#x27E7;</code>, and likewise for the other
-      operators. Part 3 brings in initial states and uses the brackets:
-      there <code>AG Z</code> is the formula and
-      <code>&#x27E6;AG Z&#x27E7;</code> is its set.
+      <b>computations</b> of a system are paths in a <b>directed
+      graph</b> in which a vertex represents a state, and an edge 
+      represents a step in the computation. This lecture
+      describes operators of the temporal logic <b>CTL</b> as sets of
+      vertices of a graph. Part 2 describes <b>fairness</b> by introducing
+      colors to edges of the graph. Part 3 studies computations from
+      any state in a set of initial states and introduces LTL.
     </p>
   </header>
 
@@ -270,17 +261,19 @@
     vertices and a set <code>E</code> of edges. We write
     <code>v &rarr; v&prime;</code> for the edge <code>(v, v&prime;)</code>,
     and <code>v &rarr;<sup>*</sup> v&prime;</code> when there is a
-    <b>path</b> from <code>v</code> to <code>v&prime;</code>: a sequence
-    <code>v = v<sub>0</sub> &rarr; v<sub>1</sub> &rarr; &hellip; &rarr;
-    v<sub>k</sub> = v&prime;</code>. A path may have length 0
-    (<code>k = 0</code>), so <code>v &rarr;<sup>*</sup> v</code> for every
+    <b>path</b> from <code>v</code> to <code>v&prime;</code>. 
+    A path may have length 0; so <code>v &rarr;<sup>*</sup> v</code> for every
     vertex <code>v</code>.
   </p>
 
   <div class="defn">
     <span class="lead-in">We assume every vertex has an outgoing edge</span>
     <div class="f">for every vertex v: v &rarr; w for some vertex w</div>
-    <p class="e">We consider only graphs in which every vertex has at least one outgoing edge, so that a path can always be continued. Standard temporal logic makes the same assumption.</p>
+    <p class="e">We consider graphs in which every vertex has at least one 
+      outgoing edge. If a vertex v shows no outgoing edges in a diagram on this
+      page then assume that there is an edge <code>v &rarr; v</code> which is
+      not shown.
+
   </div>
   <div class="defn">
     <span class="lead-in">Infinite path</span>
@@ -305,9 +298,10 @@
     <code>N(&empty;) = &empty;</code> and <code>R(&empty;) = &empty;</code>.
   </p>
   <p>
-    Because a path may have length 0, <code>X &sube; R(X)</code>; and
-    <code>N(X) &sube; R(X)</code>. But <code>X</code> need not be a subset
-    of <code>N(X)</code>.
+    Because a path may have length 0, <code>X &sube; R(X)</code>. 
+    In general <code>X</code> need not be a subset of <code>N(X)</code>; however,
+    when we describe the UNITY model we assume that there is an edge from each vertex
+    back to itself, and in that case <code>X &sube; N(X) </code>.
   </p>
 
   <figure class="fig wideout">
@@ -339,18 +333,19 @@
     <div class="f" style="margin-top:12px">P <span class="imp">&#x27F9;</span> Q &nbsp;is&nbsp; &not;P &or; Q</div>
     <p class="e"><code>P <span class="imp">&#x27F9;</span> Q</code>, read &ldquo;<code>P</code> implies <code>Q</code>&rdquo;, is a predicate. It is false only when <code>P</code> is true and <code>Q</code> is false.</p>
     <div class="f" style="margin-top:12px">[X]</div>
-    <p class="e">Dijkstra&rsquo;s square brackets: <code>[X]</code> means that the predicate <code>X</code> holds everywhere in the domain. For example, in the domain of integers, <code>[k &gt; 0 &equiv; k &ge; 1]</code>. In these lectures the domain is the set <code>V</code> of vertices. For example, <code>[v &isin; Y <span class="imp">&#x27F9;</span> v &isin; Z]</code> says that every vertex of <code>Y</code> is in <code>Z</code>: it is <code>Y &sube; Z</code>.</p>
+    <p class="e">Dijkstra&rsquo;s square brackets: <code>[X]</code> means that the predicate <code>X</code> holds everywhere in the domain. For example, in the domain of integers, <code>[k &gt; 0 &equiv; k &ge; 1]</code>. In these lectures the domain 
+      is the set <code>V</code> of states, or equivalently the set of vertices that represent states. 
+      For example, <code>[v &isin; Y <span class="imp">&#x27F9;</span> v &isin; Z]</code> says that every vertex of <code>Y</code> is in <code>Z</code>: 
+      or equivalently <code>Y &sube; Z</code>.</p>
   </div>
 
 <h3>Predicates and truth sets</h3>
 
   <p>
     A predicate on vertices is true at some vertices and false at others.
-    Its <b>truth set</b> is the set of vertices at which it is true. We use
-    the same name for both: a set <code>Z</code> of vertices is the
-    predicate &ldquo;<code>v &isin; Z</code>&rdquo;, and a predicate
-    <code>P</code> is the set of vertices at which <code>P</code> holds.
-    Each operator on predicates is then an operation on truth sets:
+    Its <b>truth set</b> is the set of vertices at which it is true. We relate
+    operations on predicates and the corresponding operations on sets of vertices
+    in the obvious way:
   </p>
 
   <table class="cmp">
@@ -359,29 +354,14 @@
     <tr><td><code>P &and; Q</code></td><td><code>P &cap; Q</code></td><td><code>v</code> is in both</td></tr>
     <tr><td><code>P &or; Q</code></td><td><code>P &cup; Q</code></td><td><code>v</code> is in either</td></tr>
     <tr><td><code>P <span class="imp">&#x27F9;</span> Q</code></td><td><code>&not;P &cup; Q</code></td><td><code>v</code> is outside <code>P</code>, or in <code>Q</code></td></tr>
-    <tr><td><code>P &equiv; Q</code></td><td><code>(P &cap; Q) &cup; (&not;P &cap; &not;Q)</code></td><td><code>P</code> and <code>Q</code> agree at <code>v</code></td></tr>
+    <tr><td><code>P &equiv; Q</code></td><td><code>(P &cap; Q) &cup; (&not;P &cap; &not;Q)</code></td><td><code>v</code> is in <code>P</code> exactly when <code>v</code> is in <code>Q</code></td></tr>
   </table>
 
   <p>
-    <code>P <span class="imp">&#x27F9;</span> Q</code> is false exactly at the
-    vertices that are in <code>P</code> but not in <code>Q</code>.
-  </p>
-  <p>
     <code>[P <span class="imp">&#x27F9;</span> Q]</code> says that
     P <span class="imp">&#x27F9;</span> Q is true everywhere and so
-    P subsetequals Q.
+    for truth sets P, Q: <code></code>P &sube; Q</code>
   </p>
-
-  <p class="key">
-    <span class="lead-in">With and without brackets</span>
-    <code>P <span class="imp">&#x27F9;</span> Q</code>, without brackets,
-    is a predicate: it is true at some vertices and false at others, and its
-    truth set is <code>&not;P &cup; Q</code>.
-    <code>[P <span class="imp">&#x27F9;</span> Q]</code>, with brackets, is
-    a boolean which says that P <span class="imp">&#x27F9;</span> Q is true 
-    everywhere, and so <code>P &sube; Q</code>.
-  </p>
-  <div class="calc">[P <span class="imp">&#x27F9;</span> Q] &equiv; (P &sube; Q)<br>[P &equiv; Q] &equiv; (P = Q)</div>
 
   <figure class="fig wideout">
     <svg id="ts_g" viewBox="0 0 1240 640" role="img"
@@ -460,9 +440,14 @@
     from a vertex: <b>A</b>, <b>all</b> of them, or <b>E</b>, at least one
     (there <b>exists</b> one). The second says what happens on them:
     <b>X</b>, at the ne<b>x</b>t vertex; <b>G</b>, <b>g</b>lobally, at
-    every vertex; <b>F</b>, <b>f</b>inally, at some vertex. Each operator
-    takes a set <code>Z</code> of vertices and gives a set of vertices.
+    every vertex; <b>F</b>, <b>f</b>inally, at some vertex. An operator
+    takes a set <code>Z</code> of vertices and returns a set of vertices.
     This section is about <b>A</b>, and section 3 about <b>E</b>.
+  </p>
+  <p>
+    Think of <b>AF</b> as a single operator and not as two separate 
+    operators <b>A</b> and <b>F</b>. Similarly, treat <b>AX, AG, EF, EX, EG</b>
+    as operators.
   </p>
 
 <h3>AX</h3>
@@ -603,6 +588,15 @@
     <p class="e"><b>AF Z</b> is the set of vertices from which every infinite path reaches a vertex of <code>Z</code>. The first vertex of the path counts, so a vertex of <code>Z</code> is in <code>AF Z</code>.</p>
   </div>
 
+  <p>
+    If there exists at least one transition from a state <b>S</b> then 
+    if the system is in state <b>S</b> then in the system will eventually
+    make one of the transitions from <b>S</b>.
+  </p>
+
+  <p>
+    (In the next page we extend the definition of <b>AF</b> and <b>EF</b>.)
+  </p>
   <p>
     In the example graph, <code>AF {g, h} = {f, g, h}</code>: the only
     edge from <code>f</code> goes to <code>g</code>. The vertex
@@ -1204,7 +1198,7 @@ window.TLG=(function(){
     G.text(svg, 30, 398, 'X = '+G.show(X), {anchor:'start', mono:true, size:15, w:700, fill:C.orange});
     if(shown>=1) G.text(svg, 330, 398, 'N(X) = '+G.show(G.N(X)), {anchor:'start', mono:true, size:15, w:700, fill:C.blue});
     const done=shown>=L.length-1;
-    if(shown>=1 && done) G.text(svg, 30, 424, 'R(X) = '+G.show(G.R(X))+'   — no new vertex: this is everything reachable from X',
+    if(shown>=1 && done) G.text(svg, 30, 424, 'R(X) = '+G.show(G.R(X))+' — no new vertex: this is everything reachable from X',
       {anchor:'start', mono:true, size:15, w:700, fill:C.ink});
     $('status').innerHTML=shown? (done?'<b>R(X)</b> complete':'step <b>'+shown+'</b>') : 'click vertices, then Step';
   }
