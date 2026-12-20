@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Elements of Temporal Logic &mdash; Part 1</title>
+<title>Nondeterministic iteration &mdash; Temporal logic, part 1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
 <style>
   :root{--ink:#1a1a2e; --paper:#faf8f3; --panel:#ffffff; --line:#ddd8cd;
     --muted:#6f7583; --body:rgba(26,26,46,.80);
-    --orange:#d13d0e; --teal:#00947d;
+    --orange:#d13d0e; --teal:#00947d; --blue:#1a5fd0;
     --display:'Fraunces',Georgia,'Iowan Old Style',serif;
     --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
     --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
@@ -21,120 +21,47 @@
   h1{font-family:var(--display); font-weight:800; font-size:clamp(30px,4.6vw,44px);
      line-height:1.08; letter-spacing:-.02em; margin:0 0 14px}
   h2{font-family:var(--display); font-weight:600; font-size:25px;
-     letter-spacing:-.01em; margin:38px 0 12px}
-  h3{font-family:var(--sans); font-weight:700; font-size:17px; margin:34px 0 8px}
-  p{color:var(--body); margin:0 0 15px}
-  h4{font-family:var(--sans); font-weight:700; font-size:15.5px;
-     letter-spacing:.01em; color:var(--ink); margin:20px 0 6px}
+     letter-spacing:-.01em; margin:42px 0 12px}
+  h3{font-family:var(--sans); font-weight:700; font-size:17px; margin:30px 0 8px}
+  p, li{color:var(--body)}
+  p{margin:0 0 15px}
+  ul, ol{margin:0 0 15px; padding-left:24px}
+  li{margin:0 0 6px}
   .kicker{font:600 12.5px/1 var(--sans); letter-spacing:.14em; text-transform:uppercase;
           color:var(--orange); margin-bottom:14px}
-  header.top h2{margin:-2px 0 20px; padding:0; border:0;
-    font-family:var(--display); font-weight:600; font-size:22px;
-    line-height:1.2; letter-spacing:-.01em; color:var(--muted)}
-  figure.fig{margin:32px 0 30px; padding:20px 20px 16px;
-    background:var(--panel); border:1px solid var(--line); border-radius:12px}
-  figure.fig svg{display:block; width:100%; height:auto}
-  figure.fig.wideout{width:min(1240px, calc(100vw - 40px)); max-width:none;
-    position:relative; left:50%; transform:translateX(-50%)}
-  figure.fig figcaption{margin-top:14px; padding-top:13px; border-top:1px solid var(--line);
-    font-size:14.5px; line-height:1.55; color:var(--body)}
-  figure.fig figcaption b{color:var(--ink)}
-  figure.fig figcaption i{color:var(--ink); font-style:normal; font-weight:600}
-  .ctrls{display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center;
-         margin-top:12px; padding-top:12px; border-top:1px solid var(--line)}
-  button{font:600 13.5px var(--sans); color:var(--ink); background:#fff;
-         border:1px solid var(--line); border-radius:8px; padding:7px 14px; cursor:pointer}
-  button:hover{border-color:var(--muted)}
-  button.primary{background:var(--ink); color:#fff; border-color:var(--ink)}
-  .status{margin-left:auto; font:13px var(--mono); color:var(--muted); white-space:nowrap}
-  .status b{color:var(--ink); font-weight:600}
-  .legend{display:flex; flex-wrap:wrap; gap:6px 22px; margin-top:10px;
-          font-size:13.5px; color:var(--muted)}
-  .legend i{font-style:normal; color:var(--ink); font-weight:600}
+  p.lead{font-size:18px; line-height:1.55; color:var(--ink)}
   code{font-family:var(--mono); font-size:.88em;
        background:#f6f4ee; border-radius:5px; padding:1px 5px}
-  /* a block of code: the same rule as the lecture notes before it */
   pre.code{margin:16px 0 18px; padding:14px 18px; overflow-x:auto;
     background:#fff; border:1px solid var(--line); border-left:4px solid var(--ink);
     border-radius:0 10px 10px 0; font:13.5px/1.7 var(--mono); color:var(--ink)}
-  pre.code b{font-weight:700}
   pre.code .cm{color:var(--muted)}
-  pre.code .kw{color:var(--orange)}
-  pre.code code{background:none; padding:0}
-  .hint{font-size:13px; color:var(--muted)}
-  .ok{color:var(--teal); font-weight:700}
-  .bad{color:var(--orange); font-weight:700}
-  p.key{margin:22px 0 20px; padding:15px 18px 15px 20px; color:var(--ink);
+  pre.code .kw{color:var(--orange); font-weight:700}
+  /* the one rule the whole page depends on */
+  .key{margin:22px 0 20px; padding:15px 18px 15px 20px; color:var(--ink);
     background:#fff6ef; border:1px solid #f3d3c0; border-left:5px solid var(--orange);
-    border-radius:0 10px 10px 0; font-size:18px; line-height:1.5; font-weight:600}
-  p.key b, p.key strong{color:var(--ink); font-weight:800}
-  p.key .lead-in{display:block; font:700 11.5px/1 var(--sans);
+    border-radius:0 10px 10px 0; font-size:17.5px; line-height:1.5}
+  .key .lead-in{display:block; font:700 11.5px/1 var(--sans);
     letter-spacing:.14em; text-transform:uppercase; color:var(--orange);
     margin-bottom:8px}
-  /* a claim: the theorem and the observations read the same way */
-  .thm{margin:24px 0 22px; padding:16px 20px 15px; color:var(--ink);
+  .key p{color:var(--ink); margin:0 0 8px}
+  .key p:last-child{margin-bottom:0}
+  /* a claim and its argument */
+  .thm{margin:24px 0 10px; padding:16px 20px 15px; color:var(--ink);
     background:#fff; border:1px solid var(--line);
     border-left:5px solid var(--teal); border-radius:0 10px 10px 0;
     font-size:17px; line-height:1.55}
-  .thm b, .thm strong{font-weight:700}
-  .thm > b{display:block; margin-bottom:7px}
   .thm .lead-in{display:block; font:700 11.5px/1 var(--sans);
     letter-spacing:.14em; text-transform:uppercase; color:var(--teal);
     margin-bottom:9px}
+  .thm p{color:var(--ink)}
   .thm p:last-child{margin-bottom:0}
-  /* the observations: numbered, same colour as the theorem */
-  ol.obs{list-style:none; margin:22px 0 20px; padding:0; counter-reset:ob;
-         color:var(--body)}
-  ol.obs > li{counter-increment:ob; position:relative; margin:0 0 12px;
-    padding:14px 18px 13px 54px; background:#fff; border:1px solid var(--line);
-    border-left:5px solid var(--teal); border-radius:0 10px 10px 0;
-    font-size:16.5px; line-height:1.5}
-  ol.obs > li::before{content:counter(ob); position:absolute; left:19px; top:13px;
-    width:24px; height:24px; border-radius:999px; background:var(--teal);
-    color:#fff; font:700 13px/24px var(--sans); text-align:center}
-  ol.obs > li > b{color:var(--ink)}
-  ol.obs .why{display:block; margin-top:9px; padding-top:9px;
-    border-top:1px solid var(--line); font-size:15px; color:var(--body)}
-  ol.obs .why em{font-style:normal; font:700 11.5px var(--sans);
-    letter-spacing:.14em; text-transform:uppercase; color:var(--muted);
-    margin-right:9px}
-  /* proofs */
   .proof{margin:6px 0 24px; padding:2px 0 2px 22px;
          border-left:2px solid var(--line)}
   .proof > p:last-child{margin-bottom:0}
-  .proof figure.fig.wideout{left:calc(50% - 11px)}
   .proof .lead-in{display:block; font:700 11.5px/1 var(--sans);
     letter-spacing:.14em; text-transform:uppercase; color:var(--muted);
     margin:0 0 9px}
-  .case{margin:16px 0 14px; padding:13px 17px 2px; background:#fbf9f5;
-        border:1px solid var(--line); border-radius:10px}
-  .case > p:last-child{margin-bottom:11px}
-  .tag{display:inline-block; font:700 11px var(--sans); letter-spacing:.12em;
-    text-transform:uppercase; color:#fff; background:var(--ink);
-    border-radius:999px; padding:4px 11px; margin-right:11px;
-    vertical-align:1px}
-  .calc{font-family:var(--mono); font-size:15px; color:var(--ink);
-    background:#fbf9f5; border:1px solid var(--line); border-radius:8px;
-    padding:11px 15px; margin:12px 0}
-  /* the specification: two requirements, in the two colours they keep */
-  ol.spec{list-style:none; margin:22px 0 20px; padding:0;
-          counter-reset:req; color:var(--body)}
-  ol.spec > li{counter-increment:req; position:relative; margin:0 0 10px;
-    padding:14px 46px 13px 18px; background:#fff; border:1px solid var(--line);
-    border-left:5px solid var(--muted); border-radius:0 10px 10px 0}
-  ol.spec > li::after{content:counter(req); position:absolute; right:15px;
-    top:13px; font:700 12px var(--mono); color:#c9c4b8}
-  ol.spec .rtag{display:inline-block; font:700 11px var(--sans);
-    letter-spacing:.12em; text-transform:uppercase; color:#fff;
-    background:var(--muted); border-radius:999px; padding:4px 11px;
-    margin-right:11px; vertical-align:1px}
-  li.req-v{border-left-color:var(--teal)}
-  li.req-v .rtag{background:var(--teal)}
-  li.req-c{border-left-color:#1a5fd0}
-  li.req-c .rtag{background:#1a5fd0}
-  .n-v{color:var(--teal); font-weight:700}
-  .n-c{color:#1a5fd0; font-weight:700}
-  /* the aside about fire detectors, which is the point of the whole story */
   .aside{margin:24px 0 22px; padding:15px 19px 14px; font-size:15.5px;
     line-height:1.6; color:var(--body); background:#f7f5ef;
     border:1px solid var(--line); border-radius:10px}
@@ -142,110 +69,547 @@
   .aside .lead-in{display:block; font:700 11.5px/1 var(--sans);
     letter-spacing:.14em; text-transform:uppercase; color:var(--muted);
     margin-bottom:9px}
-  .aside p:last-child{margin-bottom:0}
-  /* the comparison with Paxos */
+  .aside p:last-child, .aside pre:last-child{margin-bottom:0}
+  /* figures with controls */
+  figure.fig{margin:30px 0 30px; padding:20px 20px 16px;
+    background:var(--panel); border:1px solid var(--line); border-radius:12px}
+  figure.fig figcaption{margin-top:14px; padding-top:13px; border-top:1px solid var(--line);
+    font-size:14.5px; line-height:1.55; color:var(--body)}
+  figure.fig figcaption b{color:var(--ink)}
+  .ctrls{display:flex; flex-wrap:wrap; gap:10px 12px; align-items:center;
+         margin-top:14px; padding-top:12px; border-top:1px solid var(--line)}
+  button{font:600 13.5px var(--sans); color:var(--ink); background:#fff;
+         border:1px solid var(--line); border-radius:8px; padding:7px 14px; cursor:pointer}
+  button:hover{border-color:var(--muted)}
+  button.primary{background:var(--ink); color:#fff; border-color:var(--ink)}
+  .counts{font:13px var(--mono); color:var(--muted); margin-left:auto}
+  .counts b{color:var(--ink)}
+  .msg{margin-top:12px; min-height:46px; padding:10px 12px; background:#fbf9f5;
+    border:1px solid var(--line); border-radius:10px; font-size:14.5px; color:var(--ink)}
+  .msg.done{background:#eef7f4; border-color:#bfe3da}
+  /* the array */
+  .arr{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:6px 0 4px}
+  .cell{width:62px; text-align:center}
+  .cell .v{height:54px; display:flex; align-items:center; justify-content:center;
+    font:700 22px var(--mono); background:#fbf9f5; border:2px solid var(--line);
+    border-radius:10px; transition:background .35s, border-color .35s}
+  .cell .i{font:12px var(--mono); color:var(--muted); margin-top:4px}
+  .cell.hit .v{background:#fff1ea; border-color:var(--orange)}
+  .cell.look .v{border-color:var(--blue)}
+  /* the statements, as buttons */
+  .stmts{display:grid; gap:6px; margin:14px 0 0}
+  .stmt{display:flex; align-items:center; gap:12px; text-align:left; width:100%;
+    font:13.5px var(--mono); padding:7px 12px; border-left:5px solid var(--line)}
+  .stmt .n{font:700 12px var(--sans); color:var(--muted); width:84px; flex:none}
+  .stmt .st{margin-left:auto; font:600 12px var(--sans); color:var(--muted); flex:none}
+  .stmt.on{border-left-color:var(--teal)}
+  .stmt.on .st{color:var(--teal)}
+  .stmt.picked{box-shadow:0 0 0 2px var(--ink)}
+  .stmt:disabled{cursor:default; color:var(--muted); background:#fbf9f5}
+  .stmt:disabled:hover{border-color:var(--line)}
+  /* the program: a set of commands */
+  .prog{margin:16px 0 18px; background:#fff; border:1px solid var(--line);
+    border-left:4px solid var(--ink); border-radius:0 10px 10px 0; padding:12px 18px}
+  .prog .t{font:700 11.5px/1 var(--sans); letter-spacing:.14em; text-transform:uppercase;
+    color:var(--muted); margin:2px 0 10px}
+  .prog .c{font:14px/1.9 var(--mono); color:var(--ink); white-space:nowrap; overflow-x:auto}
+  .prog .kw{color:var(--orange); font-weight:700}
+  /* the distance table */
+  .sp{display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:start}
+  @media (max-width:700px){ .sp{grid-template-columns:1fr} }
+  .edges{font:13.5px/1.9 var(--mono); color:var(--ink); background:#fbf9f5;
+    border:1px solid var(--line); border-radius:10px; padding:10px 16px}
+  .edges .h{font:600 11.5px var(--sans); letter-spacing:.1em; text-transform:uppercase;
+    color:var(--muted)}
+  table.dist{border-collapse:collapse; background:#fff; font:15px var(--mono)}
+  table.dist th, table.dist td{border:1px solid var(--line); padding:8px 14px;
+    text-align:center; min-width:52px}
+  table.dist th{background:#f6f4ee; font:600 12.5px var(--sans); color:var(--muted)}
+  table.dist td{transition:background .35s}
+  table.dist td.hit{background:#fff1ea; color:var(--orange); font-weight:700}
+  table.dist td.look{box-shadow:inset 0 0 0 2px var(--blue)}
   table.cmp{width:100%; border-collapse:collapse; margin:16px 0 22px;
     background:#fff; font-size:15px; color:var(--body)}
   table.cmp th, table.cmp td{border:1px solid var(--line); padding:8px 12px;
     text-align:left; vertical-align:top}
   table.cmp th{background:#f6f4ee; color:var(--ink); font-weight:700}
-  /* figure 8: the sandbox */
-  .sbx-row{display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center;
-    padding:8px 0; border-top:1px solid var(--line); font-size:14.5px}
-  .sbx-row:first-child{border-top:0}
-  .sbx-row .k{width:230px; flex:none; font:600 11.5px var(--sans);
-    letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
-  .sbx-row label{white-space:nowrap; cursor:pointer}
-  .sbx-row select{font:14px var(--sans)}
-  .sbx-off{opacity:.4}
-  table.sbx{border-collapse:collapse; margin:14px 0 6px; background:#fff;
-    font:14px var(--mono)}
-  table.sbx th, table.sbx td{border:1px solid var(--line); padding:6px 12px;
-    text-align:center}
-  table.sbx th{background:#f6f4ee; font:600 12px var(--sans); color:var(--muted)}
-  table.sbx td.one{background:#e8f0fd; color:#1a5fd0; font-weight:700}
-  table.sbx td.acc{box-shadow:inset 0 0 0 2px #1a5fd0}
-  table.sbx td .m{display:block; font-size:11px; color:var(--muted); font-weight:400}
-  .sbx-verdict{font-size:15.5px; margin:8px 0 2px}
-  /* widgets for this lecture */
-  .hexout{font:13.5px/1.55 var(--mono); word-break:break-all; color:var(--ink)}
-  .hexout .d{color:var(--orange); font-weight:700}
-  .hexout .z{color:var(--teal); font-weight:700}
-  input.txt, textarea.txt, select.txt{font:14px var(--mono); width:100%;
-    padding:7px 9px; border:1px solid var(--line); border-radius:8px;
-    background:#fffdf8; color:var(--ink)}
-  select.txt{width:auto; font-family:var(--sans)}
-  textarea.txt{min-height:64px; resize:vertical}
-  .row{display:flex; gap:10px 16px; flex-wrap:wrap; align-items:center; margin:10px 0}
-  .lbl{font:600 11.5px var(--sans); letter-spacing:.1em; text-transform:uppercase;
-    color:var(--muted)}
-  .readout{margin-top:10px; padding:10px 12px; background:#fbf9f5;
-    border:1px solid var(--line); border-radius:10px; font-size:14.5px}
-  .readout b{color:var(--ink)}
-  /* figure 7: the block chain */
-  .chain{display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:10px; padding:6px 2px}
-  .blk{ border:2px solid var(--line); border-radius:10px;
-    padding:10px; background:#fbf9f5; transition:border-color .3s, background .3s}
-  .blk.bad{border-color:var(--orange); background:#fff1ea}
-  .blk.head{background:#fff}
-  .blk input.txt{font-size:13px; padding:6px 7px}
-  .blk .t{font:700 12px var(--sans); letter-spacing:.08em; text-transform:uppercase;
-    color:var(--muted); margin-bottom:6px}
-  .blk .f{font:12px var(--mono); color:var(--muted); margin-top:6px; overflow-wrap:anywhere}
-  .blk .f b{color:var(--ink)}
-  .blk .f.badf b{color:var(--orange)}
-  .harrow{align-self:center; font:22px var(--sans); color:var(--muted); flex:none}
-  /* figure 11: Scroogecoin */
-  .sc{display:grid; grid-template-columns:1.25fr 1fr; gap:14px}
-  @media (max-width:800px){ .sc{grid-template-columns:1fr} }
-  .sc h4{margin:0 0 8px}
-  .txcard{border:1px solid var(--line); border-radius:10px; background:#fff;
-    padding:9px 11px; margin:0 0 8px; font:13px/1.5 var(--mono)}
-  .txcard.acc{border-left:5px solid var(--teal)}
-  .txcard.rej{border-left:5px solid var(--orange); background:#fff6f1}
-  .txcard.now{box-shadow:0 0 0 2px var(--ink)}
-  .checks{font:13px/1.6 var(--sans); margin-top:5px}
-  table.utxo{border-collapse:collapse; width:100%; background:#fff; font:13px var(--mono)}
-  table.utxo th, table.utxo td{border:1px solid var(--line); padding:5px 8px; text-align:left}
-  table.utxo th{background:#f6f4ee; font:600 11.5px var(--sans); color:var(--muted)}
-  table.utxo tr.gone td{color:#b9b4a8; text-decoration:line-through}
-  table.utxo tr.new td{background:#eef7f4}
-  .fade{animation:fadein .5s ease}
-  @keyframes fadein{from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:none}}
-  .todo{margin:22px 0; padding:18px; border:2px dashed var(--line);
-    border-radius:12px; color:var(--muted); font-size:14.5px; text-align:center}
-  /* a definition: the formula first, the English below it */
-  .defn{margin:22px 0 20px; padding:14px 18px 14px 20px; background:#fff6ef;
-    border:1px solid #f3d3c0; border-left:5px solid var(--orange);
-    border-radius:0 10px 10px 0}
-  .defn .lead-in{display:block; font:700 11.5px/1 var(--sans); letter-spacing:.14em;
-    text-transform:uppercase; color:var(--orange); margin-bottom:9px}
-  .defn .f{font:600 18px/1.5 var(--mono); color:var(--ink); margin:0 0 8px}
-  .defn .e{font-size:16.5px; line-height:1.55; color:var(--ink); margin:0}
-  .imp{font-size:1.25em; line-height:1}
-  /* links between the three parts */
-  nav.parts{display:flex; flex-wrap:wrap; gap:6px 18px; margin:0 0 26px; padding:10px 14px;
-    background:#fff; border:1px solid var(--line); border-radius:10px; font-size:14.5px}
-  nav.parts a{color:var(--ink); font-weight:600; text-decoration:none}
-  nav.parts a:hover{text-decoration:underline}
-  nav.parts span.here{color:var(--orange); font-weight:700}
+  ol.ex > li{margin-bottom:12px}
 </style>
-
 <link rel="stylesheet" href="course-nav.css">
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <a class="course-back" href="index.html#class-7">Back to course</a>
-    <div class="kicker">DisSysLab &middot; Temporal logic, part 1 of 3</div>
+    <div class="kicker">DisSysLab &middot; Temporal logic, part 1</div>
+    <h1>Nondeterministic iteration</h1>
+    <p class="lead">
+      A nondeterministic iteration is a program which is specified by an
+      initial state and a  <b>set</b> of <b>guarded commands</b>. A 
+      guarded command consists of a guard and an action and is written 
+      guard -> action. A computation proceeds as follows. While there
+      exists a guarded command with a true guard then select <b>any</b>
+      guarded command with a true guard and execute the corresponding 
+      action. Dijkstra introduced nondeterministic iterations as do-od
+      loops.
+    </p>
+  </header>
 
-    <h1>Review: Nonderterministic Iteration in Sequential Programs</h1>
-    Nondererministic iterations are represented by a set of guarded commands.
-    A guarded command is guard -> action where a guard is a predicate on the
-    states of a program and an action may change the variables of the program.
-    We represent a guarded command as an if-then statement.
-    An example of nondeterministic iteration is a sort of a list X[0, .. , N]
-    in ascending order. 
-    <pre>
-    if X[i-1] > X[i] then X[i-1], X[i] = X[i], X[i-1]
-  </pre>
+  <p>
+    Here is a program that sorts a list <code>X[0], X[1], ..., X[N]</code>
+    into ascending order. It is a set of <code>N</code> commands, one for
+    each pair of neighbours in the list:
+  </p>
+  <div class="prog">
+    <div class="t">Program sort &middot; a set of N commands</div>
+    <div class="c"><span class="kw">if</span> X[0] &gt; X[1] <span class="kw">then</span> swap X[0] and X[1]</div>
+    <div class="c"><span class="kw">if</span> X[1] &gt; X[2] <span class="kw">then</span> swap X[1] and X[2]</div>
+    <div class="c">...</div>
+    <div class="c"><span class="kw">if</span> X[N-1] &gt; X[N] <span class="kw">then</span> swap X[N-1] and X[N]</div>
+  </div>
+
+  <h3>Describing the set</h3>
+  <p>
+    Writing out <code>N</code> commands is tedious, so we describe the set
+    the way we describe any set in mathematics:
+  </p>
+  <div class="prog">
+    <div class="t">Program sort, the same set</div>
+    <div class="c">{ <span class="kw">if</span> X[i-1] &gt; X[i] <span class="kw">then</span> swap X[i-1] and X[i]&nbsp;&nbsp;|&nbsp;&nbsp;i = 1, 2, ..., N }</div>
+  </div>
+
+  <figure class="fig" id="sortfig">
+    <div class="arr" id="arr"></div>
+    <div class="stmts" id="stmts"></div>
+    <div class="ctrls">
+      <button class="primary" id="s-rand">Choose at random</button>
+      <button id="s-run">Run</button>
+      <button id="s-reset">Reset</button>
+      <button id="s-new">New list</button>
+      <span class="counts" id="s-counts"></span>
+    </div>
+    <div class="msg" id="s-msg"></div>
+    <figcaption>
+      <b>Figure 1. Running the sort program.</b>
+      Each row is one command. A command with a green edge has a true
+      condition, so it may be chosen: click it to execute it. The grey
+      ones cannot be chosen. <b>Choose at random</b> picks one of the green
+      commands for you, and <b>Run</b> keeps doing that until the program
+      stops. Press <b>Reset</b> and run again: the swaps come in a
+      different order each time, and the final list is always the same.
+    </figcaption>
+  </figure>
+
+  <h2>4. A second example: shortest paths</h2>
+  <p>
+    A directed graph has vertices and edges, and each edge has a length,
+    a whole number that is 0 or more. <code>D[j][k]</code> starts as the
+    length of the edge from <code>j</code> to <code>k</code>, or
+    <code>&infin;</code> if there is no such edge, and
+    <code>D[j][j]</code> starts at 0. We want <code>D[j][k]</code> to end as
+    the length of a shortest path from <code>j</code> to <code>k</code>.
+  </p>
+  <div class="prog">
+    <div class="t">Program shortest paths</div>
+    <div class="c">{ <span class="kw">if</span> D[j][i] + D[i][k] &lt; D[j][k] <span class="kw">then</span> set D[j][k] to D[j][i] + D[i][k]&nbsp;&nbsp;|&nbsp;&nbsp;i, j, k are vertices }</div>
+  </div>
+  <p>
+    In words: if going from <code>j</code> to <code>k</code> by way of
+    <code>i</code> is shorter than the best route known so far, remember
+    the shorter route. A graph with 4 vertices gives
+    4 &times; 4 &times; 4 = 64 commands, run by the same rule.
+  </p>
+
+  <figure class="fig" id="spfig">
+    <div class="sp">
+      <div class="edges" id="edges"></div>
+      <div><table class="dist" id="dist"></table></div>
+    </div>
+    <div class="ctrls">
+      <button class="primary" id="p-rand">Choose at random</button>
+      <button id="p-run">Run at random</button>
+      <button id="p-fw">Run in Floyd&ndash;Warshall order</button>
+      <button id="p-reset">Reset</button>
+      <span class="counts" id="p-counts"></span>
+    </div>
+    <div class="msg" id="p-msg"></div>
+    <figcaption>
+      <b>Figure 2. Running the shortest-path program.</b>
+      Row <code>j</code>, column <code>k</code> of the table is
+      <code>D[j][k]</code>. <b>Choose at random</b> executes one of the
+      commands whose condition is true and says which; the blue cells are
+      the ones it reads, and the orange cell is the one it changes.
+      <b>Run at random</b> keeps going until no condition is true.
+      <b>Run in Floyd&ndash;Warshall order</b> makes the choices the way
+      the Floyd&ndash;Warshall algorithm does: it looks at the 64 commands
+      once each, with <code>i</code> in the outer loop, and executes those
+      whose condition is true at that moment. That is one way of choosing,
+      and it happens to finish in a single pass. Both runs end with the same
+      table.
+    </figcaption>
+  </figure>
+
+  
+  <div class="aside">
+    <span class="lead-in">Dijkstra's notation</span>
+    <p>
+      Dijkstra calls a command like these a <b>guarded command</b> and its
+      condition a <b>guard</b>. He writes the whole set between
+      <code>do</code> and <code>od</code>, with <code>&rarr;</code> for
+      "then" and <code>[]</code> between commands:
+    </p>
+<
+    <p>
+      This is a <b>do-od loop</b>. It is the same set of commands, run by
+      the same rule: execute any command whose guard is true; stop when
+      every guard is false.
+    </p>
+  </div>
+
+  <h2>2. Why the program is correct</h2>
+  <p>
+    The program does not say which command is chosen at each step, so we
+    cannot follow one run and check it. We need an argument that holds for
+    <i>every</i> possible sequence of choices. It answers two questions,
+    and the same two questions come up for every program in this course.
+  </p>
+  <ol>
+    <li><b>When the program stops, is the answer right?</b></li>
+    <li><b>Does the program stop?</b></li>
+  </ol>
+
+  <h3>Question 1: when it stops, the list is sorted</h3>
+  <div class="thm">
+    <span class="lead-in">Claim</span>
+    <p>When the program stops, <code>X</code> is a sorted rearrangement of
+      the original list.</p>
+  </div>
+  <div class="proof">
+    <span class="lead-in">Why</span>
+    <p>
+      <b>Sorted.</b> The program stops only when no condition is true, so
+      <code>X[i-1] &le; X[i]</code> for each <code>i</code>, and therefore
+      <code>X[0] &le; X[1] &le; ... &le; X[N]</code>.
+    </p>
+    <p>
+      <b>A rearrangement of the original.</b> This is true at the start.
+      Every command swaps two elements, which cannot add, remove or change
+      a number. So it is still true after every step, whichever command was
+      chosen.
+    </p>
+  </div>
+  <p>
+    The second half uses a pattern we will use again and again: a property
+    that is true at the start and that no command can make false. Such a
+    property is called an <b>invariant</b>. It is true at every step of
+    every run, whatever the choices.
+  </p>
+
+  <h3>Question 2: the program stops</h3>
+  <p>
+    Count the pairs of positions <code>j &lt; k</code> with
+    <code>X[j] &gt; X[k]</code>: the pairs that are out of order, whether
+    neighbours or not. Call this count the <b>measure</b>. For
+    <code>[3, 1, 2]</code> it is 2: <code>(3, 1)</code> and
+    <code>(3, 2)</code>.
+  </p>
+  <div class="thm">
+    <span class="lead-in">Claim</span>
+    <p>Whatever the choices, the program stops after at most
+      <code>N(N+1)/2</code> steps.</p>
+  </div>
+  <div class="proof">
+    <span class="lead-in">Why</span>
+    <p>
+      Every step swaps two neighbours that are out of order. That puts that
+      one pair in order and leaves every other pair as it was, so each step
+      lowers the measure by exactly one. The measure starts at most at
+      <code>N(N+1)/2</code>, the number of pairs, and it is never negative.
+      So there can be at most that many steps, and then the program stops.
+    </p>
+  </div>
+
+  <h2>3. One program, many ways to choose</h2>
+  <p>
+    The argument above holds for every sequence of choices, so every way
+    of choosing gives a correct sorting program, with no further proof:
+  </p>
+  <table class="cmp">
+    <tr><th>How the next command is chosen</th><th>Where it runs</th></tr>
+    <tr><td>Look at the commands from left to right, over and over, and
+        execute each one whose condition is true.</td>
+        <td>One processor. This is bubble sort.</td></tr>
+    <tr><td>Execute every command for odd <code>i</code> whose condition is
+        true, all at the same time; then every command for even
+        <code>i</code>; and repeat.</td>
+        <td>Many processors. The commands for <code>i</code> = 1 and
+        <code>i</code> = 3 touch different elements, so doing them at once
+        has the same effect as doing them one after the other. This is
+        odd-even transposition sort.</td></tr>
+    <tr><td>Give the command for <code>i</code> to agent <code>i</code>. An
+        agent executes its command when its condition is true.</td>
+        <td>A network of agents, as in a DisSysLab office.</td></tr>
+  </table>
+  <p>
+    This is the reason for leaving the choice out. The program says
+    <i>what</i> must be done; how the choice is made says <i>when</i> and
+    <i>where</i>. We prove the program correct once, and then choose for
+    the machine we have.
+  </p>
+
+  
+
+  <p>The same two questions show the program correct.</p>
+  <div class="thm">
+    <span class="lead-in">Claim</span>
+    <p>When the program stops, <code>D[j][k]</code> is the length of a
+      shortest path from <code>j</code> to <code>k</code>, for every
+      <code>j</code> and <code>k</code>.</p>
+  </div>
+  <div class="proof">
+    <span class="lead-in">Why</span>
+    <p>
+      <b>Never too small (an invariant).</b> <code>D[j][k]</code> is always
+      <code>&infin;</code> or the length of some path from <code>j</code> to
+      <code>k</code>. This is true at the start. A command joins a path
+      from <code>j</code> to <code>i</code> with a path from <code>i</code>
+      to <code>k</code>, which is a path from <code>j</code> to
+      <code>k</code>. So <code>D[j][k]</code> is never shorter than a
+      shortest path.
+    </p>
+    <p>
+      <b>Not too big when it stops.</b> Entries only ever go down, so
+      <code>D[j][k]</code> is never more than the length of the edge from
+      <code>j</code> to <code>k</code>. When the program stops, every
+      condition is false, so <code>D[j][k] &le; D[j][i] + D[i][k]</code> for
+      all <code>i</code>, <code>j</code>, <code>k</code>. Take any path
+      <code>j &rarr; v<sub>1</sub> &rarr; ... &rarr; k</code>. Applying that
+      inequality one edge at a time shows <code>D[j][k]</code> is at most the
+      sum of the edge lengths along the path. So <code>D[j][k]</code> is at
+      most the length of every path, including a shortest one.
+    </p>
+  </div>
+  <div class="thm">
+    <span class="lead-in">Claim</span>
+    <p>Whatever the choices, the program stops.</p>
+  </div>
+  <div class="proof">
+    <span class="lead-in">Why</span>
+    <p>
+      Every step lowers one entry of <code>D</code>. An entry starts at
+      <code>&infin;</code> or a whole number, never goes below 0, and goes
+      down by at least 1 each time it changes after it first becomes
+      finite. So there can be only finitely many steps.
+    </p>
+  </div>
+
+  <h2>5. What comes next</h2>
+  <ul>
+    <li><b>UNITY</b> changes the rule in two ways. It may choose
+      <i>any</i> command, even one whose condition is false, in which case
+      nothing changes. And it never stops. A run that would stop in a do-od
+      loop instead reaches a state that no command can change, and stays
+      there for ever. To make sure every command gets its turn, UNITY adds
+      a rule about <i>fair</i> choices.</li>
+    <li>The two questions get names. "When it stops, the answer is right"
+      is built from invariants, which are <b>safety</b> properties:
+      something bad never happens. "It stops" is a <b>progress</b>
+      property: something good eventually happens.</li>
+    <li><b>CTL and LTL</b> are languages for saying such things about
+      all the runs of a program at once, including programs, like an
+      office of agents, that are not meant to stop.</li>
+  </ul>
+
+  <h2>Exercises</h2>
+  <ol class="ex">
+    <li>Change the sorting program so that it sorts into descending order.
+      Which parts of the correctness argument change?</li>
+    <li>Suppose each condition <code>X[i-1] &gt; X[i]</code> is changed to
+      <code>X[i-1] &ge; X[i]</code>. Is the answer still sorted when the
+      program stops? Does it always stop? Try <code>[2, 2]</code>.</li>
+    <li>Give a list with 4 elements on which the sorting program takes
+      exactly 6 steps, whatever the choices. Why can no choices make it
+      take fewer?</li>
+    <li>In the shortest-path program, suppose the graph had a cycle whose
+      edge lengths add up to less than 0. Which part of the argument
+      breaks? What does the program do?</li>
+  </ol>
+</div>
+
+<script>
+(function(){
+  /* ---------- Figure 1: sorting ---------- */
+  let orig = [5, 2, 8, 1, 9, 3], X, steps, timer = null;
+  const arrEl = document.getElementById('arr');
+  const stEl = document.getElementById('stmts');
+  const msg = document.getElementById('s-msg');
+  const counts = document.getElementById('s-counts');
+  const runBtn = document.getElementById('s-run');
+
+  function measure(){
+    let m = 0;
+    for (let j = 0; j < X.length; j++)
+      for (let k = j+1; k < X.length; k++) if (X[j] > X[k]) m++;
+    return m;
+  }
+  function enabled(){
+    const t = [];
+    for (let i = 1; i < X.length; i++) if (X[i-1] > X[i]) t.push(i);
+    return t;
+  }
+  function render(hit, picked, text){
+    arrEl.innerHTML = X.map((v, k) =>
+      '<div class="cell' + (hit && hit.includes(k) ? ' hit' : '') +
+      '"><div class="v">' + v + '</div><div class="i">X[' + k + ']</div></div>'
+    ).join('');
+    let h = '';
+    for (let i = 1; i < X.length; i++){
+      const on = X[i-1] > X[i];
+      h += '<button class="stmt' + (on ? ' on' : '') + (picked === i ? ' picked' : '') +
+           '" data-i="' + i + '"' + (on ? '' : ' disabled') + '>' +
+           '<span class="n">i = ' + i + '</span>' +
+           'if X[' + (i-1) + '] &gt; X[' + i + '] then swap X[' + (i-1) + '] and X[' + i + ']' +
+           '<span class="st">' + (on ? 'true' : 'false') + '</span></button>';
+    }
+    stEl.innerHTML = h;
+    counts.innerHTML = 'steps <b>' + steps + '</b> &middot; measure <b>' + measure() + '</b>';
+    if (enabled().length === 0){
+      msg.className = 'msg done';
+      msg.innerHTML = (text ? text + '<br>' : '') +
+        '<b>The program stops.</b> No condition is true, and the list is sorted.';
+    } else {
+      msg.className = 'msg';
+      msg.innerHTML = text || ('The conditions marked true can be chosen. Choose one.');
+    }
+  }
+  function exec(i){
+    const a = X[i-1], b = X[i];
+    X[i-1] = b; X[i] = a; steps++;
+    render([i-1, i], i, 'Executed the command for i = ' + i + ': X[' + (i-1) + '] = ' + a +
+      ' &gt; X[' + i + '] = ' + b + ', so they are swapped. The measure goes down by 1.');
+  }
+  function stop(){ if (timer){ clearInterval(timer); timer = null; runBtn.textContent = 'Run'; } }
+  function reset(){ stop(); X = orig.slice(); steps = 0; render(); }
+  function randomChoice(){
+    const t = enabled(); if (!t.length){ stop(); return false; }
+    exec(t[Math.floor(Math.random() * t.length)]); return true;
+  }
+  stEl.addEventListener('click', e => {
+    const b = e.target.closest('.stmt'); if (!b || b.disabled) return;
+    stop(); exec(+b.dataset.i);
+  });
+  document.getElementById('s-rand').onclick = () => { stop(); randomChoice(); };
+  runBtn.onclick = () => {
+    if (timer){ stop(); return; }
+    if (!enabled().length) reset();
+    runBtn.textContent = 'Stop';
+    timer = setInterval(() => { if (!randomChoice()) stop(); else if (!enabled().length) stop(); }, 500);
+  };
+  document.getElementById('s-reset').onclick = reset;
+  document.getElementById('s-new').onclick = () => {
+    const pool = []; for (let v = 1; v <= 20; v++) pool.push(v);
+    for (let k = pool.length - 1; k > 0; k--){
+      const r = Math.floor(Math.random() * (k + 1)); [pool[k], pool[r]] = [pool[r], pool[k]];
+    }
+    orig = pool.slice(0, 6); reset();
+  };
+  reset();
+
+  /* ---------- Figure 2: shortest paths ---------- */
+  const V = ['A', 'B', 'C', 'D'], n = V.length, INF = Infinity;
+  const EDGES = [['A','B',4], ['A','C',1], ['C','B',2], ['B','D',1],
+                 ['C','D',5], ['D','A',3]];
+  let D, steps2, looked, ptimer = null, fwNext = 0;
+  const distEl = document.getElementById('dist');
+  const pmsg = document.getElementById('p-msg');
+  const pcounts = document.getElementById('p-counts');
+  const prunBtn = document.getElementById('p-run');
+  const fwBtn = document.getElementById('p-fw');
+
+  document.getElementById('edges').innerHTML = '<div class="h">Edges</div>' +
+    EDGES.map(e => e[0] + ' &rarr; ' + e[1] + '&nbsp;&nbsp;length ' + e[2]).join('<br>');
+
+  const show = v => v === INF ? '&infin;' : String(v);
+  function ptrue(){
+    const t = [];
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (let k = 0; k < n; k++)
+      if (D[j][i] + D[i][k] < D[j][k]) t.push([i, j, k]);
+    return t;
+  }
+  function prender(hit, looks, text){
+    let h = '<tr><th></th>' + V.map(v => '<th>to ' + v + '</th>').join('') + '</tr>';
+    for (let j = 0; j < n; j++){
+      h += '<tr><th>from ' + V[j] + '</th>';
+      for (let k = 0; k < n; k++){
+        const key = j + ',' + k;
+        const cls = hit === key ? 'hit' : (looks && looks.includes(key) ? 'look' : '');
+        h += '<td class="' + cls + '">' + show(D[j][k]) + '</td>';
+      }
+      h += '</tr>';
+    }
+    distEl.innerHTML = h;
+    const t = ptrue().length;
+    pcounts.innerHTML = 'steps <b>' + steps2 + '</b> &middot; true conditions <b>' + t + '</b>' +
+      (looked ? ' &middot; looked at <b>' + looked + '</b>' : '');
+    if (t === 0){
+      pmsg.className = 'msg done';
+      pmsg.innerHTML = (text ? text + '<br>' : '') +
+        '<b>The program stops.</b> No condition is true: every entry is a shortest-path length.';
+    } else {
+      pmsg.className = 'msg';
+      pmsg.innerHTML = text || ('D starts as the edge lengths: &infin; where there is no edge, ' +
+        '0 on the diagonal. ' + t + ' commands have a true condition.');
+    }
+  }
+  function pexec(i, j, k){
+    const via = D[j][i] + D[i][k], cur = D[j][k];
+    D[j][k] = via; steps2++;
+    prender(j + ',' + k, [j + ',' + i, i + ',' + k],
+      'Executed the command for (i, j, k) = (' + V[i] + ', ' + V[j] + ', ' + V[k] + '): ' +
+      'D[' + V[j] + '][' + V[i] + '] + D[' + V[i] + '][' + V[k] + '] = ' +
+      show(D[j][i]) + ' + ' + show(D[i][k]) + ' = ' + via + ' &lt; ' + show(cur) +
+      ', so D[' + V[j] + '][' + V[k] + '] becomes ' + via + '.');
+  }
+  function pstop(){
+    if (ptimer){ clearInterval(ptimer); ptimer = null; }
+    prunBtn.textContent = 'Run at random';
+    fwBtn.textContent = 'Run in Floyd\u2013Warshall order';
+  }
+  function preset(){
+    pstop(); steps2 = 0; looked = 0; fwNext = 0;
+    D = []; for (let j = 0; j < n; j++){ D.push([]); for (let k = 0; k < n; k++) D[j].push(j === k ? 0 : INF); }
+    for (const [a, b, w] of EDGES) D[V.indexOf(a)][V.indexOf(b)] = w;
+    prender();
+  }
+  function prandom(){
+    const t = ptrue(); if (!t.length) return false;
+    const [i, j, k] = t[Math.floor(Math.random() * t.length)];
+    pexec(i, j, k); return true;
+  }
+  document.getElementById('p-rand').onclick = () => { pstop(); prandom(); };
+  prunBtn.onclick = () => {
+    if (ptimer){ pstop(); return; }
+    if (!ptrue().length) preset();
+    prunBtn.textContent = 'Stop';
+    ptimer = setInterval(() => { if (!prandom() || !ptrue().length) pstop(); }, 450);
+  };
+  fwBtn.onclick = () => {
+    if (ptimer){ pstop(); return; }
+    preset();
+    fwBtn.textContent = 'Stop';
+    ptimer = setInterval(() => {
+      while (fwNext < n * n * n){
+        const i = Math.floor(fwNext / (n * n)), j = Math.floor(fwNext / n) % n, k = fwNext % n;
+        fwNext++; looked++;
+        if (D[j][i] + D[i][k] < D[j][k]){ pexec(i, j, k); break; }
+        if (fwNext === n * n * n) prender();
+      }
+      if (fwNext >= n * n * n) pstop();
+    }, 450);
+  };
+  document.getElementById('p-reset').onclick = preset;
+  preset();
+})();
+</script>
+</body>
+</html>
