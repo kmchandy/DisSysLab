@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An Introduction to Temporal Logic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#1a1a2e; --paper:#faf8f3; --panel:#ffffff; --line:#ddd8cd;
+    --muted:#6f7583; --body:rgba(26,26,46,.80);
+    --orange:#d13d0e; --teal:#00947d;
+    --display:'Fraunces',Georgia,'Iowan Old Style',serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --mathf:"Cambria Math","STIX Two Text","Times New Roman",serif;}
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--paper); color:var(--ink);
+       font:16.5px/1.65 var(--sans); -webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px; margin:0 auto; padding:44px 20px 80px}
+  h1{font-family:var(--display); font-weight:800; font-size:clamp(30px,4.6vw,44px);
+     line-height:1.08; letter-spacing:-.02em; margin:0 0 14px}
+  h2{font-family:var(--display); font-weight:600; font-size:25px;
+     letter-spacing:-.01em; margin:38px 0 12px}
+  h3{font-family:var(--sans); font-weight:700; font-size:17px; margin:34px 0 8px}
+  p, li{color:var(--body)}
+  p{margin:0 0 15px}
+  ul, ol{margin:0 0 15px; padding-left:24px}
+  li{margin:0 0 6px}
+  .kicker{font:600 12.5px/1 var(--sans); letter-spacing:.14em; text-transform:uppercase;
+          color:var(--orange); margin-bottom:14px}
+  header.top h2{margin:-2px 0 20px; padding:0; border:0;
+    font-family:var(--display); font-weight:600; font-size:22px;
+    line-height:1.2; letter-spacing:-.01em; color:var(--muted)}
+  figure.fig{margin:32px 0 30px; padding:20px 20px 16px;
+    background:var(--panel); border:1px solid var(--line); border-radius:12px}
+  figure.fig svg.tr{display:block; width:100%; max-width:520px; height:auto; margin:0 auto}
+  figure.fig figcaption{margin-top:14px; padding-top:13px; border-top:1px solid var(--line);
+    font-size:14.5px; line-height:1.55; color:var(--body)}
+  figure.fig figcaption b{color:var(--ink)}
+  code{font-family:var(--mono); font-size:.88em;
+       background:#f6f4ee; border-radius:5px; padding:1px 5px}
+  /* a definition: the formula first, the English below it */
+  .defn{margin:22px 0 20px; padding:14px 18px 14px 20px; background:#fff6ef;
+    border:1px solid #f3d3c0; border-left:5px solid var(--orange);
+    border-radius:0 10px 10px 0}
+  .defn .lead-in{display:block; font:700 11.5px/1 var(--sans); letter-spacing:.14em;
+    text-transform:uppercase; color:var(--orange); margin-bottom:9px}
+  .defn .f{font:400 20px/1.7 var(--mathf); color:var(--ink); margin:0 0 8px;
+    overflow-x:auto; white-space:nowrap}
+  .defn .e{font-size:16.5px; line-height:1.55; color:var(--ink); margin:0}
+  /* Venn diagrams of truth sets */
+  .defn svg.venn{display:block; width:100%; max-width:310px; height:auto; margin:14px 0 6px}
+  .defn svg.venn text{font:italic 20px var(--mathf); fill:var(--ink);
+    text-anchor:middle; dominant-baseline:central}
+  .defn .vcap{font-size:14.5px; line-height:1.5; color:var(--body); margin:0}
+  .venn-row{display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+    gap:6px 24px; margin-top:6px}
+  /* an arrow with its action written above it */
+  .ar{position:relative; display:inline-block; margin:0 .25em;
+    font-family:var(--mathf); font-style:normal; font-size:1.15em; line-height:1}
+  .ar .al{position:absolute; left:0; right:0; top:-.5em; text-align:center;
+    font-style:italic; font-size:.58em; line-height:1; white-space:nowrap}
+  .ar .al sub{font-size:75%; font-style:normal}
+  table.cmp{border-collapse:collapse; margin:16px 0 22px;
+    background:#fff; font-size:15.5px; color:var(--body)}
+  table.cmp th, table.cmp td{border:1px solid var(--line); padding:8px 14px;
+    text-align:left; vertical-align:top}
+  table.cmp th{background:#f6f4ee; color:var(--ink); font-weight:700; font-family:var(--sans)}
+  .todo{margin:22px 0; padding:18px; border:2px dashed var(--line);
+    border-radius:12px; color:var(--muted); font-size:14.5px; text-align:center}
+</style>
+<link rel="stylesheet" href="homework-math.css">
+<link rel="stylesheet" href="course-nav.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="course-back" href="index.html#class-7">Back to course</a>
+    <div class="kicker">DisSysLab &middot; Temporal logic</div>
+    <h1>An Introduction to Temporal Logic</h1>
+    <div class="todo">Subtitle or one-line summary.</div>
+  </header>
+
+  <h2>1. Introduction</h2>
+
+  <p>
+    A concurrent system is a set of states and a set of actions.
+    Execution of an action causes a state transition; the transition
+    may be from a state back to itself. Each action can be executed
+    in each state. An action <var>c</var> is represented as a total binary
+    relation between states, where
+    <span class="math"><var>S</var><span class="ar"><span class="al">c</span>&#x27F6;</span><var>S</var>&prime;</span>
+    means that there exists a transition from state <var>S</var> to
+    <var>S</var>&prime; due to the execution of action <var>c</var>. The
+    relation is total, which means that for every state <var>S</var> there
+    exists a transition from <var>S</var> due to the execution of action
+    <var>c</var>.
+  </p>
+  <p>
+    A concurrent system is represented by a labeled directed graph where
+    the vertices represent states of the system and edges are labeled with
+    actions. An edge from <var>S</var> to <var>S</var>&prime; labeled
+    <var>c</var> represents a transition from <var>S</var> to
+    <var>S</var>&prime; due to the execution of <var>c</var>. For all actions
+    <var>c</var> and all states <var>S</var> there exists at least one edge
+    labeled <var>c</var> from <var>S</var>; that edge may be from
+    <var>S</var> back to itself.
+  </p>
+
+  <figure class="fig">
+    <svg class="tr" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 470" role="img" font-family="Times New Roman, Times, serif" style="font-variant-numeric: lining-nums">
+<title>A concurrent system with three actions, Red, Blue and Gray, each a total relation on the states S0, S1, S2</title>
+<defs><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d62728"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f6fd1"/></marker><marker id="a-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#808080"/></marker></defs>
+<rect width="520" height="470" fill="#fff"/>
+<path d="M267.2,119.1 Q296.8,238.8 395.9,312.2" fill="none" stroke="#d62728" stroke-width="2.5" marker-end="url(#a-red)"/>
+<text x="304.2" y="233.9" fill="#d62728" font-size="15" font-style="italic" text-anchor="middle" dominant-baseline="central">r</text>
+<path d="M391.8,319.8 Q260.0,272.4 128.2,319.8" fill="none" stroke="#d62728" stroke-width="2.5" marker-end="url(#a-red)"/>
+<text x="260.0" y="284.1" fill="#d62728" font-size="15" font-style="italic" text-anchor="middle" dominant-baseline="central">r</text>
+<path d="M124.1,312.2 Q223.2,238.8 252.8,119.1" fill="none" stroke="#d62728" stroke-width="2.5" marker-end="url(#a-red)"/>
+<text x="215.8" y="233.9" fill="#d62728" font-size="15" font-style="italic" text-anchor="middle" dominant-baseline="central">r</text>
+<path d="M247.0,63.0 C205.8,10.8 314.2,10.8 273.0,63.0" fill="none" stroke="#1f6fd1" stroke-width="2.5" marker-end="url(#a-blue)"/>
+<text x="260.0" y="7.5" fill="#1f6fd1" font-size="15" font-style="italic" text-anchor="middle" dominant-baseline="central">b</text>
+<path d="M412.8,300.9 Q383.2,181.2 284.1,107.8" fill="none" stroke="#1f6fd1" stroke-width="2.5" marker-end="url(#a-blue)"/>
+<text x="375.8" y="186.1" fill="#1f6fd1" font-size="15" font-style="italic" text-anchor="middle" dominant-baseline="central">b</text>
+<path d="M83.1,354.8 C58.5,416.6 4.3,322.7 70.1,332.2" fill="none" stroke="#1f6fd1" stroke-width="2.5" marker-end="url(#a-blue)"/>
+<text x="28.6" y="371.2" fill="#1f6fd1" font-size="15" font-style="italic" text-anchor="middle" dominant-baseline="central">b</text>
+<path d="M235.9,107.8 Q136.8,181.2 107.2,300.9" fill="none" stroke="#808080" stroke-width="2.5" marker-end="url(#a-gray)"/>
+<text x="144.2" y="186.1" fill="#808080" font-size="15" font-style="italic" text-anchor="middle" dominant-baseline="central">g</text>
+<path d="M449.9,332.2 C515.7,322.7 461.5,416.6 436.9,354.8" fill="none" stroke="#808080" stroke-width="2.5" marker-end="url(#a-gray)"/>
+<text x="491.4" y="371.2" fill="#808080" font-size="15" font-style="italic" text-anchor="middle" dominant-baseline="central">g</text>
+<path d="M128.2,340.2 Q260.0,387.6 391.8,340.2" fill="none" stroke="#808080" stroke-width="2.5" marker-end="url(#a-gray)"/>
+<text x="260.0" y="375.9" fill="#808080" font-size="15" font-style="italic" text-anchor="middle" dominant-baseline="central">g</text>
+<circle cx="260" cy="90" r="30" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="260" y="90" font-size="18" text-anchor="middle" dominant-baseline="central">S<tspan baseline-shift="sub" font-size="12">0</tspan></text>
+<circle cx="420" cy="330" r="30" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="420" y="330" font-size="18" text-anchor="middle" dominant-baseline="central">S<tspan baseline-shift="sub" font-size="12">1</tspan></text>
+<circle cx="100" cy="330" r="30" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="100" y="330" font-size="18" text-anchor="middle" dominant-baseline="central">S<tspan baseline-shift="sub" font-size="12">2</tspan></text>
+<line x1="90" y1="440" x2="126" y2="440" stroke="#d62728" stroke-width="2.5" marker-end="url(#a-red)"/>
+<text x="134" y="440" font-size="15" dominant-baseline="central">Red (r)</text>
+<line x1="220" y1="440" x2="256" y2="440" stroke="#1f6fd1" stroke-width="2.5" marker-end="url(#a-blue)"/>
+<text x="264" y="440" font-size="15" dominant-baseline="central">Blue (b)</text>
+<line x1="350" y1="440" x2="386" y2="440" stroke="#808080" stroke-width="2.5" marker-end="url(#a-gray)"/>
+<text x="394" y="440" font-size="15" dominant-baseline="central">Gray (g)</text>
+</svg>
+    <figcaption>
+      <b>Figure 1.</b> A system with states
+      <span class="math"><var>S</var><sub>0</sub></span>,
+      <span class="math"><var>S</var><sub>1</sub></span>,
+      <span class="math"><var>S</var><sub>2</sub></span> and actions Red,
+      Blue and Gray. Every state has at least one outgoing edge of each
+      action.
+    </figcaption>
+  </figure>
+
+  <h2>2. Directed graphs</h2>
+
+  <p>
+    A concurrent system is a labeled directed graph
+    <span class="math"><var>G</var> = (<var>V</var>, <var>A</var>, <var>E</var>)</span>:
+    <var>V</var> is the set of vertices (states), <var>A</var> is the set of
+    actions, and <var>E</var> is the set of labeled edges.
+  </p>
+
+  <h3>2.1 Edges and paths</h3>
+
+  <div class="defn">
+    <span class="lead-in">Edge</span>
+    <div class="f"><var>S</var><span class="ar"><span class="al">c</span>&#x27F6;</span><var>S</var>&prime;</div>
+    <p class="e">There is an edge from <var>S</var> to <var>S</var>&prime;
+      labeled with action <var>c</var>: executing <var>c</var> in state
+      <var>S</var> can take the system to state <var>S</var>&prime;.</p>
+  </div>
+
+  <p>
+    Every action is a total relation, so for every state <var>S</var> and
+    every action <var>c</var> there is some <var>S</var>&prime; with
+    <span class="math"><var>S</var><span class="ar"><span class="al">c</span>&#x27F6;</span><var>S</var>&prime;</span>.
+    The edge may be a self-loop,
+    <span class="math"><var>S</var>&prime; = <var>S</var></span>.
+  </p>
+
+  <div class="defn">
+    <span class="lead-in">Path</span>
+    <div class="f"><var>S</var><sub>0</sub><span class="ar"><span class="al">c<sub>0</sub></span>&#x27F6;</span><var>S</var><sub>1</sub><span class="ar"><span class="al">c<sub>1</sub></span>&#x27F6;</span><var>S</var><sub>2</sub><span class="ar"><span class="al">c<sub>2</sub></span>&#x27F6;</span>&hellip;<span class="ar"><span class="al">c<sub>k&minus;1</sub></span>&#x27F6;</span><var>S</var><sub><var>k</var></sub></div>
+    <p class="e">A <b>path</b> of length <var>k</var> from
+      <span class="math"><var>S</var><sub>0</sub></span> to
+      <span class="math"><var>S</var><sub><var>k</var></sub></span> is a
+      sequence of states and actions with an edge
+      <span class="math"><var>S</var><sub><var>i</var></sub><span class="ar"><span class="al">c<sub>i</sub></span>&#x27F6;</span><var>S</var><sub><var>i</var>+1</sub></span>
+      for every <span class="math"><var>i</var> &lt; <var>k</var></span>.
+      We write
+      <span class="math"><var>S</var><span class="ar"><span class="al">*</span>&#x27F6;</span><var>S</var>&prime;</span>
+      when there is a path from <var>S</var> to <var>S</var>&prime;.</p>
+  </div>
+
+  <p>
+    A path may have length 0, so
+    <span class="math"><var>S</var><span class="ar"><span class="al">*</span>&#x27F6;</span><var>S</var></span>
+    for every state <var>S</var>.
+  </p>
+
+  <div class="defn">
+    <span class="lead-in">Infinite path</span>
+    <div class="f"><var>S</var><sub>0</sub><span class="ar"><span class="al">c<sub>0</sub></span>&#x27F6;</span><var>S</var><sub>1</sub><span class="ar"><span class="al">c<sub>1</sub></span>&#x27F6;</span><var>S</var><sub>2</sub><span class="ar"><span class="al">c<sub>2</sub></span>&#x27F6;</span>&hellip;</div>
+    <p class="e">An <b>infinite path</b> is a path with an infinite number
+      of edges.</p>
+  </div>
+
+  <p>
+    Because every action is total, every path can be continued to an
+    infinite path, and it can be continued with any action we choose.
+  </p>
+
+  <h3>2.2 Out-neighborhoods and reachability</h3>
+
+  <p>Let <var>X</var> be a set of states.</p>
+
+  <div class="defn">
+    <span class="lead-in">Out-neighborhood due to action <var>c</var></span>
+    <div class="f"><var>N</var><sub><var>c</var></sub>(<var>X</var>) = { <var>S</var>&prime; | <var>S</var><span class="ar"><span class="al">c</span>&#x27F6;</span><var>S</var>&prime; for some <var>S</var> &isin; <var>X</var> }</div>
+    <p class="e">The states reached from <var>X</var> by one edge labeled
+      <var>c</var>.</p>
+  </div>
+
+  <div class="defn">
+    <span class="lead-in">Out-neighborhood</span>
+    <div class="f"><var>N</var>(<var>X</var>) = &bigcup;<sub><var>c</var> &isin; <var>A</var></sub> <var>N</var><sub><var>c</var></sub>(<var>X</var>)</div>
+    <p class="e">The states reached from <var>X</var> by one edge with any
+      label.</p>
+  </div>
+
+  <div class="defn">
+    <span class="lead-in">Reachable set</span>
+    <div class="f"><var>R</var>(<var>X</var>) = { <var>S</var>&prime; | <var>S</var><span class="ar"><span class="al">*</span>&#x27F6;</span><var>S</var>&prime; for some <var>S</var> &isin; <var>X</var> }</div>
+    <p class="e">The states reached from <var>X</var> by a path.</p>
+  </div>
+
+  <p>Some consequences of the definitions:</p>
+  <ul>
+    <li><span class="math"><var>N</var><sub><var>c</var></sub>(&empty;) = <var>N</var>(&empty;) = <var>R</var>(&empty;) = &empty;</span>.</li>
+    <li><span class="math"><var>X</var> &sube; <var>R</var>(<var>X</var>)</span>,
+      because a path may have length 0.</li>
+    <li><span class="math"><var>N</var>(<var>X</var>) &sube; <var>R</var>(<var>X</var>)</span>,
+      because an edge is a path of length 1.</li>
+    <li><var>X</var> need not be a subset of
+      <span class="math"><var>N</var>(<var>X</var>)</span>. When we describe
+      the UNITY model we assume an action that leaves every state unchanged,
+      and then <span class="math"><var>X</var> &sube; <var>N</var>(<var>X</var>)</span>.</li>
+    <li>Because every action is total,
+      <span class="math"><var>N</var><sub><var>c</var></sub>(<var>X</var>)</span>
+      is non-empty whenever <var>X</var> is non-empty.</li>
+  </ul>
+
+  <p><b>Example.</b> In Figure 1, with actions Red, Blue and Gray:</p>
+  <table class="cmp">
+    <tr><th>Set</th><th>Value</th></tr>
+    <tr><td class="math"><var>N</var><sub>Red</sub>({<var>S</var><sub>0</sub>})</td><td class="math">{<var>S</var><sub>1</sub>}</td></tr>
+    <tr><td class="math"><var>N</var><sub>Blue</sub>({<var>S</var><sub>0</sub>})</td><td class="math">{<var>S</var><sub>0</sub>}</td></tr>
+    <tr><td class="math"><var>N</var><sub>Gray</sub>({<var>S</var><sub>0</sub>})</td><td class="math">{<var>S</var><sub>2</sub>}</td></tr>
+    <tr><td class="math"><var>N</var>({<var>S</var><sub>0</sub>})</td><td class="math">{<var>S</var><sub>0</sub>, <var>S</var><sub>1</sub>, <var>S</var><sub>2</sub>}</td></tr>
+    <tr><td class="math"><var>N</var><sub>Blue</sub>({<var>S</var><sub>1</sub>, <var>S</var><sub>2</sub>})</td><td class="math">{<var>S</var><sub>0</sub>, <var>S</var><sub>2</sub>}</td></tr>
+    <tr><td class="math"><var>R</var>({<var>S</var><sub>1</sub>})</td><td class="math">{<var>S</var><sub>0</sub>, <var>S</var><sub>1</sub>, <var>S</var><sub>2</sub>}</td></tr>
+  </table>
+
+  <h3>2.3 Notation: &equiv;, &rArr; and [ ]</h3>
+
+  <p>
+    For predicates <var>P</var> and <var>Q</var>, &and; is <i>and</i>,
+    &or; is <i>or</i>, and &not; is <i>not</i>.
+  </p>
+
+  <div class="defn">
+    <span class="lead-in">Truth set</span>
+    <div class="f">{ <var>S</var> &isin; <var>V</var> | <var>P</var> is true in state <var>S</var> }</div>
+    <p class="e">The <b>truth set</b> of a predicate <var>P</var> is the set
+      of states for which <var>P</var> is true.</p>
+  </div>
+
+  <p>
+    We write <var>P</var> for both a predicate <var>P</var> and for the
+    truth set of <var>P</var>. You can determine whether <var>P</var> is a
+    predicate or a set by the context. For example,
+    <span class="math">&not;<var>P</var></span> is the <b>complement</b> of
+    the truth set of <var>P</var>:
+    <span class="math">&not;<var>P</var> = <var>V</var> &setminus; <var>P</var></span>.
+  </p>
+
+  <div class="defn">
+    <span class="lead-in">Equivales</span>
+    <div class="f"><var>P</var> &equiv; <var>Q</var> &ensp;is&ensp; (<var>P</var> &and; <var>Q</var>) &or; (&not;<var>P</var> &and; &not;<var>Q</var>)</div>
+    <p class="e">Read &ldquo;<var>P</var> equivales <var>Q</var>&rdquo;. It
+      is true when <var>P</var> and <var>Q</var> are both true or both
+      false.</p>
+    <svg class="venn" viewBox="0 0 310 180" role="img"
+         aria-label="Venn diagram: inside the rectangle V, circles P and Q overlap. The overlap and the region outside both circles are shaded; the parts in exactly one circle are white.">
+      <rect x="8" y="8" width="294" height="164" rx="6" fill="#b3dfd7"/>
+      <path fill="#fff" fill-rule="evenodd" d="M62,92 a58,58 0 1,0 116,0 a58,58 0 1,0 -116,0 Z M132,92 a58,58 0 1,0 116,0 a58,58 0 1,0 -116,0 Z"/>
+      <circle cx="120" cy="92" r="58" fill="none" stroke="#1a1a2e" stroke-width="1.6"/>
+      <circle cx="190" cy="92" r="58" fill="none" stroke="#1a1a2e" stroke-width="1.6"/>
+      <rect x="8" y="8" width="294" height="164" rx="6" fill="none" stroke="#1a1a2e" stroke-width="1.6"/>
+      <text x="90" y="92">P</text><text x="220" y="92">Q</text><text x="24" y="32">V</text>
+    </svg>
+    <p class="vcap">Shaded: the truth set of
+      <span class="math"><var>P</var> &equiv; <var>Q</var></span>, which is
+      <span class="math">(<var>P</var> &cap; <var>Q</var>) &cup; (&not;<var>P</var> &cap; &not;<var>Q</var>)</span>.</p>
+  </div>
+
+  <div class="defn">
+    <span class="lead-in">Implies</span>
+    <div class="f"><var>P</var> &rArr; <var>Q</var> &ensp;is&ensp; &not;<var>P</var> &or; <var>Q</var></div>
+    <p class="e">Read &ldquo;<var>P</var> implies <var>Q</var>&rdquo;. It is
+      true exactly when <var>P</var> is false or <var>Q</var> is true.</p>
+    <svg class="venn" viewBox="0 0 310 180" role="img"
+         aria-label="Venn diagram: inside the rectangle V, circles P and Q overlap. Everything is shaded except the part of P outside Q.">
+      <rect x="8" y="8" width="294" height="164" rx="6" fill="#b3dfd7"/>
+      <circle cx="120" cy="92" r="58" fill="#fff"/>
+      <circle cx="190" cy="92" r="58" fill="#b3dfd7"/>
+      <circle cx="120" cy="92" r="58" fill="none" stroke="#1a1a2e" stroke-width="1.6"/>
+      <circle cx="190" cy="92" r="58" fill="none" stroke="#1a1a2e" stroke-width="1.6"/>
+      <rect x="8" y="8" width="294" height="164" rx="6" fill="none" stroke="#1a1a2e" stroke-width="1.6"/>
+      <text x="90" y="92">P</text><text x="220" y="92">Q</text><text x="24" y="32">V</text>
+    </svg>
+    <p class="vcap">Shaded: the truth set of
+      <span class="math"><var>P</var> &rArr; <var>Q</var></span>, which is
+      <span class="math">&not;<var>P</var> &cup; <var>Q</var></span>.
+      Only the states in <var>P</var> but not in <var>Q</var> are left
+      out.</p>
+  </div>
+
+  <div class="defn">
+    <span class="lead-in">Everywhere</span>
+    <div class="f">[<var>X</var>]</div>
+    <p class="e">Dijkstra&rsquo;s square brackets: [<var>X</var>] means that
+      the predicate <var>X</var> holds everywhere in the domain. For example,
+      over the integers,
+      <span class="math">[<var>k</var> &gt; 0 &equiv; <var>k</var> &ge; 1]</span>.
+      Here the domain is the set <var>V</var> of states, so
+      <span class="math">[<var>Y</var> &rArr; <var>Z</var>]</span>
+      is equivalent to <span class="math"><var>Y</var> &sube; <var>Z</var></span>.</p>
+    <div class="venn-row">
+      <div>
+        <svg class="venn" viewBox="0 0 310 180" role="img"
+             aria-label="Venn diagram: inside the rectangle V, the circles P and Q coincide. All of V is shaded.">
+          <rect x="8" y="8" width="294" height="164" rx="6" fill="#b3dfd7"/>
+          <circle cx="155" cy="92" r="58" fill="none" stroke="#1a1a2e" stroke-width="1.6"/>
+          <circle cx="155" cy="92" r="62" fill="none" stroke="#1a1a2e" stroke-width="1.6" stroke-dasharray="5 4"/>
+          <rect x="8" y="8" width="294" height="164" rx="6" fill="none" stroke="#1a1a2e" stroke-width="1.6"/>
+          <text x="155" y="92">P = Q</text><text x="24" y="32">V</text>
+        </svg>
+        <p class="vcap"><span class="math">[<var>P</var> &equiv; <var>Q</var>]</span>:
+          <var>P</var> and <var>Q</var> are identical. Every state is in both
+          or in neither, so the truth set of
+          <span class="math"><var>P</var> &equiv; <var>Q</var></span> is all
+          of <var>V</var>.</p>
+      </div>
+      <div>
+        <svg class="venn" viewBox="0 0 310 180" role="img"
+             aria-label="Venn diagram: inside the rectangle V, circle P lies inside circle Q. All of V is shaded.">
+          <rect x="8" y="8" width="294" height="164" rx="6" fill="#b3dfd7"/>
+          <circle cx="155" cy="92" r="70" fill="none" stroke="#1a1a2e" stroke-width="1.6"/>
+          <circle cx="135" cy="92" r="36" fill="none" stroke="#1a1a2e" stroke-width="1.6"/>
+          <rect x="8" y="8" width="294" height="164" rx="6" fill="none" stroke="#1a1a2e" stroke-width="1.6"/>
+          <text x="135" y="92">P</text><text x="198" y="92">Q</text><text x="24" y="32">V</text>
+        </svg>
+        <p class="vcap"><span class="math">[<var>P</var> &rArr; <var>Q</var>]</span>:
+          <var>P</var> is a subset of <var>Q</var>. No state is in
+          <var>P</var> but not in <var>Q</var>, so the truth set of
+          <span class="math"><var>P</var> &rArr; <var>Q</var></span> is all
+          of <var>V</var>.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>3. Section title</h2>
+  <div class="todo">Main idea.</div>
+
+  <h2>4. Example</h2>
+  <div class="todo">Worked example.</div>
+
+  <h2>5. What comes next</h2>
+  <div class="todo">Pointer to the next page.</div>
+
+  <h2>Exercises</h2>
+  <div class="todo">Exercises to come.</div>
+
+  <h2>Notes and references</h2>
+  <div class="todo">References to come.</div>
+
+</div>
+</body>
+</html>
