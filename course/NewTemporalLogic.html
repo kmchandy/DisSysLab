@@ -200,6 +200,352 @@
     </figcaption>
   </figure>
 
+  <figure class="fig" id="states3">
+<svg viewBox="0 0 600 326" width="100%" role="img" aria-label="State diagram of program sort on 3 values" style="display:block;max-width:600px;margin:0 auto;font-family:var(--sans)">
+<defs><marker id="m3c0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#d13d0e" stroke-width="1.6"/></marker><marker id="m3c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#1a5fd0" stroke-width="1.6"/></marker></defs>
+<text x="10" y="28.0" dominant-baseline="central" font-size="12" fill="#6f7583">3 out of order</text>
+<text x="10" y="118.0" dominant-baseline="central" font-size="12" fill="#6f7583">2 out of order</text>
+<text x="10" y="208.0" dominant-baseline="central" font-size="12" fill="#6f7583">1 out of order</text>
+<text x="10" y="298.0" dominant-baseline="central" font-size="12" fill="#6f7583">0 out of order</text>
+<line x1="340" y1="46" x2="200" y2="98" stroke="#d13d0e" stroke-width="1.3" marker-end="url(#m3c0)"/>
+<text x="242" y="73" text-anchor="end" dominant-baseline="central" font-size="12" fill="#d13d0e">command 1</text>
+<line x1="340" y1="46" x2="480" y2="98" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#m3c1)"/>
+<text x="438" y="73" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1a5fd0">command 2</text>
+<line x1="200" y1="136" x2="200" y2="188" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#m3c1)"/>
+<text x="192" y="163" text-anchor="end" dominant-baseline="central" font-size="12" fill="#1a5fd0">command 2</text>
+<line x1="480" y1="136" x2="480" y2="188" stroke="#d13d0e" stroke-width="1.3" marker-end="url(#m3c0)"/>
+<text x="488" y="163" text-anchor="start" dominant-baseline="central" font-size="12" fill="#d13d0e">command 1</text>
+<line x1="200" y1="226" x2="340" y2="278" stroke="#d13d0e" stroke-width="1.3" marker-end="url(#m3c0)"/>
+<text x="242" y="253" text-anchor="end" dominant-baseline="central" font-size="12" fill="#d13d0e">command 1</text>
+<line x1="480" y1="226" x2="340" y2="278" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#m3c1)"/>
+<text x="438" y="253" text-anchor="start" dominant-baseline="central" font-size="12" fill="#1a5fd0">command 2</text>
+<g><rect x="290" y="10" width="100" height="36" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="340" y="28" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="var(--mono)" fill="#1a1a2e">[2, 1, 0]</text></g>
+<g><rect x="150" y="100" width="100" height="36" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="200" y="118" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="var(--mono)" fill="#1a1a2e">[1, 2, 0]</text></g>
+<g><rect x="430" y="100" width="100" height="36" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="480" y="118" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="var(--mono)" fill="#1a1a2e">[2, 0, 1]</text></g>
+<g><rect x="150" y="190" width="100" height="36" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="200" y="208" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="var(--mono)" fill="#1a1a2e">[1, 0, 2]</text></g>
+<g><rect x="430" y="190" width="100" height="36" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="480" y="208" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="var(--mono)" fill="#1a1a2e">[0, 2, 1]</text></g>
+<g><rect x="290" y="280" width="100" height="36" rx="4" fill="#e1f5ee" stroke="#00947d" stroke-width="1.2"/>
+<text x="340" y="298" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="var(--mono)" fill="#1a1a2e">[0, 1, 2]</text></g>
+</svg>
+    <figcaption>
+      <b>Figure 2. Every computation of program sort on three values.</b> Each box is a state, a value of <code>[X[0], X[1], X[2]]</code>. An arrow labelled <i>command i</i> shows what executing command <code>if X[i-1] &gt; X[i] then swap X[i-1] and X[i]</code> does in a state where its condition is true. The states are arranged by how many pairs are out of order. The shaded state is the only one in which no condition is true: every computation stops there.
+    </figcaption>
+  </figure>
+
+  <figure class="fig" id="states4">
+<svg viewBox="0 0 680 520" width="100%" role="img" aria-label="State diagram of program sort on 4 values" style="display:block;max-width:680px;margin:0 auto;font-family:var(--sans)">
+<defs><marker id="m4c0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#d13d0e" stroke-width="1.6"/></marker><marker id="m4c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#1a5fd0" stroke-width="1.6"/></marker><marker id="m4c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#00947d" stroke-width="1.6"/></marker></defs>
+<text x="10" y="25.0" dominant-baseline="central" font-size="12" fill="#6f7583">6 out of order</text>
+<text x="10" y="99.0" dominant-baseline="central" font-size="12" fill="#6f7583">5 out of order</text>
+<text x="10" y="173.0" dominant-baseline="central" font-size="12" fill="#6f7583">4 out of order</text>
+<text x="10" y="247.0" dominant-baseline="central" font-size="12" fill="#6f7583">3 out of order</text>
+<text x="10" y="321.0" dominant-baseline="central" font-size="12" fill="#6f7583">2 out of order</text>
+<text x="10" y="395.0" dominant-baseline="central" font-size="12" fill="#6f7583">1 out of order</text>
+<text x="10" y="469.0" dominant-baseline="central" font-size="12" fill="#6f7583">0 out of order</text>
+<line x1="392" y1="40" x2="304" y2="82" stroke="#d13d0e" stroke-width="1.3" marker-end="url(#m4c0)"/>
+<line x1="392" y1="40" x2="392" y2="82" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#m4c1)"/>
+<line x1="392" y1="40" x2="480" y2="82" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" marker-end="url(#m4c2)"/>
+<line x1="304" y1="114" x2="216" y2="156" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#m4c1)"/>
+<line x1="304" y1="114" x2="392" y2="156" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" marker-end="url(#m4c2)"/>
+<line x1="392" y1="114" x2="304" y2="156" stroke="#d13d0e" stroke-width="1.3" marker-end="url(#m4c0)"/>
+<line x1="392" y1="114" x2="480" y2="156" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" marker-end="url(#m4c2)"/>
+<line x1="480" y1="114" x2="392" y2="156" stroke="#d13d0e" stroke-width="1.3" marker-end="url(#m4c0)"/>
+<line x1="480" y1="114" x2="568" y2="156" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#m4c1)"/>
+<line x1="216" y1="188" x2="260" y2="230" stroke="#d13d0e" stroke-width="1.3" marker-end="url(#m4c0)"/>
+<line x1="216" y1="188" x2="172" y2="230" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" marker-end="url(#m4c2)"/>
+<line x1="304" y1="188" x2="260" y2="230" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#m4c1)"/>
+<line x1="304" y1="188" x2="348" y2="230" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" marker-end="url(#m4c2)"/>
+<line x1="392" y1="188" x2="436" y2="230" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#m4c1)"/>
+<line x1="480" y1="188" x2="348" y2="230" stroke="#d13d0e" stroke-width="1.3" marker-end="url(#m4c0)"/>
+<line x1="480" y1="188" x2="524" y2="230" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#m4c1)"/>
+<line x1="568" y1="188" x2="612" y2="230" stroke="#d13d0e" stroke-width="1.3" marker-end="url(#m4c0)"/>
+<line x1="568" y1="188" x2="524" y2="230" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" marker-end="url(#m4c2)"/>
+<line x1="172" y1="262" x2="216" y2="304" stroke="#d13d0e" stroke-width="1.3" marker-end="url(#m4c0)"/>
+<line x1="172" y1="262" x2="304" y2="304" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#m4c1)"/>
+<line x1="260" y1="262" x2="216" y2="304" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" marker-end="url(#m4c2)"/>
+<line x1="348" y1="262" x2="392" y2="304" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#m4c1)"/>
+<line x1="436" y1="262" x2="480" y2="304" stroke="#d13d0e" stroke-width="1.3" marker-end="url(#m4c0)"/>
+<line x1="436" y1="262" x2="304" y2="304" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" marker-end="url(#m4c2)"/>
+<line x1="524" y1="262" x2="568" y2="304" stroke="#d13d0e" stroke-width="1.3" marker-end="url(#m4c0)"/>
+<line x1="612" y1="262" x2="480" y2="304" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#m4c1)"/>
+<line x1="612" y1="262" x2="568" y2="304" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" marker-end="url(#m4c2)"/>
+<line x1="216" y1="336" x2="304" y2="378" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#m4c1)"/>
+<line x1="304" y1="336" x2="392" y2="378" stroke="#d13d0e" stroke-width="1.3" marker-end="url(#m4c0)"/>
+<line x1="392" y1="336" x2="480" y2="378" stroke="#d13d0e" stroke-width="1.3" marker-end="url(#m4c0)"/>
+<line x1="392" y1="336" x2="304" y2="378" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" marker-end="url(#m4c2)"/>
+<line x1="480" y1="336" x2="392" y2="378" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" marker-end="url(#m4c2)"/>
+<line x1="568" y1="336" x2="480" y2="378" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#m4c1)"/>
+<line x1="304" y1="410" x2="392" y2="452" stroke="#d13d0e" stroke-width="1.3" marker-end="url(#m4c0)"/>
+<line x1="392" y1="410" x2="392" y2="452" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#m4c1)"/>
+<line x1="480" y1="410" x2="392" y2="452" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" marker-end="url(#m4c2)"/>
+<g><rect x="360" y="10" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="392" y="25" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">3210</text></g>
+<g><rect x="272" y="84" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="304" y="99" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">2310</text></g>
+<g><rect x="360" y="84" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="392" y="99" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">3120</text></g>
+<g><rect x="448" y="84" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="480" y="99" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">3201</text></g>
+<g><rect x="184" y="158" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="216" y="173" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">2130</text></g>
+<g><rect x="272" y="158" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="304" y="173" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">1320</text></g>
+<g><rect x="360" y="158" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="392" y="173" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">2301</text></g>
+<g><rect x="448" y="158" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="480" y="173" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">3102</text></g>
+<g><rect x="536" y="158" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="568" y="173" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">3021</text></g>
+<g><rect x="140" y="232" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="172" y="247" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">2103</text></g>
+<g><rect x="228" y="232" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="260" y="247" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">1230</text></g>
+<g><rect x="316" y="232" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="348" y="247" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">1302</text></g>
+<g><rect x="404" y="232" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="436" y="247" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">2031</text></g>
+<g><rect x="492" y="232" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="524" y="247" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">3012</text></g>
+<g><rect x="580" y="232" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="612" y="247" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">0321</text></g>
+<g><rect x="184" y="306" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="216" y="321" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">1203</text></g>
+<g><rect x="272" y="306" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="304" y="321" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">2013</text></g>
+<g><rect x="360" y="306" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="392" y="321" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">1032</text></g>
+<g><rect x="448" y="306" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="480" y="321" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">0231</text></g>
+<g><rect x="536" y="306" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="568" y="321" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">0312</text></g>
+<g><rect x="272" y="380" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="304" y="395" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">1023</text></g>
+<g><rect x="360" y="380" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="392" y="395" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">0213</text></g>
+<g><rect x="448" y="380" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="480" y="395" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">0132</text></g>
+<g><rect x="360" y="454" width="64" height="30" rx="4" fill="#e1f5ee" stroke="#00947d" stroke-width="1.2"/>
+<text x="392" y="469" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">0123</text></g>
+<line x1="150" y1="500" x2="180" y2="500" stroke="#d13d0e" stroke-width="1.6"/><text x="188" y="500" dominant-baseline="central" font-size="12" fill="#1a1a2e">command 1</text>
+<line x1="320" y1="500" x2="350" y2="500" stroke="#1a5fd0" stroke-width="1.6" stroke-dasharray="6 4"/><text x="358" y="500" dominant-baseline="central" font-size="12" fill="#1a1a2e">command 2</text>
+<line x1="490" y1="500" x2="520" y2="500" stroke="#00947d" stroke-width="1.6" stroke-dasharray="2 3"/><text x="528" y="500" dominant-baseline="central" font-size="12" fill="#1a1a2e">command 3</text>
+</svg>
+    <figcaption>
+      <b>Figure 3. Every computation of program sort on four values.</b> A state is written without brackets: <code>3120</code> is <code>[3, 1, 2, 0]</code>. Command <i>i</i> is <code>if X[i-1] &gt; X[i] then swap X[i-1] and X[i]</code>; the colour and dash of an arrow show its command.
+    </figcaption>
+  </figure>
+
+  <figure class="fig" id="pathA">
+<svg viewBox="0 0 680 520" width="100%" role="img" aria-label="Computation from 3120 executing commands 1, 2, 3, 2, 1" style="display:block;max-width:680px;margin:0 auto;font-family:var(--sans)">
+<defs><marker id="m4a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#d13d0e" stroke-width="1.6"/></marker><marker id="m4a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#1a5fd0" stroke-width="1.6"/></marker><marker id="m4a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#00947d" stroke-width="1.6"/></marker></defs>
+<text x="10" y="25.0" dominant-baseline="central" font-size="12" fill="#6f7583">6 out of order</text>
+<text x="10" y="99.0" dominant-baseline="central" font-size="12" fill="#6f7583">5 out of order</text>
+<text x="10" y="173.0" dominant-baseline="central" font-size="12" fill="#6f7583">4 out of order</text>
+<text x="10" y="247.0" dominant-baseline="central" font-size="12" fill="#6f7583">3 out of order</text>
+<text x="10" y="321.0" dominant-baseline="central" font-size="12" fill="#6f7583">2 out of order</text>
+<text x="10" y="395.0" dominant-baseline="central" font-size="12" fill="#6f7583">1 out of order</text>
+<text x="10" y="469.0" dominant-baseline="central" font-size="12" fill="#6f7583">0 out of order</text>
+<line x1="392" y1="40" x2="304" y2="82" stroke="#d13d0e" stroke-width="1.3" opacity="0.18" marker-end="url(#m4a0)"/>
+<line x1="392" y1="40" x2="392" y2="82" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" opacity="0.18" marker-end="url(#m4a1)"/>
+<line x1="392" y1="40" x2="480" y2="82" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" opacity="0.18" marker-end="url(#m4a2)"/>
+<line x1="304" y1="114" x2="216" y2="156" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" opacity="0.18" marker-end="url(#m4a1)"/>
+<line x1="304" y1="114" x2="392" y2="156" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" opacity="0.18" marker-end="url(#m4a2)"/>
+<line x1="392" y1="114" x2="304" y2="156" stroke="#d13d0e" stroke-width="2.8" marker-end="url(#m4a0)"/>
+<line x1="392" y1="114" x2="480" y2="156" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" opacity="0.18" marker-end="url(#m4a2)"/>
+<line x1="480" y1="114" x2="392" y2="156" stroke="#d13d0e" stroke-width="1.3" opacity="0.18" marker-end="url(#m4a0)"/>
+<line x1="480" y1="114" x2="568" y2="156" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" opacity="0.18" marker-end="url(#m4a1)"/>
+<line x1="216" y1="188" x2="260" y2="230" stroke="#d13d0e" stroke-width="1.3" opacity="0.18" marker-end="url(#m4a0)"/>
+<line x1="216" y1="188" x2="172" y2="230" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" opacity="0.18" marker-end="url(#m4a2)"/>
+<line x1="304" y1="188" x2="260" y2="230" stroke="#1a5fd0" stroke-width="2.8" stroke-dasharray="6 4" marker-end="url(#m4a1)"/>
+<line x1="304" y1="188" x2="348" y2="230" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" opacity="0.18" marker-end="url(#m4a2)"/>
+<line x1="392" y1="188" x2="436" y2="230" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" opacity="0.18" marker-end="url(#m4a1)"/>
+<line x1="480" y1="188" x2="348" y2="230" stroke="#d13d0e" stroke-width="1.3" opacity="0.18" marker-end="url(#m4a0)"/>
+<line x1="480" y1="188" x2="524" y2="230" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" opacity="0.18" marker-end="url(#m4a1)"/>
+<line x1="568" y1="188" x2="612" y2="230" stroke="#d13d0e" stroke-width="1.3" opacity="0.18" marker-end="url(#m4a0)"/>
+<line x1="568" y1="188" x2="524" y2="230" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" opacity="0.18" marker-end="url(#m4a2)"/>
+<line x1="172" y1="262" x2="216" y2="304" stroke="#d13d0e" stroke-width="1.3" opacity="0.18" marker-end="url(#m4a0)"/>
+<line x1="172" y1="262" x2="304" y2="304" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" opacity="0.18" marker-end="url(#m4a1)"/>
+<line x1="260" y1="262" x2="216" y2="304" stroke="#00947d" stroke-width="2.8" stroke-dasharray="2 3" marker-end="url(#m4a2)"/>
+<line x1="348" y1="262" x2="392" y2="304" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" opacity="0.18" marker-end="url(#m4a1)"/>
+<line x1="436" y1="262" x2="480" y2="304" stroke="#d13d0e" stroke-width="1.3" opacity="0.18" marker-end="url(#m4a0)"/>
+<line x1="436" y1="262" x2="304" y2="304" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" opacity="0.18" marker-end="url(#m4a2)"/>
+<line x1="524" y1="262" x2="568" y2="304" stroke="#d13d0e" stroke-width="1.3" opacity="0.18" marker-end="url(#m4a0)"/>
+<line x1="612" y1="262" x2="480" y2="304" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" opacity="0.18" marker-end="url(#m4a1)"/>
+<line x1="612" y1="262" x2="568" y2="304" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" opacity="0.18" marker-end="url(#m4a2)"/>
+<line x1="216" y1="336" x2="304" y2="378" stroke="#1a5fd0" stroke-width="2.8" stroke-dasharray="6 4" marker-end="url(#m4a1)"/>
+<line x1="304" y1="336" x2="392" y2="378" stroke="#d13d0e" stroke-width="1.3" opacity="0.18" marker-end="url(#m4a0)"/>
+<line x1="392" y1="336" x2="480" y2="378" stroke="#d13d0e" stroke-width="1.3" opacity="0.18" marker-end="url(#m4a0)"/>
+<line x1="392" y1="336" x2="304" y2="378" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" opacity="0.18" marker-end="url(#m4a2)"/>
+<line x1="480" y1="336" x2="392" y2="378" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" opacity="0.18" marker-end="url(#m4a2)"/>
+<line x1="568" y1="336" x2="480" y2="378" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" opacity="0.18" marker-end="url(#m4a1)"/>
+<line x1="304" y1="410" x2="392" y2="452" stroke="#d13d0e" stroke-width="2.8" marker-end="url(#m4a0)"/>
+<line x1="392" y1="410" x2="392" y2="452" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" opacity="0.18" marker-end="url(#m4a1)"/>
+<line x1="480" y1="410" x2="392" y2="452" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" opacity="0.18" marker-end="url(#m4a2)"/>
+<g opacity="0.3"><rect x="360" y="10" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="392" y="25" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">3210</text></g>
+<g opacity="0.3"><rect x="272" y="84" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="304" y="99" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">2310</text></g>
+<g><rect x="360" y="84" width="64" height="30" rx="4" fill="#fff" stroke="#1a1a2e" stroke-width="2"/>
+<text x="392" y="99" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e" font-weight="700">3120</text></g>
+<g opacity="0.3"><rect x="448" y="84" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="480" y="99" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">3201</text></g>
+<g opacity="0.3"><rect x="184" y="158" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="216" y="173" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">2130</text></g>
+<g><rect x="272" y="158" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="304" y="173" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">1320</text></g>
+<g opacity="0.3"><rect x="360" y="158" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="392" y="173" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">2301</text></g>
+<g opacity="0.3"><rect x="448" y="158" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="480" y="173" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">3102</text></g>
+<g opacity="0.3"><rect x="536" y="158" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="568" y="173" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">3021</text></g>
+<g opacity="0.3"><rect x="140" y="232" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="172" y="247" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">2103</text></g>
+<g><rect x="228" y="232" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="260" y="247" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">1230</text></g>
+<g opacity="0.3"><rect x="316" y="232" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="348" y="247" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">1302</text></g>
+<g opacity="0.3"><rect x="404" y="232" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="436" y="247" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">2031</text></g>
+<g opacity="0.3"><rect x="492" y="232" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="524" y="247" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">3012</text></g>
+<g opacity="0.3"><rect x="580" y="232" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="612" y="247" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">0321</text></g>
+<g><rect x="184" y="306" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="216" y="321" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">1203</text></g>
+<g opacity="0.3"><rect x="272" y="306" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="304" y="321" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">2013</text></g>
+<g opacity="0.3"><rect x="360" y="306" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="392" y="321" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">1032</text></g>
+<g opacity="0.3"><rect x="448" y="306" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="480" y="321" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">0231</text></g>
+<g opacity="0.3"><rect x="536" y="306" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="568" y="321" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">0312</text></g>
+<g><rect x="272" y="380" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="304" y="395" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">1023</text></g>
+<g opacity="0.3"><rect x="360" y="380" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="392" y="395" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">0213</text></g>
+<g opacity="0.3"><rect x="448" y="380" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="480" y="395" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">0132</text></g>
+<g><rect x="360" y="454" width="64" height="30" rx="4" fill="#e1f5ee" stroke="#00947d" stroke-width="1.2"/>
+<text x="392" y="469" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">0123</text></g>
+<line x1="150" y1="500" x2="180" y2="500" stroke="#d13d0e" stroke-width="1.6"/><text x="188" y="500" dominant-baseline="central" font-size="12" fill="#1a1a2e">command 1</text>
+<line x1="320" y1="500" x2="350" y2="500" stroke="#1a5fd0" stroke-width="1.6" stroke-dasharray="6 4"/><text x="358" y="500" dominant-baseline="central" font-size="12" fill="#1a1a2e">command 2</text>
+<line x1="490" y1="500" x2="520" y2="500" stroke="#00947d" stroke-width="1.6" stroke-dasharray="2 3"/><text x="528" y="500" dominant-baseline="central" font-size="12" fill="#1a1a2e">command 3</text>
+</svg>
+    <figcaption>
+      <b>Figure 4. One computation from <code>[3, 1, 2, 0]</code>.</b> At each step it executes the lowest-numbered command whose condition is true: commands 1, 2, 3, 2, 1. It stops at <code>[0, 1, 2, 3]</code>.
+    </figcaption>
+  </figure>
+
+  <figure class="fig" id="pathB">
+<svg viewBox="0 0 680 520" width="100%" role="img" aria-label="Computation from 3120 executing commands 3, 2, 1, 2, 3" style="display:block;max-width:680px;margin:0 auto;font-family:var(--sans)">
+<defs><marker id="m4b0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#d13d0e" stroke-width="1.6"/></marker><marker id="m4b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#1a5fd0" stroke-width="1.6"/></marker><marker id="m4b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#00947d" stroke-width="1.6"/></marker></defs>
+<text x="10" y="25.0" dominant-baseline="central" font-size="12" fill="#6f7583">6 out of order</text>
+<text x="10" y="99.0" dominant-baseline="central" font-size="12" fill="#6f7583">5 out of order</text>
+<text x="10" y="173.0" dominant-baseline="central" font-size="12" fill="#6f7583">4 out of order</text>
+<text x="10" y="247.0" dominant-baseline="central" font-size="12" fill="#6f7583">3 out of order</text>
+<text x="10" y="321.0" dominant-baseline="central" font-size="12" fill="#6f7583">2 out of order</text>
+<text x="10" y="395.0" dominant-baseline="central" font-size="12" fill="#6f7583">1 out of order</text>
+<text x="10" y="469.0" dominant-baseline="central" font-size="12" fill="#6f7583">0 out of order</text>
+<line x1="392" y1="40" x2="304" y2="82" stroke="#d13d0e" stroke-width="1.3" opacity="0.18" marker-end="url(#m4b0)"/>
+<line x1="392" y1="40" x2="392" y2="82" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" opacity="0.18" marker-end="url(#m4b1)"/>
+<line x1="392" y1="40" x2="480" y2="82" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" opacity="0.18" marker-end="url(#m4b2)"/>
+<line x1="304" y1="114" x2="216" y2="156" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" opacity="0.18" marker-end="url(#m4b1)"/>
+<line x1="304" y1="114" x2="392" y2="156" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" opacity="0.18" marker-end="url(#m4b2)"/>
+<line x1="392" y1="114" x2="304" y2="156" stroke="#d13d0e" stroke-width="1.3" opacity="0.18" marker-end="url(#m4b0)"/>
+<line x1="392" y1="114" x2="480" y2="156" stroke="#00947d" stroke-width="2.8" stroke-dasharray="2 3" marker-end="url(#m4b2)"/>
+<line x1="480" y1="114" x2="392" y2="156" stroke="#d13d0e" stroke-width="1.3" opacity="0.18" marker-end="url(#m4b0)"/>
+<line x1="480" y1="114" x2="568" y2="156" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" opacity="0.18" marker-end="url(#m4b1)"/>
+<line x1="216" y1="188" x2="260" y2="230" stroke="#d13d0e" stroke-width="1.3" opacity="0.18" marker-end="url(#m4b0)"/>
+<line x1="216" y1="188" x2="172" y2="230" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" opacity="0.18" marker-end="url(#m4b2)"/>
+<line x1="304" y1="188" x2="260" y2="230" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" opacity="0.18" marker-end="url(#m4b1)"/>
+<line x1="304" y1="188" x2="348" y2="230" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" opacity="0.18" marker-end="url(#m4b2)"/>
+<line x1="392" y1="188" x2="436" y2="230" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" opacity="0.18" marker-end="url(#m4b1)"/>
+<line x1="480" y1="188" x2="348" y2="230" stroke="#d13d0e" stroke-width="1.3" opacity="0.18" marker-end="url(#m4b0)"/>
+<line x1="480" y1="188" x2="524" y2="230" stroke="#1a5fd0" stroke-width="2.8" stroke-dasharray="6 4" marker-end="url(#m4b1)"/>
+<line x1="568" y1="188" x2="612" y2="230" stroke="#d13d0e" stroke-width="1.3" opacity="0.18" marker-end="url(#m4b0)"/>
+<line x1="568" y1="188" x2="524" y2="230" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" opacity="0.18" marker-end="url(#m4b2)"/>
+<line x1="172" y1="262" x2="216" y2="304" stroke="#d13d0e" stroke-width="1.3" opacity="0.18" marker-end="url(#m4b0)"/>
+<line x1="172" y1="262" x2="304" y2="304" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" opacity="0.18" marker-end="url(#m4b1)"/>
+<line x1="260" y1="262" x2="216" y2="304" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" opacity="0.18" marker-end="url(#m4b2)"/>
+<line x1="348" y1="262" x2="392" y2="304" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" opacity="0.18" marker-end="url(#m4b1)"/>
+<line x1="436" y1="262" x2="480" y2="304" stroke="#d13d0e" stroke-width="1.3" opacity="0.18" marker-end="url(#m4b0)"/>
+<line x1="436" y1="262" x2="304" y2="304" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" opacity="0.18" marker-end="url(#m4b2)"/>
+<line x1="524" y1="262" x2="568" y2="304" stroke="#d13d0e" stroke-width="2.8" marker-end="url(#m4b0)"/>
+<line x1="612" y1="262" x2="480" y2="304" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" opacity="0.18" marker-end="url(#m4b1)"/>
+<line x1="612" y1="262" x2="568" y2="304" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" opacity="0.18" marker-end="url(#m4b2)"/>
+<line x1="216" y1="336" x2="304" y2="378" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" opacity="0.18" marker-end="url(#m4b1)"/>
+<line x1="304" y1="336" x2="392" y2="378" stroke="#d13d0e" stroke-width="1.3" opacity="0.18" marker-end="url(#m4b0)"/>
+<line x1="392" y1="336" x2="480" y2="378" stroke="#d13d0e" stroke-width="1.3" opacity="0.18" marker-end="url(#m4b0)"/>
+<line x1="392" y1="336" x2="304" y2="378" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" opacity="0.18" marker-end="url(#m4b2)"/>
+<line x1="480" y1="336" x2="392" y2="378" stroke="#00947d" stroke-width="1.3" stroke-dasharray="2 3" opacity="0.18" marker-end="url(#m4b2)"/>
+<line x1="568" y1="336" x2="480" y2="378" stroke="#1a5fd0" stroke-width="2.8" stroke-dasharray="6 4" marker-end="url(#m4b1)"/>
+<line x1="304" y1="410" x2="392" y2="452" stroke="#d13d0e" stroke-width="1.3" opacity="0.18" marker-end="url(#m4b0)"/>
+<line x1="392" y1="410" x2="392" y2="452" stroke="#1a5fd0" stroke-width="1.3" stroke-dasharray="6 4" opacity="0.18" marker-end="url(#m4b1)"/>
+<line x1="480" y1="410" x2="392" y2="452" stroke="#00947d" stroke-width="2.8" stroke-dasharray="2 3" marker-end="url(#m4b2)"/>
+<g opacity="0.3"><rect x="360" y="10" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="392" y="25" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">3210</text></g>
+<g opacity="0.3"><rect x="272" y="84" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="304" y="99" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">2310</text></g>
+<g><rect x="360" y="84" width="64" height="30" rx="4" fill="#fff" stroke="#1a1a2e" stroke-width="2"/>
+<text x="392" y="99" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e" font-weight="700">3120</text></g>
+<g opacity="0.3"><rect x="448" y="84" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="480" y="99" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">3201</text></g>
+<g opacity="0.3"><rect x="184" y="158" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="216" y="173" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">2130</text></g>
+<g opacity="0.3"><rect x="272" y="158" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="304" y="173" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">1320</text></g>
+<g opacity="0.3"><rect x="360" y="158" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="392" y="173" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">2301</text></g>
+<g><rect x="448" y="158" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="480" y="173" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">3102</text></g>
+<g opacity="0.3"><rect x="536" y="158" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="568" y="173" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">3021</text></g>
+<g opacity="0.3"><rect x="140" y="232" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="172" y="247" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">2103</text></g>
+<g opacity="0.3"><rect x="228" y="232" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="260" y="247" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">1230</text></g>
+<g opacity="0.3"><rect x="316" y="232" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="348" y="247" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">1302</text></g>
+<g opacity="0.3"><rect x="404" y="232" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="436" y="247" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">2031</text></g>
+<g><rect x="492" y="232" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="524" y="247" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">3012</text></g>
+<g opacity="0.3"><rect x="580" y="232" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="612" y="247" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">0321</text></g>
+<g opacity="0.3"><rect x="184" y="306" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="216" y="321" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">1203</text></g>
+<g opacity="0.3"><rect x="272" y="306" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="304" y="321" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">2013</text></g>
+<g opacity="0.3"><rect x="360" y="306" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="392" y="321" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">1032</text></g>
+<g opacity="0.3"><rect x="448" y="306" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="480" y="321" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">0231</text></g>
+<g><rect x="536" y="306" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="568" y="321" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">0312</text></g>
+<g opacity="0.3"><rect x="272" y="380" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="304" y="395" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">1023</text></g>
+<g opacity="0.3"><rect x="360" y="380" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="392" y="395" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">0213</text></g>
+<g><rect x="448" y="380" width="64" height="30" rx="4" fill="#fff" stroke="#b9b3a6" stroke-width="0.8"/>
+<text x="480" y="395" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">0132</text></g>
+<g><rect x="360" y="454" width="64" height="30" rx="4" fill="#e1f5ee" stroke="#00947d" stroke-width="1.2"/>
+<text x="392" y="469" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="var(--mono)" fill="#1a1a2e">0123</text></g>
+<line x1="150" y1="500" x2="180" y2="500" stroke="#d13d0e" stroke-width="1.6"/><text x="188" y="500" dominant-baseline="central" font-size="12" fill="#1a1a2e">command 1</text>
+<line x1="320" y1="500" x2="350" y2="500" stroke="#1a5fd0" stroke-width="1.6" stroke-dasharray="6 4"/><text x="358" y="500" dominant-baseline="central" font-size="12" fill="#1a1a2e">command 2</text>
+<line x1="490" y1="500" x2="520" y2="500" stroke="#00947d" stroke-width="1.6" stroke-dasharray="2 3"/><text x="528" y="500" dominant-baseline="central" font-size="12" fill="#1a1a2e">command 3</text>
+</svg>
+    <figcaption>
+      <b>Figure 5. Another computation from <code>[3, 1, 2, 0]</code>.</b> At each step it executes the highest-numbered command whose condition is true: commands 3, 2, 1, 2, 3. It takes a different path to the same state, in the same five steps: <code>[3, 1, 2, 0]</code> has five pairs out of order, and every step puts one pair in order.
+    </figcaption>
+  </figure>
+
   <h2>4. A second example: shortest paths</h2>
   <p>
     A directed graph has vertices and edges, and each edge has a length,
@@ -234,7 +580,7 @@
     </div>
     <div class="msg" id="p-msg"></div>
     <figcaption>
-      <b>Figure 2. Running the shortest-path program.</b>
+      <b>Figure 6. Running the shortest-path program.</b>
       Row <code>j</code>, column <code>k</code> of the table is
       <code>D[j][k]</code>. <b>Choose at random</b> executes one of the
       commands whose condition is true and says which; the blue cells are
@@ -515,7 +861,7 @@
   };
   reset();
 
-  /* ---------- Figure 2: shortest paths ---------- */
+  /* ---------- Figure 6: shortest paths ---------- */
   const V = ['A', 'B', 'C', 'D'], n = V.length, INF = Infinity;
   const EDGES = [['A','B',4], ['A','C',1], ['C','B',2], ['B','D',1],
                  ['C','D',5], ['D','A',3]];
