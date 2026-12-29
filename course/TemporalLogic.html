@@ -453,6 +453,46 @@ Z[j], Z[j+1] = Z[j+1], Z[j]
 <span class="as">{f(Z) &lt; k}</span></pre>
   </div>
 
+  <p>
+    We will use the same symbols for a predicate and its truth set; the
+    meaning of the symbol will be evident from the context. For example, in
+    <span class="math">[<var>P</var> &rArr; <var>Q</var>]</span> the symbols
+    <var>P</var> and <var>Q</var> refer to predicates, whereas in
+    <span class="math"><var>P</var> &sube; <var>Q</var></span> the symbols
+    refer to truth sets.
+  </p>
+  <p>The Hoare triple
+    <span class="math">{<var>P</var>} <var>c</var> {<var>Q</var>}</span> is
+    equivalent to
+    <span class="math"><var>N</var><sub><var>c</var></sub>(<var>P</var>) &sube; <var>Q</var></span>:
+  </p>
+  <div class="calc">{<var>P</var>} <var>c</var> {<var>Q</var>} &ensp;&equiv;&ensp; <var>N</var><sub><var>c</var></sub>(<var>P</var>) &sube; <var>Q</var></div>
+  <p>So, for all actions <var>c</var>,
+    <span class="math">{<var>P</var>} <var>c</var> {<var>Q</var>}</span> is
+    equivalent to
+    <span class="math"><var>N</var>(<var>P</var>) &sube; <var>Q</var></span>:
+  </p>
+  <div class="calc">(&forall;<var>c</var> &isin; <var>A</var> : {<var>P</var>} <var>c</var> {<var>Q</var>}) &ensp;&equiv;&ensp; <var>N</var>(<var>P</var>) &sube; <var>Q</var></div>
+
+  <h2>Safety expressed in Computation Tree Logic</h2>
+
+  <p>
+    Computation Tree Logic (CTL) is used in specifying concurrent systems.
+    <b>Safety</b> statements say that all states in all computations are
+    safe. <b>Progress</b> statements say that a goal will be reached
+    eventually.
+  </p>
+  <p>
+    Violations of safety statements can be detected during execution: check
+    each new statement to determine if it is safe or not. By contrast,
+    violations of progress statements cannot be checked, because checks are
+    on finite computations and progress is defined in terms of infinite
+    computations. Next we discuss safety using CTL primitives and graphs.
+  </p>
+  <p>
+    Next we discuss CTL primitives AX, EX and AG, EG.
+  </p>
+
   <h2>3. Safety: Stable, Always, Invariant, Unless</h2>
   <div class="todo">Main idea.</div>
 
