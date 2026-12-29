@@ -70,6 +70,30 @@
   table.cmp th{background:#f6f4ee; color:var(--ink); font-weight:700; font-family:var(--sans)}
   .todo{margin:22px 0; padding:18px; border:2px dashed var(--line);
     border-radius:12px; color:var(--muted); font-size:14.5px; text-align:center}
+  .todo-list{text-align:left}
+  .todo-list .lead-in{display:block; font:700 11.5px/1 var(--sans); letter-spacing:.14em;
+    text-transform:uppercase; color:var(--muted); margin-bottom:10px}
+  .todo-list ol{margin:0}
+  .todo-list li{color:var(--muted)}
+  /* a worked example */
+  .aside{margin:24px 0 22px; padding:15px 19px 14px; font-size:15.5px;
+    line-height:1.6; color:var(--body); background:#f7f5ef;
+    border:1px solid var(--line); border-radius:10px}
+  .aside b{color:var(--ink)}
+  .aside .lead-in{display:block; font:700 11.5px/1 var(--sans);
+    letter-spacing:.14em; text-transform:uppercase; color:var(--muted);
+    margin-bottom:9px}
+  .aside p:last-child{margin-bottom:0}
+  /* a block of code; assertions in teal */
+  pre.code{margin:12px 0 16px; padding:12px 18px; overflow-x:auto;
+    background:#fff; border:1px solid var(--line); border-left:4px solid var(--ink);
+    border-radius:0 10px 10px 0; font:13.5px/1.7 var(--mono); color:var(--ink)}
+  pre.code .kw{color:var(--orange)}
+  pre.code .as{color:var(--teal); font-weight:600}
+  pre.code sup{font-size:70%; line-height:0}
+  .calc{font:400 19px/1.5 var(--mathf); color:var(--ink);
+    background:#fbf9f5; border:1px solid var(--line); border-radius:8px;
+    padding:10px 16px; margin:4px 0 16px; overflow-x:auto}
 </style>
 <link rel="stylesheet" href="homework-math.css">
 <link rel="stylesheet" href="course-nav.css">
@@ -380,85 +404,115 @@
   </div>
 
   <h2>Hoare Triples and Out-Neighborhoods</h2>
-  A Hoare triple <var>{P} c {Q}</var>, where P and Q are predicates and c is
-  an action says that if P holds when execution of c is started then execution
-  of c will terminate and Q holds when c terminates.
 
-  <p>
-    <b>Example: Nondeterministic Sorting.</b>
-    A program to sort a list of N numbers, Z[0:N], in ascending order,
-     consists of N-1 actions where the j-th action is:
-    <pre>
-      if Z[j] > Z[j+1]:
-        Z[j], Z[j+1] = Z[j+1], Z[j]
-    </pre>
-    The state is given by the list Z that is being sorted.
-    Let Z^{0} be the initial value of Z. An example of a Hoare triple
-    is {P} c_{j} {Q} where c_{j} is the j-th action and
-    P is Z is a permutation of Z^{0}, and Q is the same as P.
-    <pre>
-      {Z is a permutation of Z^{0}}
-      if Z[j] > Z[j+1]:
-        Z[j], Z[j+1] = Z[j+1], Z[j]
-      {Z is a permutation of Z^{0}}
-    </pre>
+  <div class="defn">
+    <span class="lead-in">Hoare triple</span>
+    <div class="f">{<var>P</var>} <var>c</var> {<var>Q</var>}</div>
+    <p class="e"><var>P</var> and <var>Q</var> are predicates and
+      <var>c</var> is an action. The triple says that if <var>P</var> holds
+      when execution of <var>c</var> is started, then execution of
+      <var>c</var> will terminate and <var>Q</var> holds when <var>c</var>
+      terminates.</p>
+  </div>
+
+  <div class="aside">
+    <span class="lead-in">Example: nondeterministic sorting</span>
     <p>
-      Let f(Z) be the number of out-of-order pairs.
-      An out of order pair is a pair of integers i, j
-      where Z[i] > Z[j] and i < j.
-      Another example of a set of Hoare triples is:
-      For all k:
-      <pre>
-        \{(f(z) = k) AND (Z[j] > Z[j+1])\}
-        Z[j], Z[j+1] = Z[j+1], Z[j]
-        \{(f(z) < k)\}
-      </pre>
+      A program to sort a list of <var>N</var> numbers,
+      <code>Z[0:N]</code>, in ascending order, consists of
+      <span class="math"><var>N</var> &minus; 1</span> actions, where the
+      <var>j</var>-th action is:
     </p>
+<pre class="code"><span class="kw">if</span> Z[j] &gt; Z[j+1]:
+    Z[j], Z[j+1] = Z[j+1], Z[j]</pre>
+    <p>
+      The state is given by the list <var>Z</var> that is being sorted. Let
+      <span class="math"><var>Z</var><sup>0</sup></span> be the initial value
+      of <var>Z</var>. An example of a Hoare triple is
+      <span class="math">{<var>P</var>} <var>c</var><sub><var>j</var></sub> {<var>Q</var>}</span>,
+      where <span class="math"><var>c</var><sub><var>j</var></sub></span> is
+      the <var>j</var>-th action, <var>P</var> is
+      &ldquo;<var>Z</var> is a permutation of
+      <span class="math"><var>Z</var><sup>0</sup></span>&rdquo;, and
+      <var>Q</var> is the same as <var>P</var>:
+    </p>
+<pre class="code"><span class="as">{Z is a permutation of Z<sup>0</sup>}</span>
+<span class="kw">if</span> Z[j] &gt; Z[j+1]:
+    Z[j], Z[j+1] = Z[j+1], Z[j]
+<span class="as">{Z is a permutation of Z<sup>0</sup>}</span></pre>
+    <p>
+      Let <span class="math"><var>f</var>(<var>Z</var>)</span> be the number
+      of out-of-order pairs. An out-of-order pair is a pair of integers
+      <var>i</var>, <var>j</var> where
+      <span class="math"><var>Z</var>[<var>i</var>] &gt; <var>Z</var>[<var>j</var>]</span>
+      and <span class="math"><var>i</var> &lt; <var>j</var></span>.
+      Another example of a set of Hoare triples is, for all <var>k</var>:
+    </p>
+<pre class="code"><span class="as">{(f(Z) = k) &and; (Z[j] &gt; Z[j+1])}</span>
+Z[j], Z[j+1] = Z[j+1], Z[j]
+<span class="as">{f(Z) &lt; k}</span></pre>
+  </div>
+
   <h2>3. Safety: Stable, Always, Invariant, Unless</h2>
   <div class="todo">Main idea.</div>
 
   <h3>Stable</h3>
-  A set X of vertices (states) in the graph is a stable set exactly when
-  N(X) is a subset of X. We write
-  stable(X) to indicate that X is stable.
-  Set X is stable exactly when there are no edges out of X and hence there are
-  no paths out of X. So
-  <p>
-    stable(X) = R(X) is a subset of X
-  </p>
-  For a stable set of states X, if X holds at any point in a computation then
-  it continues to hold forever thereafter in that computation.
-  <p>
-    We show that X is stable by proving that for all actions c: N_c(X) is a subset of X.
-    So for a program we prove for each action c the Hoare triple {X} c {X} which
-    says that if X holds when exectution of c is started then execution of c terminates
-    and X continues to hold at termination.
-  </p>
+
+  <div class="defn">
+    <span class="lead-in">Stable set</span>
+    <div class="f">stable(<var>X</var>) &ensp;&equiv;&ensp; <var>N</var>(<var>X</var>) &sube; <var>X</var></div>
+    <p class="e">A set <var>X</var> of vertices (states) in the graph is a
+      <b>stable</b> set exactly when <var>N</var>(<var>X</var>) is a subset
+      of <var>X</var>. We write stable(<var>X</var>) to indicate that
+      <var>X</var> is stable.</p>
+  </div>
 
   <p>
-    <b>Example: Nondeterministic Sorting.</b>
-    A stable set is the set of all lists that are permutations of each other;
-    for example the set of lists that are permutations of Z^{0}, the initial
-    value of Z, is  stable.
+    Set <var>X</var> is stable exactly when there are no edges out of
+    <var>X</var>, and hence there are no paths out of <var>X</var>. So
+  </p>
+  <div class="calc">stable(<var>X</var>) &ensp;&equiv;&ensp; <var>R</var>(<var>X</var>) &sube; <var>X</var></div>
+  <p>
+    For a stable set of states <var>X</var>, if <var>X</var> holds at any
+    point in a computation, then it continues to hold forever thereafter in
+    that computation.
+  </p>
+  <p>
+    We show that <var>X</var> is stable by proving that for all actions
+    <var>c</var>:
+    <span class="math"><var>N</var><sub><var>c</var></sub>(<var>X</var>) &sube; <var>X</var></span>.
+    So for a program we prove, for each action <var>c</var>, the Hoare triple
+    <span class="math">{<var>X</var>} <var>c</var> {<var>X</var>}</span>,
+    which says that if <var>X</var> holds when execution of <var>c</var> is
+    started, then execution of <var>c</var> terminates and <var>X</var>
+    continues to hold at termination.
   </p>
 
-  <ol>
-    <li>
-      Invariant
-    </li>
-    <li>
-      AG
-    </li>
-    <li>
-      stable in terms of AG. X subset Y implies AG X subset AG Y. Proving always
-    </li>
-    <li>
-      p next p or  q . P unless Q.
-    </li>
-    <li>
-      Using invariants in AG and unless.
-    </li>
-  </ol>
+  <div class="aside">
+    <span class="lead-in">Example: nondeterministic sorting</span>
+    <p>
+      A stable set is the set of all lists that are permutations of each
+      other; for example, the set of lists that are permutations of
+      <span class="math"><var>Z</var><sup>0</sup></span>, the initial value
+      of <var>Z</var>, is stable.
+    </p>
+  </div>
+
+  <div class="todo todo-list">
+    <span class="lead-in">Still to write</span>
+    <ol>
+      <li>Invariant</li>
+      <li>AG</li>
+      <li>stable in terms of AG.
+        <span class="math"><var>X</var> &sube; <var>Y</var></span> implies
+        <span class="math">AG <var>X</var> &sube; AG <var>Y</var></span>.
+        Proving always</li>
+      <li><var>p</var> next <var>p</var> or <var>q</var>.
+        <var>P</var> unless <var>Q</var>.</li>
+      <li>Using invariants in AG and unless.</li>
+    </ol>
+  </div>
+
   <h2>4. Example</h2>
   <div class="todo">Worked example.</div>
 
