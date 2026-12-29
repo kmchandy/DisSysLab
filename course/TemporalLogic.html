@@ -88,9 +88,10 @@
   <p>
     A concurrent system is a set of states and a set of actions.
     Execution of an action causes a state transition; the transition
-    may be from a state back to itself. Each action can be executed
-    in each state. An action <var>c</var> is represented as a total binary
-    relation between states, where
+    may be from a state back to itself. All actions can be executed
+    in all states. An action <var>c</var> is represented as a total binary
+    relation <span class="math"><span class="ar"><span class="al">c</span>&#x27F6;</span></span>
+    between states, where
     <span class="math"><var>S</var><span class="ar"><span class="al">c</span>&#x27F6;</span><var>S</var>&prime;</span>
     means that there exists a transition from state <var>S</var> to
     <var>S</var>&prime; due to the execution of action <var>c</var>. The
@@ -106,7 +107,11 @@
     <var>S</var>&prime; due to the execution of <var>c</var>. For all actions
     <var>c</var> and all states <var>S</var> there exists at least one edge
     labeled <var>c</var> from <var>S</var>; that edge may be from
-    <var>S</var> back to itself.
+    <var>S</var> back to itself. There may be more than one edge from <var>S</var>
+    labeled <var>c</var>; a transition from <var>S</var> due to the execution of
+    action <var>c</var> can end in any state <var>S</var>&prime; where there exists
+    an edge <var>S</var> to <var>S</var>&prime; labeled
+    <var>c</var>.
   </p>
 
   <figure class="fig">
@@ -158,10 +163,10 @@
   <h2>2. Directed graphs</h2>
 
   <p>
-    A concurrent system is a labeled directed graph
+    A concurrent system is represented by a labeled directed graph
     <span class="math"><var>G</var> = (<var>V</var>, <var>A</var>, <var>E</var>)</span>:
     <var>V</var> is the set of vertices (states), <var>A</var> is the set of
-    actions, and <var>E</var> is the set of labeled edges.
+    action names, and <var>E</var> is the set of labeled edges.
   </p>
 
   <h3>2.1 Edges and paths</h3>
@@ -219,21 +224,21 @@
   <p>Let <var>X</var> be a set of states.</p>
 
   <div class="defn">
-    <span class="lead-in">Out-neighborhood due to action <var>c</var></span>
+    <span class="lead-in">Out-neighborhood of a set of states due to action <var>c</var></span>
     <div class="f"><var>N</var><sub><var>c</var></sub>(<var>X</var>) = { <var>S</var>&prime; | <var>S</var><span class="ar"><span class="al">c</span>&#x27F6;</span><var>S</var>&prime; for some <var>S</var> &isin; <var>X</var> }</div>
     <p class="e">The states reached from <var>X</var> by one edge labeled
       <var>c</var>.</p>
   </div>
 
   <div class="defn">
-    <span class="lead-in">Out-neighborhood</span>
+    <span class="lead-in">Out-neighborhood of a set of states</span>
     <div class="f"><var>N</var>(<var>X</var>) = &bigcup;<sub><var>c</var> &isin; <var>A</var></sub> <var>N</var><sub><var>c</var></sub>(<var>X</var>)</div>
     <p class="e">The states reached from <var>X</var> by one edge with any
       label.</p>
   </div>
 
   <div class="defn">
-    <span class="lead-in">Reachable set</span>
+    <span class="lead-in">Reachable set of states from a set of states</span>
     <div class="f"><var>R</var>(<var>X</var>) = { <var>S</var>&prime; | <var>S</var><span class="ar"><span class="al">*</span>&#x27F6;</span><var>S</var>&prime; for some <var>S</var> &isin; <var>X</var> }</div>
     <p class="e">The states reached from <var>X</var> by a path.</p>
   </div>
@@ -374,9 +379,86 @@
     </div>
   </div>
 
-  <h2>3. Section title</h2>
+  <h2>Hoare Triples and Out-Neighborhoods</h2>
+  A Hoare triple <var>{P} c {Q}</var>, where P and Q are predicates and c is
+  an action says that if P holds when execution of c is started then execution
+  of c will terminate and Q holds when c terminates.
+
+  <p>
+    <b>Example: Nondeterministic Sorting.</b>
+    A program to sort a list of N numbers, Z[0:N], in ascending order,
+     consists of N-1 actions where the j-th action is:
+    <pre>
+      if Z[j] > Z[j+1]:
+        Z[j], Z[j+1] = Z[j+1], Z[j]
+    </pre>
+    The state is given by the list Z that is being sorted.
+    Let Z^{0} be the initial value of Z. An example of a Hoare triple
+    is {P} c_{j} {Q} where c_{j} is the j-th action and
+    P is Z is a permutation of Z^{0}, and Q is the same as P.
+    <pre>
+      {Z is a permutation of Z^{0}}
+      if Z[j] > Z[j+1]:
+        Z[j], Z[j+1] = Z[j+1], Z[j]
+      {Z is a permutation of Z^{0}}
+    </pre>
+    <p>
+      Let f(Z) be the number of out-of-order pairs.
+      An out of order pair is a pair of integers i, j
+      where Z[i] > Z[j] and i < j.
+      Another example of a set of Hoare triples is:
+      For all k:
+      <pre>
+        \{(f(z) = k) AND (Z[j] > Z[j+1])\}
+        Z[j], Z[j+1] = Z[j+1], Z[j]
+        \{(f(z) < k)\}
+      </pre>
+    </p>
+  <h2>3. Safety: Stable, Always, Invariant, Unless</h2>
   <div class="todo">Main idea.</div>
 
+  <h3>Stable</h3>
+  A set X of vertices (states) in the graph is a stable set exactly when
+  N(X) is a subset of X. We write
+  stable(X) to indicate that X is stable.
+  Set X is stable exactly when there are no edges out of X and hence there are
+  no paths out of X. So
+  <p>
+    stable(X) = R(X) is a subset of X
+  </p>
+  For a stable set of states X, if X holds at any point in a computation then
+  it continues to hold forever thereafter in that computation.
+  <p>
+    We show that X is stable by proving that for all actions c: N_c(X) is a subset of X.
+    So for a program we prove for each action c the Hoare triple {X} c {X} which
+    says that if X holds when exectution of c is started then execution of c terminates
+    and X continues to hold at termination.
+  </p>
+
+  <p>
+    <b>Example: Nondeterministic Sorting.</b>
+    A stable set is the set of all lists that are permutations of each other;
+    for example the set of lists that are permutations of Z^{0}, the initial
+    value of Z, is  stable.
+  </p>
+
+  <ol>
+    <li>
+      Invariant
+    </li>
+    <li>
+      AG
+    </li>
+    <li>
+      stable in terms of AG. X subset Y implies AG X subset AG Y. Proving always
+    </li>
+    <li>
+      p next p or  q . P unless Q.
+    </li>
+    <li>
+      Using invariants in AG and unless.
+    </li>
+  </ol>
   <h2>4. Example</h2>
   <div class="todo">Worked example.</div>
 
