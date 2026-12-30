@@ -5,9 +5,8 @@ Design and implementation notes for the framework itself. If you are
 [../GETTING_STARTED.md](../GETTING_STARTED.md) and `dsl grammar`;
 the documents here are for developers who want to read the source.
 
-**Start with [STATUS.md](STATUS.md)** — one page on where the project
-is, what is open, and in what order. It is the only document in this
-folder that is kept current.
+**Start with [reference/architecture.md](reference/architecture.md)**,
+then the overview of the module you are about to read.
 
 The rest is in three folders, and the division is about how each kind
 of document ages:
@@ -19,8 +18,7 @@ of document ages:
 | [decisions/](decisions/) | A choice made once, with its reasons | Frozen. Never updated — a superseded decision gets a new document that says so. |
 
 Anything dated and finished — plans, issue lists, acceptance runs,
-resolved bug reports — moves to [../../archive/](../../archive/) and
-is not maintained.
+resolved bug reports — is deleted; git history keeps it.
 
 ## reference/
 

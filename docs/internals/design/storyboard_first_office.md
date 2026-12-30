@@ -423,5 +423,4 @@ should see the graph, and when, is a real question and is not settled
 here.
 
 **The instructor.** Thirty of these happen at once in a room, and
-someone marks the results. Assessment is in
-[../STATUS.md](../STATUS.md) and is not part of this.
+someone marks the results. Assessment is not part of this.

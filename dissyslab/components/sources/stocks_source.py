@@ -12,8 +12,9 @@ Stooq's daily-history endpoint now answers with a JavaScript
 proof-of-work browser challenge rather than data. Both were free, both
 needed no key, and both broke inside two months. Nothing in the framework
 noticed, because this source caught each failure and reported it as a
-``stocks_error`` message that no sink recognised. See
-``archive/ISSUES_walkthrough_2026-08-17.md``, C1 to C3.
+``stocks_error`` message that no sink recognised. The walkthrough
+that found this (ISSUES_walkthrough_2026-08-17, C1 to C3) is in git
+history.
 
 ``yfinance`` replaces it, and brings one constraint worth stating plainly
 here rather than leaving to be discovered:

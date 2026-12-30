@@ -182,7 +182,7 @@
     <a class="course-back" href="index.html#class-7">Back to course</a>
     <div class="kicker">DisSysLab &middot; Temporal logic</div>
     <h1>An Introduction to Temporal Logic</h1>
-    <div class="todo">Subtitle or one-line summary.</div>
+    <h2>Part 1: safety. States and actions, Hoare triples, AX and AG, and how to prove that nothing bad ever happens</h2>
   </header>
 
   <h2>1. Introduction</h2>
@@ -824,7 +824,21 @@ Z[j], Z[j+1] = Z[j+1], Z[j]
   </figure>
 
   <h2>3. Safety: Stable, Initial States, Invariant, Unless</h2>
-  <div class="todo">Main idea.</div>
+
+  <div class="aside">
+    <span class="lead-in">Main idea</span>
+    <p>
+      A system is safe when every state reachable from an initial state is
+      safe: <span class="math"><var>Init</var> &sube; AG <var>Safe</var></span>.
+      We cannot check reachable states one by one; there are far too many.
+      Instead we find a set <var>P</var> of states that the program can never
+      leave (a <b>stable</b> set), that contains every initial state, and
+      that lies inside <var>Safe</var>. Proving that <var>P</var> is stable
+      needs only one Hoare triple per action. This section builds the pieces:
+      stable sets, how they relate to AG, invariants, and the operators
+      <i>next</i> and <i>unless</i>.
+    </p>
+  </div>
 
   <h3>Stable</h3>
 
@@ -952,14 +966,107 @@ Z[j], Z[j+1] = Z[j+1], Z[j]
     <var>Init</var> and <var>Safe</var>.
   </p>
 
-  <div class="todo todo-list">
-    <span class="lead-in">Still to write</span>
-    <ol>
-      <li><var>p</var> next <var>p</var> or <var>q</var>.
-        <var>P</var> unless <var>Q</var>.</li>
-      <li>Using invariants in AG and unless.</li>
-    </ol>
+  <h3>Next and unless</h3>
+
+  <p>
+    Stable says that a set is never left. Two more operators say what can
+    happen when it is left.
+  </p>
+
+  <div class="defn">
+    <span class="lead-in">Next</span>
+    <div class="f"><var>P</var> next <var>Q</var> &ensp;&equiv;&ensp; <var>N</var>(<var>P</var>) &sube; <var>Q</var> &ensp;&equiv;&ensp; <var>P</var> &sube; AX <var>Q</var></div>
+    <p class="e">From any state in <var>P</var>, whichever action is executed, the
+      next state is in <var>Q</var>. In terms of the program: {<var>P</var>} <var>c</var> {<var>Q</var>} for
+      every action <var>c</var>.</p>
   </div>
+
+  <p>
+    So <span class="math">stable(<var>P</var>) &equiv; <var>P</var> next <var>P</var></span>.
+  </p>
+
+  <div class="defn">
+    <span class="lead-in">Unless</span>
+    <div class="f"><var>P</var> unless <var>Q</var> &ensp;&equiv;&ensp; <var>P</var> next (<var>P</var> &or; <var>Q</var>)</div>
+    <p class="e">From a state in <var>P</var>, the next state is in <var>P</var> or in <var>Q</var>. On
+      every computation, once <var>P</var> holds it keeps holding at least until
+      <var>Q</var> holds; if <var>Q</var> never holds, <var>P</var> holds forever.</p>
+  </div>
+
+  <p>
+    Stable is the special case with nothing to escape to:
+    <span class="math">stable(<var>P</var>) &equiv; <var>P</var> unless <i>false</i></span>.
+  </p>
+
+  <div class="aside">
+    <span class="lead-in">Example: nondeterministic sorting</span>
+    <p>
+      Let <var>M</var> be the number of out-of-order pairs in <var>Z</var>. An action
+      either leaves <var>Z</var> unchanged or swaps one adjacent out-of-order
+      pair, which lowers <var>M</var> by exactly 1. So for every <var>k</var>,
+    </p>
+    <div class="calc">(<var>M</var> = <var>k</var>) unless (<var>M</var> &lt; <var>k</var>) &emsp;and&emsp; stable(<var>M</var> &le; <var>k</var>)</div>
+  </div>
+
+  <h3>Using invariants</h3>
+
+  <p>
+    Once <var>I</var> is known to be an invariant, it holds in every state that a
+    computation can reach. States outside <var>I</var> never occur, so later proofs
+    may ignore them: in each Hoare triple, <var>I</var> can be added to the
+    precondition for free.
+  </p>
+
+  <div class="thm">
+    <span class="lead-in">Rule: stable within an invariant</span>
+    <p><span class="math">invariant(<var>I</var>) &and; (<var>Init</var> &sube; <var>P</var>) &and; (<var>N</var>(<var>P</var> &cap; <var>I</var>) &sube; <var>P</var>) &ensp;&rArr;&ensp; invariant(<var>P</var> &cap; <var>I</var>)</span></p>
+    <p>So <span class="math"><var>Init</var> &sube; AG <var>P</var></span>. In terms
+      of the program, the middle condition is
+      <span class="math">{<var>P</var> &and; <var>I</var>} <var>c</var> {<var>P</var>}</span> for every
+      action <var>c</var>: you may assume <var>I</var> when you prove that <var>P</var> is kept.</p>
+  </div>
+  <div class="proof">
+    <span class="lead-in">Proof</span>
+    <p><span class="math"><var>Init</var> &sube; <var>P</var> &cap; <var>I</var></span>, because
+      <var>Init</var> is inside both. For stability:
+      <span class="math"><var>N</var>(<var>P</var> &cap; <var>I</var>) &sube; <var>N</var>(<var>I</var>) &sube; <var>I</var></span>,
+      because <var>I</var> is stable, and
+      <span class="math"><var>N</var>(<var>P</var> &cap; <var>I</var>) &sube; <var>P</var></span> by assumption.
+      So <span class="math"><var>N</var>(<var>P</var> &cap; <var>I</var>) &sube; <var>P</var> &cap; <var>I</var></span>.
+      Then observation 4 gives
+      <span class="math"><var>Init</var> &sube; <var>P</var> &cap; <var>I</var> &sube; AG <var>P</var></span>.</p>
+  </div>
+
+  <div class="thm">
+    <span class="lead-in">Rule: unless within an invariant</span>
+    <p><span class="math">invariant(<var>I</var>) &and; (<var>N</var>(<var>P</var> &cap; <var>I</var>) &sube; <var>P</var> &cup; <var>Q</var>) &ensp;&rArr;&ensp; (<var>P</var> &and; <var>I</var>) unless <var>Q</var></span></p>
+    <p>In every reachable state <var>I</var> holds, so there
+      <span class="math"><var>P</var> &and; <var>I</var></span> is just <var>P</var>: on every
+      computation, <var>P</var> keeps holding until <var>Q</var> does.</p>
+  </div>
+  <div class="proof">
+    <span class="lead-in">Proof</span>
+    <p><span class="math"><var>N</var>(<var>P</var> &cap; <var>I</var>) &sube; (<var>P</var> &cup; <var>Q</var>) &cap; <var>I</var> &sube; (<var>P</var> &cap; <var>I</var>) &cup; <var>Q</var></span>,
+      using <span class="math"><var>N</var>(<var>P</var> &cap; <var>I</var>) &sube; <var>I</var></span> as above.</p>
+  </div>
+
+  <div class="thm">
+    <span class="lead-in">Rule: conjunction of invariants</span>
+    <p><span class="math">invariant(<var>I</var>) &and; invariant(<var>J</var>) &ensp;&rArr;&ensp; invariant(<var>I</var> &cap; <var>J</var>)</span></p>
+  </div>
+  <div class="proof">
+    <span class="lead-in">Proof</span>
+    <p><span class="math"><var>Init</var> &sube; <var>I</var> &cap; <var>J</var></span>, and
+      <span class="math"><var>N</var>(<var>I</var> &cap; <var>J</var>) &sube; <var>N</var>(<var>I</var>) &cap; <var>N</var>(<var>J</var>) &sube; <var>I</var> &cap; <var>J</var></span>.</p>
+  </div>
+
+  <p>
+    Together these rules let a safety proof be built in layers. Prove a
+    simple invariant first. Then prove the next one with the first assumed
+    in every precondition, and so on. The final invariant is the
+    conjunction of all of them, and it is the <var>P</var> that goes into
+    the safety proof rule.
+  </p>
 
   <h2>4. Example: a safety proof for nondeterministic sorting</h2>
 

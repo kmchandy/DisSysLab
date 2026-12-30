@@ -5,10 +5,9 @@ this before touching anything.
 
 ## Start here
 
-`docs/internals/STATUS.md` — one page: what is true now, what is open,
-in what order. It is the only status document kept current. Then
 `docs/internals/reference/architecture.md`, then the *overview* half of
-whichever module you are about to change.
+whichever module you are about to change. For the course, start with
+`course/index.html`, which is the current schedule.
 
 The measure of success, against which everything is prioritised:
 

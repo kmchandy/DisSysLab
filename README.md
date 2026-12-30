@@ -174,7 +174,6 @@ then studies the algorithms underneath it.**
 | [docs/](docs/) | Reference: components, backends, algorithms, internals |
 | [dissyslab/](dissyslab/) | The library and the gallery |
 | [tests/](tests/) | The suite; CI runs it on Python 3.10–3.14 |
-| [archive/](archive/) | Dated documents, kept but not maintained |
 
 ## Install from source
 

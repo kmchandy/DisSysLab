@@ -561,10 +561,9 @@ then studies the algorithms underneath it.**
 The point of writing the whole thing in the present tense is that this
 table can then be short and specific. Read it as the work list.
 
-Short names in the last column are
-[docs/internals/design/building_by_conversation.md](docs/internals/design/building_by_conversation.md)
-— which carries an implementation checklist in its §8 — and
-[docs/internals/STATUS.md](docs/internals/STATUS.md).
+Short names in the last column refer to
+[docs/internals/design/building_by_conversation.md](docs/internals/design/building_by_conversation.md),
+which carries an implementation checklist in its §8.
 
 | Section | Claim | Today | Where the work is |
 |---|---|---|---|
@@ -577,17 +576,15 @@ Short names in the last column are
 | §1 | Dan's two outboxes come out of the user's own sentence | **Built.** English roles have their outboxes extracted by a strict `send to <name>` rule, with no model involved | — |
 | §1 | The office is renamed when it acquires a purpose | Open question, not a design | design/building_by_conversation.md §7 |
 | §2 | All of it — the spreadsheet, the live Excel formulas, the three checks | **Built** | mac_speed_suite, paper_trader |
-| §2 | *(absent here, and asked for)* ranked output — "show top 10 across strategies" | Not built | STATUS.md §3 |
-| §2 | *(absent here, and asked for)* portfolio-level position sizing | **Cannot be expressed.** Signals are computed per ticker with no shared state. Per-instrument sizing works; anything spanning positions does not | STATUS.md §3 |
+| §2 | *(absent here, and asked for)* ranked output — "show top 10 across strategies" | Not built | not yet designed |
+| §2 | *(absent here, and asked for)* portfolio-level position sizing | **Cannot be expressed.** Signals are computed per ticker with no shared state. Per-instrument sizing works; anything spanning positions does not | not yet designed |
 | §3 | The entire drug-discovery domain: `assay_folder`, `potency_filter`, `structure_canonicaliser`, `pains_screen`, `literature_scout`, and the three checks | **Does not exist.** No components, no checks, no design document. The three characteristic errors named are real and well known; nothing here implements them | nothing yet |
 | §3, "The bet" | Two domain libraries | One: trading | — |
 | "Forty offices" | "The bench" row | Nothing in it exists | — |
-| everywhere | `Reuters is a source` — naming a source yourself | Not built. Sources are library names; this needs source aliasing, which touches the parser, the spec, the checker and codegen | STATUS.md §4 |
+| everywhere | `Reuters is a source` — naming a source yourself | Not built. Sources are library names; this needs source aliasing, which touches the parser, the spec, the checker and codegen | not yet designed |
 
 Everything not listed above is true today and is in
 [README.md](README.md).
-
-Ordering, dates and what blocks what: [docs/internals/STATUS.md](docs/internals/STATUS.md).
 
 ## License
 

@@ -280,8 +280,7 @@ to the LLM) apart from the plumbing they should not touch.
   current board (it sends copies; "nobody busy" means over). They must be
   rewritten for this design, or keep both boards (below).
 - When the new handout is finished: retire `course/lab2.html` (the
-  incident room) and its tests, rename the draft, update STATUS.md's Lab 2
-  paragraph.
+  incident room) and its tests, rename the draft.
 
 ## Decided
 

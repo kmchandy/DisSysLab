@@ -703,7 +703,7 @@ def _tracked_files() -> set[str]:
     """Every path in the repository, as git sees it.
 
     A link check that only asks "does this file exist" has a blind spot
-    the width of an untracked file. `docs/internals/STATUS.md` linked to
+    the width of an untracked file. A status page (since retired) linked to
     a design note that was written but never `git add`ed: the author's
     working tree satisfied the link, every fresh checkout did not, and
     the failure landed in CI where it is slowest to read. The file is on

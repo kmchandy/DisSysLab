@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two UNITY proofs: sorting and shortest paths</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#1a1a2e; --paper:#faf8f3; --panel:#ffffff; --line:#ddd8cd;
+    --muted:#6f7583; --body:rgba(26,26,46,.80);
+    --orange:#d13d0e; --teal:#00947d;
+    --display:'Fraunces',Georgia,'Iowan Old Style',serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--paper); color:var(--ink);
+       font:16.5px/1.65 var(--sans); -webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px; margin:0 auto; padding:44px 20px 80px}
+  h1{font-family:var(--display); font-weight:800; font-size:clamp(30px,4.6vw,44px);
+     line-height:1.08; letter-spacing:-.02em; margin:0 0 14px}
+  h2{font-family:var(--display); font-weight:600; font-size:25px;
+     letter-spacing:-.01em; margin:38px 0 12px}
+  h3{font-family:var(--sans); font-weight:700; font-size:17px; margin:34px 0 8px}
+  p{color:var(--body); margin:0 0 15px}
+  .kicker{font:600 12.5px/1 var(--sans); letter-spacing:.14em; text-transform:uppercase;
+          color:var(--orange); margin-bottom:14px}
+  header.top h2{margin:-2px 0 20px; padding:0; border:0;
+    font-family:var(--display); font-weight:600; font-size:22px;
+    line-height:1.2; letter-spacing:-.01em; color:var(--muted)}
+  figure.fig{margin:32px 0 30px; padding:20px 20px 16px;
+    background:var(--panel); border:1px solid var(--line); border-radius:12px}
+  figure.fig svg{display:block; width:100%; height:auto}
+  figure.fig.wideout{width:min(1240px, calc(100vw - 40px)); max-width:none;
+    position:relative; left:50%; transform:translateX(-50%)}
+  figure.fig figcaption{margin-top:14px; padding-top:13px; border-top:1px solid var(--line);
+    font-size:14.5px; line-height:1.55; color:var(--body)}
+  figure.fig figcaption b{color:var(--ink)}
+  figure.fig figcaption i{color:var(--ink); font-style:normal; font-weight:600}
+  .ctrls{display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center;
+         margin-top:12px; padding-top:12px; border-top:1px solid var(--line)}
+  button{font:600 13.5px var(--sans); color:var(--ink); background:#fff;
+         border:1px solid var(--line); border-radius:8px; padding:7px 14px; cursor:pointer}
+  button:hover{border-color:var(--muted)}
+  button.primary{background:var(--ink); color:#fff; border-color:var(--ink)}
+  button.on{border-color:var(--orange); color:var(--orange); box-shadow:inset 0 0 0 1px var(--orange)}
+  .sep{width:1px; align-self:stretch; background:var(--line)}
+  .status{margin-left:auto; font:13px var(--mono); color:var(--muted); white-space:nowrap}
+  .status b{color:var(--ink); font-weight:600}
+  code{font-family:var(--mono); font-size:.88em;
+       background:#f6f4ee; border-radius:5px; padding:1px 5px}
+  .calc{font-family:var(--mono); font-size:15px; color:var(--ink);
+    background:#fbf9f5; border:1px solid var(--line); border-radius:8px;
+    padding:11px 15px; margin:12px 0}
+  /* a definition: the formula first, the English below it */
+  .defn{margin:22px 0 20px; padding:14px 18px 14px 20px; background:#fff6ef;
+    border:1px solid #f3d3c0; border-left:5px solid var(--orange);
+    border-radius:0 10px 10px 0}
+  .defn .lead-in{display:block; font:700 11.5px/1 var(--sans); letter-spacing:.14em;
+    text-transform:uppercase; color:var(--orange); margin-bottom:9px}
+  .defn .f{font:600 18px/1.5 var(--mono); color:var(--ink); margin:0 0 8px}
+  .defn .e{font-size:16.5px; line-height:1.55; color:var(--ink); margin:0}
+  /* a rule or a law: same layout, in teal */
+  .thm{margin:24px 0 22px; padding:14px 18px 14px 20px; background:#fff;
+    border:1px solid var(--line); border-left:5px solid var(--teal);
+    border-radius:0 10px 10px 0}
+  .thm .lead-in{display:block; font:700 11.5px/1 var(--sans); letter-spacing:.14em;
+    text-transform:uppercase; color:var(--teal); margin-bottom:9px}
+  .thm .f{font:600 18px/1.5 var(--mono); color:var(--ink); margin:0 0 8px}
+  .thm .e{font-size:16.5px; line-height:1.55; color:var(--ink); margin:0}
+  .imp{font-size:1.25em; line-height:1}
+  .proof{margin:6px 0 24px; padding:2px 0 2px 22px; border-left:2px solid var(--line)}
+  .proof > p:last-child{margin-bottom:0}
+  .proof .lead-in{display:block; font:700 11.5px/1 var(--sans);
+    letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin:0 0 9px}
+  ol.facts{margin:10px 0 18px; padding-left:24px; color:var(--body)}
+  ol.facts li{margin:0 0 8px}
+  nav.parts{display:flex; flex-wrap:wrap; gap:6px 18px; margin:0 0 26px; padding:10px 14px;
+    background:#fff; border:1px solid var(--line); border-radius:10px; font-size:14.5px}
+  nav.parts a{color:var(--ink); font-weight:600; text-decoration:none}
+  nav.parts a:hover{text-decoration:underline}
+  table.cmp{width:100%; border-collapse:collapse; margin:16px 0 22px;
+    background:#fff; font-size:15px; color:var(--body)}
+  table.cmp th, table.cmp td{border:1px solid var(--line); padding:8px 12px;
+    text-align:left; vertical-align:top}
+  table.cmp th{background:#f6f4ee; color:var(--ink); font-weight:700}
+  /* the CTL meaning under a UNITY formula */
+  .f.ctl{font-weight:500; font-size:16px; color:var(--body)}
+  .f.ctl::before{content:"In CTL:  "; font:700 11px/1 var(--sans); letter-spacing:.12em;
+    text-transform:uppercase; color:var(--muted)}
+  p.note{font-size:15px; color:var(--muted)}
+  .key{margin:24px 0 22px; padding:18px 22px; background:var(--ink); color:#fff; border-radius:12px}
+  .key .lead-in{display:block; font:700 11.5px/1 var(--sans); letter-spacing:.14em;
+    text-transform:uppercase; color:#5fd3bd; margin-bottom:12px}
+  .key .kf{font:700 clamp(16px,2.6vw,21px)/1.45 var(--mono); margin:0 0 12px; padding:12px 14px;
+    background:rgba(255,255,255,.08); border-radius:8px}
+  .key p{color:rgba(255,255,255,.9); margin:0}
+  .key code{background:rgba(255,255,255,.14); color:#fff}
+  figure.fig svg{max-height:340px}
+  .status{white-space:normal; text-align:right}
+</style>
+<style>
+  ol.steps{margin:10px 0 18px; padding-left:24px; color:var(--body)}
+  ol.steps > li{margin:0 0 12px}
+  .prog{font:14.5px/1.6 var(--mono); color:var(--ink); background:#fbf9f5;
+    border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:12px 0 18px;
+    white-space:pre; overflow-x:auto}
+  .prog .kw{color:var(--orange); font-weight:600}
+  .prog .cm{color:var(--muted)}
+  .draft{margin:0 0 26px; padding:10px 14px; border:2px dashed var(--line); border-radius:10px;
+    font-size:14.5px; color:var(--muted)}
+  figure.fig svg text{font:15px var(--mono); fill:var(--ink)}
+  figure.fig svg text.w{font-size:13px; fill:var(--muted)}
+</style>
+<link rel="stylesheet" href="course-nav.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="course-back" href="UNITY.html">Back to UNITY</a>
+    <div class="kicker">DisSysLab &middot; UNITY &middot; worked proofs</div>
+    <h1>Two UNITY proofs</h1>
+    <h2>Sorting and shortest paths, start to finish</h2>
+    <p>
+      Each proof has the same two halves. <b>Safety:</b> find an invariant
+      and check it with one Hoare triple per action. <b>Progress:</b> find a
+      measure that no action increases and that some fair action decreases,
+      then use ensures, basis, disjunction and induction from the
+      <a href="UNITY.html">UNITY page</a>.
+    </p>
+  </header>
+
+  <div class="draft">Draft proof sketches for review; not yet linked from the course page.</div>
+
+<h2>1. Sorting</h2>
+
+  <p>The program sorts a list <code>Z</code> of <code>n</code> numbers by
+    swapping neighbours that are out of order, in any order.</p>
+
+  <div class="prog"><span class="kw">initially</span>  Z = Z0
+<span class="kw">actions</span>    <span class="cm">-- one for each j, 0 &le; j &lt; n&minus;1; all fair</span>
+  c<sub>j</sub>:  <span class="kw">if</span> Z[j] &gt; Z[j+1] <span class="kw">then</span> swap Z[j], Z[j+1]</div>
+
+  <p>We prove: the list is always a permutation of <code>Z0</code>
+    (safety), and it eventually becomes sorted (progress). Together, the
+    program reaches a sorted permutation of <code>Z0</code>.</p>
+
+<h3>Safety: an invariant</h3>
+
+  <div class="defn">
+    <span class="lead-in">Invariant</span>
+    <div class="f">perm  &equiv;  Z is a permutation of Z0</div>
+    <p class="e">The program never loses or invents a number.</p>
+  </div>
+
+  <ol class="steps">
+    <li><b>Initially:</b> <code>Z0</code> is a permutation of itself.</li>
+    <li><b>Stable:</b> <code>{perm} c<sub>j</sub> {perm}</code> for every
+      <code>j</code>. If <code>c<sub>j</sub></code> swaps, swapping two
+      entries of a permutation of <code>Z0</code> gives another one; if it
+      does not, <code>Z</code> is unchanged.</li>
+  </ol>
+
+  <p>Also, <code>sorted</code> is stable: in a sorted list no
+    <code>c<sub>j</sub></code> finds a pair to swap, so nothing changes.</p>
+
+<h3>Progress: true &#x21A6; sorted</h3>
+
+  <p>The measure is <code>M</code>, the number of pairs
+    <code>i &lt; k</code> with <code>Z[i] &gt; Z[k]</code> (the
+    <b>inversions</b>). Two facts about it:</p>
+  <ol class="facts">
+    <li><b>A swap lowers <code>M</code> by exactly 1.</b> Swapping
+      neighbours <code>j, j+1</code> that are out of order fixes that pair,
+      and every other pair keeps its order, because any other position is
+      either before both or after both.</li>
+    <li><b><code>M = 0</code> exactly when <code>Z</code> is sorted, and if
+      <code>M &gt; 0</code> some neighbouring pair is out of order.</b> A
+      list with every neighbouring pair in order is sorted.</li>
+  </ol>
+
+  <p>So no action ever increases <code>M</code>. Now the proof, for any
+    <code>k &gt; 0</code>:</p>
+
+  <ol class="steps">
+    <li>Fix <code>j</code> and let
+      <code>P<sub>j</sub> &equiv; (M = k &and; Z[j] &gt; Z[j+1])</code>.
+      <ul>
+        <li><b>Ensures:</b> <code>c<sub>j</sub></code> is fair, and from every
+          state of <code>P<sub>j</sub></code> it swaps, making
+          <code>M = k&minus;1</code>. So
+          <code>P<sub>j</sub> &#x25B7;<sup>c<sub>j</sub></sup> &not;P<sub>j</sub></code>,
+          which gives <code>P<sub>j</sub> &#x21A6; &not;P<sub>j</sub></code>.</li>
+        <li><b>Steps into:</b> every action from <code>P<sub>j</sub></code>
+          either changes nothing (still <code>P<sub>j</sub></code>) or swaps
+          some pair (now <code>M &lt; k</code>). So
+          <code>P<sub>j</sub> &#x25B7; P<sub>j</sub> &or; M &lt; k</code>.</li>
+        <li><b>Basis:</b> <code>P<sub>j</sub> &#x21A6; M &lt; k</code>.</li>
+      </ul></li>
+    <li><b>Disjunction</b> over all <code>j</code>:
+      <code>(&exist;j : P<sub>j</sub>) &#x21A6; M &lt; k</code>. By fact 2,
+      <code>&exist;j : P<sub>j</sub></code> is the same as
+      <code>M = k &and; &not;sorted</code>. So
+      <code>(M = k &and; &not;sorted) &#x21A6; M &lt; k</code>.</li>
+    <li><b>Induction</b> on <code>M</code>, with <code>P = true</code> and
+      <code>Q = sorted</code>, gives <code>true &#x21A6; sorted</code>.</li>
+  </ol>
+
+  <div class="key">
+    <span class="lead-in">Result</span>
+    <div class="kf">invariant perm &nbsp;&and;&nbsp; stable sorted &nbsp;&and;&nbsp; true &#x21A6; sorted</div>
+    <p>The program reaches a sorted permutation of <code>Z0</code> and stays
+      there, however the scheduler orders the actions, as long as each is
+      executed infinitely often.</p>
+  </div>
+
+  <p class="note">Fairness matters: if <code>c<sub>0</sub></code> were never
+    executed, the list <code>[2, 1, 3]</code> would never be sorted.</p>
+
+<h2>2. Shortest paths</h2>
+
+  <p>A directed graph has a source <code>s</code> and a weight
+    <code>w(u,v) &ge; 0</code> on each edge. Let <code>D(v)</code> be the
+    length of a shortest path from <code>s</code> to <code>v</code>
+    (<code>&infin;</code> if there is none). Each vertex keeps an estimate
+    <code>d[v]</code>; each edge has an action that tries to improve the
+    estimate at its head. This is the Bellman&ndash;Ford algorithm, with no
+    order imposed on the updates.</p>
+
+  <div class="prog"><span class="kw">initially</span>  d[s] = 0,  d[v] = &infin; for v &ne; s
+<span class="kw">actions</span>    <span class="cm">-- one for each edge (u,v); all fair</span>
+  c<sub>u,v</sub>:  d[v] := min(d[v], d[u] + w(u,v))</div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 560 190" role="img" aria-label="A graph with source s and vertices a, b, t. Edges s to a weight 4, s to b weight 1, b to a weight 2, a to t weight 1, b to t weight 6. Shortest distances: s 0, b 1, a 3, t 4. Shortest-path edges are drawn thick.">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a2e"/></marker>
+      <marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b5b0a5"/></marker></defs>
+      <g fill="none" stroke-width="1.6">
+        <line x1="82" y1="88" x2="248" y2="38" stroke="#b5b0a5" marker-end="url(#arg)"/>
+        <line x1="82" y1="102" x2="248" y2="150" stroke="#1a1a2e" stroke-width="3" marker-end="url(#ar)"/>
+        <line x1="280" y1="138" x2="280" y2="52" stroke="#1a1a2e" stroke-width="3" marker-end="url(#ar)"/>
+        <line x1="306" y1="40" x2="470" y2="88" stroke="#1a1a2e" stroke-width="3" marker-end="url(#ar)"/>
+        <line x1="306" y1="150" x2="470" y2="102" stroke="#b5b0a5" marker-end="url(#arg)"/>
+      </g>
+      <text class="w" x="150" y="50">4</text><text class="w" x="150" y="146">1</text>
+      <text class="w" x="288" y="100">2</text><text class="w" x="392" y="52">1</text><text class="w" x="392" y="144">6</text>
+      <g stroke="#1a1a2e" stroke-width="1.5" fill="#fff">
+        <circle cx="62" cy="95" r="20"/><circle cx="280" cy="30" r="20"/>
+        <circle cx="280" cy="160" r="20"/><circle cx="492" cy="95" r="20"/>
+      </g>
+      <text x="57" y="100">s</text><text x="275" y="35">a</text><text x="275" y="165">b</text><text x="488" y="100">t</text>
+      <text class="w" x="40" y="140">D = 0</text><text class="w" x="310" y="24">D = 3</text>
+      <text class="w" x="310" y="182">D = 1</text><text class="w" x="470" y="140">D = 4</text>
+    </svg>
+    <figcaption><b>Figure 1. An example.</b> Thick edges lie on shortest
+      paths: each satisfies <code>D(v) = D(u) + w(u,v)</code>. Whatever order
+      the actions run in, <code>d</code> ends up equal to <code>D</code>.
+      The direct edge <code>s&rarr;a</code> may set <code>d[a] = 4</code>
+      first; <code>b&rarr;a</code> later lowers it to 3.</figcaption>
+  </figure>
+
+  <p>We prove: an estimate is never too small (safety), and eventually
+    every estimate is exact (progress). We use
+    <code>&infin; + w = &infin;</code>, and the graph is finite.</p>
+
+<h3>Safety: two facts</h3>
+
+  <div class="defn">
+    <span class="lead-in">Invariant</span>
+    <div class="f">I  &equiv;  &forall;v : d[v] &ge; D(v)</div>
+    <p class="e">No estimate is ever below the true distance.</p>
+  </div>
+
+  <ol class="steps">
+    <li><b>Initially:</b> <code>d[s] = 0 = D(s)</code>, and
+      <code>&infin; &ge; D(v)</code>.</li>
+    <li><b>Stable:</b> <code>{I} c<sub>u,v</sub> {I}</code>. Only
+      <code>d[v]</code> changes, and its new value is either the old one or
+      <code>d[u] + w(u,v) &ge; D(u) + w(u,v) &ge; D(v)</code>. The first
+      <code>&ge;</code> uses <code>I</code> in the precondition; the second
+      holds because a path to <code>u</code> followed by edge
+      <code>(u,v)</code> is a path to <code>v</code>.</li>
+  </ol>
+
+  <div class="thm">
+    <span class="lead-in">Estimates never go up</span>
+    <div class="f">stable (d[v] &le; x)   for every v and number x</div>
+    <p class="e">Each action replaces <code>d[v]</code> by a minimum that
+      includes its old value.</p>
+  </div>
+
+  <p>Write <code>exact(v) &equiv; d[v] = D(v)</code>. The two facts
+    together say that <code>I &and; exact(v)</code> is stable: once an
+    estimate is exact, it stays exact. Unreachable vertices are always
+    exact, since <code>d[v] &ge; D(v) = &infin;</code>.</p>
+
+<h3>Progress: I &#x21A6; all estimates exact</h3>
+
+  <p>The measure is <code>M</code>, the number of vertices that are not
+    exact. While <code>I</code> holds, no action increases <code>M</code>,
+    because an exact vertex stays exact. Call an edge <code>(u,v)</code>
+    <b>tight</b> if <code>D(v) = D(u) + w(u,v)</code>; the thick edges in
+    Figure 1 are tight. A fact about them:</p>
+  <ol class="facts">
+    <li><b>If <code>M &gt; 0</code>, some tight edge <code>(u,v)</code> has
+      <code>u</code> exact and <code>v</code> not.</b> Take a vertex that is
+      not exact; it is reachable. Follow a shortest path from <code>s</code>
+      to it; all its edges are tight. <code>s</code> is exact, so somewhere
+      along the path an exact vertex is followed by one that is not.</li>
+  </ol>
+
+  <p>Now the proof, for any <code>k &gt; 0</code>:</p>
+
+  <ol class="steps">
+    <li>Fix a tight edge <code>(u,v)</code> and let
+      <code>P<sub>uv</sub> &equiv; (I &and; M = k &and; exact(u) &and; &not;exact(v))</code>.
+      <ul>
+        <li><b>Ensures:</b> <code>c<sub>u,v</sub></code> is fair. From
+          <code>P<sub>uv</sub></code> it sets
+          <code>d[v] = min(d[v], D(u) + w(u,v)) = min(d[v], D(v)) = D(v)</code>,
+          the last step by <code>I</code>. So <code>v</code> becomes exact,
+          nothing else changes, and <code>M = k&minus;1</code>. So
+          <code>P<sub>uv</sub> &#x21A6; &not;P<sub>uv</sub></code>.</li>
+        <li><b>Steps into:</b> every action keeps <code>I</code> and
+          <code>exact(u)</code>, and either leaves <code>M</code> alone
+          (still <code>P<sub>uv</sub></code>) or lowers it. So
+          <code>P<sub>uv</sub> &#x25B7; P<sub>uv</sub> &or; (I &and; M &lt; k)</code>.</li>
+        <li><b>Basis:</b> <code>P<sub>uv</sub> &#x21A6; I &and; M &lt; k</code>.</li>
+      </ul></li>
+    <li><b>Disjunction</b> over all tight edges, using the fact above:
+      <code>(I &and; M = k) &#x21A6; I &and; M &lt; k</code>.</li>
+    <li><b>Induction</b> on <code>M</code>, with <code>P = I</code> and
+      <code>Q = (M = 0)</code>, gives <code>I &#x21A6; M = 0</code>.</li>
+  </ol>
+
+  <div class="key">
+    <span class="lead-in">Result</span>
+    <div class="kf">invariant I &nbsp;&and;&nbsp; stable (I &and; M = 0) &nbsp;&and;&nbsp; I &#x21A6; M = 0</div>
+    <p>The program starts in <code>I</code>, so it eventually has every
+      estimate exact, <code>d = D</code>, and keeps it that way.</p>
+  </div>
+
+<h3>What the two proofs share</h3>
+
+  <table class="cmp">
+    <tr><th></th><th>Sorting</th><th>Shortest paths</th></tr>
+    <tr><td>Invariant</td><td>Z is a permutation of Z0</td><td>every d[v] &ge; D(v)</td></tr>
+    <tr><td>Measure M</td><td>number of inversions</td><td>number of inexact vertices</td></tr>
+    <tr><td>No action increases M</td><td>a swap fixes one pair</td><td>estimates only go down, never below D</td></tr>
+    <tr><td>A fair action decreases M</td><td>c<sub>j</sub> on an out-of-order neighbour pair</td><td>c<sub>u,v</sub> on a tight edge, u exact, v not</td></tr>
+    <tr><td>Goal: M = 0</td><td>Z is sorted</td><td>d = D</td></tr>
+  </table>
+
+  <p>The second proof uses its invariant inside the progress argument: the
+    ensures step needs <code>d[v] &ge; D(v)</code>. That is the usual
+    pattern. Prove the safety properties first; then assume them in every
+    progress step.</p>
+
+</div>
+</body>
+</html>
