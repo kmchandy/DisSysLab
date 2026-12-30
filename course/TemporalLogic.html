@@ -108,6 +108,24 @@
   .panels .ptitle{font:600 18px var(--mathf); text-align:center; margin-bottom:4px}
   .panels .pcap{font-size:14.5px; line-height:1.5; color:var(--body); margin:6px 0 0}
   svg.vfig text.leg{font:14px var(--sans); font-style:normal; text-anchor:start}
+  /* a theorem, and its proof */
+  .thm{margin:24px 0 14px; padding:16px 20px 12px; color:var(--ink);
+    background:#fff; border:1px solid var(--line);
+    border-left:5px solid var(--teal); border-radius:0 10px 10px 0;
+    font-size:16.5px; line-height:1.55}
+  .thm .lead-in{display:block; font:700 11.5px/1 var(--sans);
+    letter-spacing:.14em; text-transform:uppercase; color:var(--teal);
+    margin-bottom:9px}
+  .thm p{color:var(--ink)}
+  .thm p:first-of-type .math{font-size:19px}
+  .thm ol{margin-bottom:4px}
+  .thm li{color:var(--ink)}
+  .proof{margin:6px 0 24px; padding:2px 0 2px 22px;
+         border-left:2px solid var(--line)}
+  .proof > p:last-child{margin-bottom:0}
+  .proof .lead-in{display:block; font:700 11.5px/1 var(--sans);
+    letter-spacing:.14em; text-transform:uppercase; color:var(--muted);
+    margin:0 0 9px}
   .todo{margin:22px 0; padding:18px; border:2px dashed var(--line);
     border-radius:12px; color:var(--muted); font-size:14.5px; text-align:center}
   .todo-list{text-align:left}
@@ -540,8 +558,8 @@ Z[j], Z[j+1] = Z[j+1], Z[j]
       <span class="math"><var>R</var>(<var>Init</var>) &sube; <var>Safe</var></span>.
       In CTL this is written
       <span class="math"><var>Init</var> &sube; AG <var>Safe</var></span>,
-      where <span class="math">AG <var>Safe</var></span>, defined in
-      Section 3, is the set of states from which every reachable state is
+      where <span class="math">AG <var>Safe</var></span>, defined below,
+      is the set of states from which every reachable state is
       safe.</p>
   </div>
   <p>
@@ -566,8 +584,10 @@ Z[j], Z[j+1] = Z[j+1], Z[j]
     as single operators.
   </p>
   <p>
-    Next we discuss the CTL primitives that deal with safety: AX, EX and AG,
-    EG. Later we discuss the primitives that deal with progress: AF and EF.
+    Next we discuss AX and AG, the primitives used to state and prove
+    safety. Section 5 introduces EX and EG, which speak about <i>some</i>
+    path rather than all paths. Later we discuss the primitives that deal
+    with progress: AF and EF.
   </p>
 
   <h3>AX</h3>
@@ -636,35 +656,7 @@ Z[j], Z[j+1] = Z[j+1], Z[j]
       <var>Safe</var>.</li>
   </ol>
 
-  <h3>EX</h3>
-
-  <div class="defn">
-    <span class="lead-in">EX: exists a path, next</span>
-    <div class="f">EX <var>Q</var> = { <var>S</var> | <var>S</var><span class="ar"><span class="al">c</span>&#x27F6;</span><var>S</var>&prime; for some action <var>c</var> and some <var>S</var>&prime; &isin; <var>Q</var> }</div>
-    <p class="e">A state <var>S</var> is in
-      <span class="math">EX <var>Q</var></span> exactly when there exists an
-      action <var>c</var> and a state <var>S</var>&prime; in <var>Q</var> such
-      that
-      <span class="math"><var>S</var><span class="ar"><span class="al">c</span>&#x27F6;</span><var>S</var>&prime;</span>.
-      In terms of the graph, a vertex <var>S</var> is in
-      <span class="math">EX <var>Q</var></span> when there is an edge (with
-      any label) from <var>S</var> to a vertex in <var>Q</var>.</p>
-  </div>
-
-  <p>
-    In terms of predicates:
-  </p>
-  <div class="calc">AX <var>Q</var> &ensp;=&ensp; &not;EX &not;<var>Q</var></div>
-  <p>
-    A state is in <span class="math">AX <var>Q</var></span> exactly when
-    there is no transition from the state to a state in
-    <span class="math">&not;<var>Q</var></span>.
-  </p>
-
   <figure class="fig">
-    <div class="panels">
-      <div>
-        <div class="ptitle">AX <var>Q</var></div>
 <svg class="vfig" viewBox="0 0 420 270" role="img" aria-label="AX Q: two points inside AX Q have both their Red and Blue edges ending in Q. Two points outside AX Q each have one edge ending outside Q.">
 <defs><marker id="pax-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d62728"/></marker><marker id="pax-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f6fd1"/></marker></defs>
 <rect x="8" y="8" width="404" height="230" rx="6" fill="#fff" stroke="#1a1a2e" stroke-width="1.6"/>
@@ -701,53 +693,62 @@ Z[j], Z[j+1] = Z[j+1], Z[j]
           every edge from them, Red and Blue, ends in <var>Q</var>. Each
           black dot has at least one edge that ends outside <var>Q</var>, so
           it is not in <span class="math">AX <var>Q</var></span>.</p>
-      </div>
-      <div>
-        <div class="ptitle">EX <var>Q</var></div>
-<svg class="vfig" viewBox="0 0 420 270" role="img" aria-label="EX Q: two points inside EX Q each have one edge ending in Q and the edge with the other label ending outside Q. Two points outside EX Q have all their edges ending outside Q.">
-<defs><marker id="pex-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d62728"/></marker><marker id="pex-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f6fd1"/></marker></defs>
-<rect x="8" y="8" width="404" height="230" rx="6" fill="#fff" stroke="#1a1a2e" stroke-width="1.6"/>
-<text x="24" y="30">V</text>
-<circle cx="305" cy="115" r="85" fill="#eef7f4" stroke="#1a1a2e" stroke-width="1.8"/>
-<text x="345" y="70">Q</text>
-<ellipse cx="110" cy="80" rx="72" ry="52" fill="#fde9e2" stroke="#d13d0e" stroke-width="1.6" stroke-dasharray="6 4"/>
-<text x="110" y="44" class="lbl">EX Q</text>
-<line x1="87.0" y1="64.8" x2="247.0" y2="60.2" stroke="#d62728" stroke-width="2" marker-end="url(#pex-r)"/>
-<line x1="76.1" y1="70.8" x2="26.5" y2="143.4" stroke="#1f6fd1" stroke-width="2" marker-end="url(#pex-b)"/>
-<line x1="136.8" y1="106.6" x2="272.2" y2="138.2" stroke="#1f6fd1" stroke-width="2" marker-end="url(#pex-b)"/>
-<line x1="136.0" y1="108.6" x2="198.1" y2="145.9" stroke="#d62728" stroke-width="2" marker-end="url(#pex-r)"/>
-<line x1="84.5" y1="189.4" x2="46.2" y2="220.0" stroke="#d62728" stroke-width="2" marker-end="url(#pex-r)"/>
-<line x1="83.8" y1="181.8" x2="29.1" y2="153.7" stroke="#1f6fd1" stroke-width="2" marker-end="url(#pex-b)"/>
-<line x1="167.0" y1="222.8" x2="222.1" y2="229.1" stroke="#1f6fd1" stroke-width="2" marker-end="url(#pex-b)"/>
-<line x1="163.7" y1="216.1" x2="200.8" y2="156.8" stroke="#d62728" stroke-width="2" marker-end="url(#pex-r)"/>
-<circle cx="255" cy="60" r="4" fill="#fff" stroke="#6f7583" stroke-width="1.6"/>
-<circle cx="280" cy="140" r="4" fill="#fff" stroke="#6f7583" stroke-width="1.6"/>
-<circle cx="40" cy="225" r="4" fill="#fff" stroke="#6f7583" stroke-width="1.6"/>
-<circle cx="230" cy="230" r="4" fill="#fff" stroke="#6f7583" stroke-width="1.6"/>
-<circle cx="22" cy="150" r="4" fill="#fff" stroke="#6f7583" stroke-width="1.6"/>
-<circle cx="205" cy="150" r="4" fill="#fff" stroke="#6f7583" stroke-width="1.6"/>
-<circle cx="80" cy="65" r="6" fill="#d13d0e"/>
-<circle cx="130" cy="105" r="6" fill="#d13d0e"/>
-<circle cx="90" cy="185" r="6" fill="#1a1a2e"/>
-<circle cx="160" cy="222" r="6" fill="#1a1a2e"/>
-<line x1="40" y1="256" x2="74" y2="256" stroke="#d62728" stroke-width="2" marker-end="url(#pex-r)"/>
-<text x="82" y="256" class="leg">Red</text>
-<line x1="140" y1="256" x2="174" y2="256" stroke="#1f6fd1" stroke-width="2" marker-end="url(#pex-b)"/>
-<text x="182" y="256" class="leg">Blue</text>
-</svg>
-        <p class="pcap">Orange dots are in <span class="math">EX <var>Q</var></span>:
-          an edge with one label ends in <var>Q</var>, although the edge with
-          the other label does not. Every edge from a black dot ends outside
-          <var>Q</var>, so it is not in <span class="math">EX <var>Q</var></span>.</p>
-      </div>
+    <figcaption>
+      <b>Figure 3. AX <var>Q</var>.</b>
+      A state is in <span class="math">AX <var>Q</var></span> when
+      <i>all</i> of its edges, of every label, end in <var>Q</var>. The set
+      need not lie inside <var>Q</var>: it says where the next state is, not
+      where the current state is.
+    </figcaption>
+  </figure>
+
+  <h3>AG</h3>
+
+  <div class="defn">
+    <span class="lead-in">AG: on all paths, always</span>
+    <div class="f">AG <var>Q</var> = { <var>S</var> | <var>R</var>({<var>S</var>}) &sube; <var>Q</var> }</div>
+    <p class="e"><span class="math">AG <var>Q</var></span> is the set of
+      vertices from which every path stays in <var>Q</var>.</p>
+  </div>
+
+  <p><b>Observations.</b></p>
+  <ol>
+    <li><span class="math">AG <var>Q</var> &sube; <var>Q</var></span>,
+      because <span class="math"><var>S</var> &isin; <var>R</var>({<var>S</var>})</span>.</li>
+  </ol>
+
+  <p><b>Computing AG <var>Q</var> from <var>Q</var> by peeling.</b>
+    <span class="math">AG <var>Q</var></span> is the largest set
+    <var>W</var> with
+    <span class="math"><var>W</var> &sube; <var>Q</var> &cap; AX <var>W</var></span>.
+    Figure 4 computes it this way: start with
+    <span class="math"><var>W</var> = <var>Q</var></span>, and remove
+    vertices that are not in <span class="math">AX <var>W</var></span>,
+    that is, vertices with an edge leaving <var>W</var>, until none is left
+    to remove. What remains is
+    <span class="math">AG <var>Q</var></span>, and it can be the empty
+    set.</p>
+
+  <figure class="fig wideout">
+    <svg id="al_g" viewBox="0 0 1240 440" role="img"
+         aria-label="The example graph with a chosen set Q; vertices with an edge leaving the remaining set are removed one at a time, and what remains is AG Q"></svg>
+    <div class="ctrls">
+      <button id="al_play" class="primary">Play</button>
+      <button id="al_step">Step</button>
+      <button id="al_reset">Reset</button>
+      <span class="status" id="al_status"></span>
     </div>
     <figcaption>
-      <b>Figure 3. AX <var>Q</var> and EX <var>Q</var>.</b>
-      A state is in <span class="math">AX <var>Q</var></span> when
-      <i>all</i> of its edges end in <var>Q</var>, and in
-      <span class="math">EX <var>Q</var></span> when <i>at least one</i>
-      does. Neither set need lie inside <var>Q</var>: both say where the
-      next state is, not where the current state is.
+      <b>Figure 4. Computing AG <var>Q</var> by peeling.</b>
+      Click vertices to choose <var>Q</var>. Start with
+      <span class="math"><var>W</var> = <var>Q</var></span>. At each step,
+      remove from <var>W</var> one vertex that has an edge leaving
+      <var>W</var> (the red edge). When no such vertex is left, no edge
+      leaves <var>W</var>, and <var>W</var> is
+      <span class="math">AG <var>Q</var></span>: from
+      each remaining vertex, every path stays in <var>Q</var>. Try
+      <span class="math"><var>Q</var> = {a, b, c, d}</span>: everything is
+      peeled away, and <span class="math">AG <var>Q</var></span> is empty.
     </figcaption>
   </figure>
 
@@ -818,53 +819,191 @@ Z[j], Z[j+1] = Z[j+1], Z[j]
     </p>
   </div>
 
-  <h3>AG</h3>
+  <h3>AG and stable sets</h3>
 
-  <div class="defn">
-    <span class="lead-in">AG: on all paths, always</span>
-    <div class="f">AG <var>Q</var> = { <var>S</var> | <var>R</var>({<var>S</var>}) &sube; <var>Q</var> }</div>
-    <p class="e"><span class="math">AG <var>Q</var></span> is the set of
-      vertices from which every path stays in <var>Q</var>.</p>
-  </div>
-
-  <p><b>Observations.</b></p>
-  <ol>
-    <li><span class="math">AG <var>Q</var> &sube; <var>Q</var></span>,
-      because <span class="math"><var>S</var> &isin; <var>R</var>({<var>S</var>})</span>.</li>
+  <p><b>Observations</b>, continuing those in the AG section:</p>
+  <ol start="2">
     <li><span class="math">stable(AG <var>Q</var>)</span>.</li>
-    <li><span class="math">(<var>P</var> &sube; <var>Q</var>) &and; stable(<var>P</var>) &rArr; (<var>P</var> &sube; AG <var>Q</var>)</span>.</li>
+    <li><span class="math">stable(<var>Q</var>) &equiv; (<var>Q</var> = AG <var>Q</var>)</span>.</li>
+    <li><span class="math">(<var>P</var> &sube; <var>Q</var>) &and; stable(<var>P</var>) &rArr; (<var>P</var> &sube; AG <var>Q</var>)</span>.
+      Every path from a state of <var>P</var> stays in <var>P</var>, because
+      <var>P</var> is stable, and so it stays in <var>Q</var>.</li>
     <li>So <span class="math">AG <var>Q</var></span> is the <b>largest
-      stable subset</b> of <var>Q</var>, and
-      <span class="math">stable(<var>Q</var>) &equiv; (AG <var>Q</var> = <var>Q</var>)</span>.</li>
-    <li><span class="math">AG <var>Q</var></span> can be the empty set.</li>
-    <li><span class="math">AG <var>Q</var></span> is the largest set
-      <var>W</var> with
-      <span class="math"><var>W</var> &sube; <var>Q</var> &cap; AX <var>W</var></span>.
-      Figure 4 computes it this way: start with
-      <span class="math"><var>W</var> = <var>Q</var></span>, and remove
-      vertices that are not in <span class="math">AX <var>W</var></span>
-      until none is left to remove.</li>
+      stable subset</b> of <var>Q</var>: it is stable by observation 2, and
+      it contains every stable subset of <var>Q</var> by observation 4.</li>
+    <li><span class="math">(<var>P</var> &sube; <var>Q</var>) &rArr; (AG <var>P</var> &sube; AG <var>Q</var>)</span>.</li>
   </ol>
 
-  <figure class="fig wideout">
-    <svg id="al_g" viewBox="0 0 1240 440" role="img"
-         aria-label="The example graph with a chosen set Q; vertices with an edge leaving the remaining set are removed one at a time, and what remains is AG Q"></svg>
-    <div class="ctrls">
-      <button id="al_play" class="primary">Play</button>
-      <button id="al_step">Step</button>
-      <button id="al_reset">Reset</button>
-      <span class="status" id="al_status"></span>
-    </div>
+  <h3>Initial States and Invariants</h3>
+
+  <p>
+    A computation starts in a state of <var>Init</var>, the set of initial
+    states. A stable set that contains every initial state holds throughout
+    every computation.
+  </p>
+
+  <div class="defn">
+    <span class="lead-in">Invariant</span>
+    <div class="f">invariant(<var>P</var>) &ensp;&equiv;&ensp; (<var>Init</var> &sube; <var>P</var>) &and; stable(<var>P</var>)</div>
+    <p class="e"><var>P</var> is an <b>invariant</b> when it contains every
+      initial state and is stable. Then <var>P</var> holds in every state of
+      every computation.</p>
+  </div>
+
+  <div class="thm">
+    <span class="lead-in">The safety proof rule</span>
+    <p><span class="math">invariant(<var>P</var>) &and; (<var>P</var> &sube; <var>Safe</var>) &ensp;&rArr;&ensp; <var>Init</var> &sube; AG <var>Safe</var></span></p>
+    <p>To prove that a system is safe, find an invariant inside the safe
+      states. In terms of the program, prove:</p>
+    <ol>
+      <li><span class="math"><var>Init</var> &sube; <var>P</var></span>;</li>
+      <li><span class="math">{<var>P</var>} <var>c</var> {<var>P</var>}</span> for every action <var>c</var>;</li>
+      <li><span class="math"><var>P</var> &sube; <var>Safe</var></span>.</li>
+    </ol>
+  </div>
+
+  <div class="proof">
+    <span class="lead-in">Proof</span>
+    <p>By observation 4 with <span class="math"><var>Q</var> = <var>Safe</var></span>,
+      <span class="math">(<var>P</var> &sube; <var>Safe</var>) &and; stable(<var>P</var>)</span>
+      gives <span class="math"><var>P</var> &sube; AG <var>Safe</var></span>.
+      With <span class="math"><var>Init</var> &sube; <var>P</var></span>,
+      <span class="math"><var>Init</var> &sube; AG <var>Safe</var></span>.
+      Steps 1&ndash;3 are the three conjuncts, with stability proved by
+      Hoare triples as in the Stable subsection.</p>
+  </div>
+
+  <p>
+    The invariant <var>P</var> is usually stronger than <var>Safe</var>:
+    <var>Safe</var> itself need not be stable, and the work of a safety
+    proof is finding a stable <var>P</var> that fits between
+    <var>Init</var> and <var>Safe</var>.
+  </p>
+
+  <div class="todo todo-list">
+    <span class="lead-in">Still to write</span>
+    <ol>
+      <li><var>p</var> next <var>p</var> or <var>q</var>.
+        <var>P</var> unless <var>Q</var>.</li>
+      <li>Using invariants in AG and unless.</li>
+    </ol>
+  </div>
+
+  <h2>4. Example: a safety proof for nondeterministic sorting</h2>
+
+  <p>
+    Return to the sorting program of the Hoare-triple section. Its state is
+    the list <var>Z</var>, its initial state is
+    <span class="math"><var>Z</var><sup>0</sup></span>, and action
+    <span class="math"><var>c</var><sub><var>j</var></sub></span> swaps
+    <code>Z[j]</code> and <code>Z[j+1]</code> when they are out of order.
+    We prove that sorting never loses or invents a number: every list the
+    program can reach is a permutation of its initial list.
+  </p>
+  <div class="calc"><var>Init</var> = {<var>Z</var><sup>0</sup>}<br>
+    <var>Safe</var> = { <var>Z</var> | <var>Z</var> is a permutation of <var>Z</var><sup>0</sup> }<br>
+    Goal: &ensp;<var>Init</var> &sube; AG <var>Safe</var></div>
+  <p>
+    Apply the safety proof rule with <span class="math"><var>P</var> = <var>Safe</var></span>:
+  </p>
+  <ol>
+    <li><span class="math"><var>Init</var> &sube; <var>P</var></span>:
+      <span class="math"><var>Z</var><sup>0</sup></span> is a permutation
+      of itself.</li>
+    <li><span class="math">{<var>P</var>} <var>c</var><sub><var>j</var></sub> {<var>P</var>}</span>
+      for every <var>j</var>: this is the first Hoare triple of the sorting
+      example. A swap of two elements of a permutation of
+      <span class="math"><var>Z</var><sup>0</sup></span> is again a
+      permutation of <span class="math"><var>Z</var><sup>0</sup></span>,
+      and an action that does not swap leaves <var>Z</var> unchanged.</li>
+    <li><span class="math"><var>P</var> &sube; <var>Safe</var></span>:
+      they are equal.</li>
+  </ol>
+  <p>
+    So <span class="math"><var>Init</var> &sube; AG <var>Safe</var></span>.
+    Here <var>Safe</var> is itself stable, so it serves as its own
+    invariant. The proof says nothing about whether the list ever
+    <i>becomes</i> sorted: that is a progress property, which needs the
+    operators AF and EF.
+  </p>
+
+  <h2>5. Some path: EX and EG</h2>
+
+  <p>
+    AX and AG speak about <i>all</i> paths from a state. Their partners EX
+    and EG speak about <i>some</i> path. Safety proofs use AX and AG; EX and
+    EG appear when we ask whether a bad state <i>can</i> be reached, and
+    when we turn to progress.
+  </p>
+
+  <h3>EX</h3>
+
+  <div class="defn">
+    <span class="lead-in">EX: exists a path, next</span>
+    <div class="f">EX <var>Q</var> = { <var>S</var> | <var>S</var><span class="ar"><span class="al">c</span>&#x27F6;</span><var>S</var>&prime; for some action <var>c</var> and some <var>S</var>&prime; &isin; <var>Q</var> }</div>
+    <p class="e">A state <var>S</var> is in
+      <span class="math">EX <var>Q</var></span> exactly when there exists an
+      action <var>c</var> and a state <var>S</var>&prime; in <var>Q</var> such
+      that
+      <span class="math"><var>S</var><span class="ar"><span class="al">c</span>&#x27F6;</span><var>S</var>&prime;</span>.
+      In terms of the graph, a vertex <var>S</var> is in
+      <span class="math">EX <var>Q</var></span> when there is an edge (with
+      any label) from <var>S</var> to a vertex in <var>Q</var>.</p>
+  </div>
+
+  <p>
+    In terms of predicates:
+  </p>
+  <div class="calc">AX <var>Q</var> &ensp;=&ensp; &not;EX &not;<var>Q</var></div>
+  <p>
+    A state is in <span class="math">AX <var>Q</var></span> exactly when
+    there is no transition from the state to a state in
+    <span class="math">&not;<var>Q</var></span>.
+  </p>
+
+  <figure class="fig">
+<svg class="vfig" viewBox="0 0 420 270" role="img" aria-label="EX Q: two points inside EX Q each have one edge ending in Q and the edge with the other label ending outside Q. Two points outside EX Q have all their edges ending outside Q.">
+<defs><marker id="pex-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d62728"/></marker><marker id="pex-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f6fd1"/></marker></defs>
+<rect x="8" y="8" width="404" height="230" rx="6" fill="#fff" stroke="#1a1a2e" stroke-width="1.6"/>
+<text x="24" y="30">V</text>
+<circle cx="305" cy="115" r="85" fill="#eef7f4" stroke="#1a1a2e" stroke-width="1.8"/>
+<text x="345" y="70">Q</text>
+<ellipse cx="110" cy="80" rx="72" ry="52" fill="#fde9e2" stroke="#d13d0e" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="110" y="44" class="lbl">EX Q</text>
+<line x1="87.0" y1="64.8" x2="247.0" y2="60.2" stroke="#d62728" stroke-width="2" marker-end="url(#pex-r)"/>
+<line x1="76.1" y1="70.8" x2="26.5" y2="143.4" stroke="#1f6fd1" stroke-width="2" marker-end="url(#pex-b)"/>
+<line x1="136.8" y1="106.6" x2="272.2" y2="138.2" stroke="#1f6fd1" stroke-width="2" marker-end="url(#pex-b)"/>
+<line x1="136.0" y1="108.6" x2="198.1" y2="145.9" stroke="#d62728" stroke-width="2" marker-end="url(#pex-r)"/>
+<line x1="84.5" y1="189.4" x2="46.2" y2="220.0" stroke="#d62728" stroke-width="2" marker-end="url(#pex-r)"/>
+<line x1="83.8" y1="181.8" x2="29.1" y2="153.7" stroke="#1f6fd1" stroke-width="2" marker-end="url(#pex-b)"/>
+<line x1="167.0" y1="222.8" x2="222.1" y2="229.1" stroke="#1f6fd1" stroke-width="2" marker-end="url(#pex-b)"/>
+<line x1="163.7" y1="216.1" x2="200.8" y2="156.8" stroke="#d62728" stroke-width="2" marker-end="url(#pex-r)"/>
+<circle cx="255" cy="60" r="4" fill="#fff" stroke="#6f7583" stroke-width="1.6"/>
+<circle cx="280" cy="140" r="4" fill="#fff" stroke="#6f7583" stroke-width="1.6"/>
+<circle cx="40" cy="225" r="4" fill="#fff" stroke="#6f7583" stroke-width="1.6"/>
+<circle cx="230" cy="230" r="4" fill="#fff" stroke="#6f7583" stroke-width="1.6"/>
+<circle cx="22" cy="150" r="4" fill="#fff" stroke="#6f7583" stroke-width="1.6"/>
+<circle cx="205" cy="150" r="4" fill="#fff" stroke="#6f7583" stroke-width="1.6"/>
+<circle cx="80" cy="65" r="6" fill="#d13d0e"/>
+<circle cx="130" cy="105" r="6" fill="#d13d0e"/>
+<circle cx="90" cy="185" r="6" fill="#1a1a2e"/>
+<circle cx="160" cy="222" r="6" fill="#1a1a2e"/>
+<line x1="40" y1="256" x2="74" y2="256" stroke="#d62728" stroke-width="2" marker-end="url(#pex-r)"/>
+<text x="82" y="256" class="leg">Red</text>
+<line x1="140" y1="256" x2="174" y2="256" stroke="#1f6fd1" stroke-width="2" marker-end="url(#pex-b)"/>
+<text x="182" y="256" class="leg">Blue</text>
+</svg>
+        <p class="pcap">Orange dots are in <span class="math">EX <var>Q</var></span>:
+          an edge with one label ends in <var>Q</var>, although the edge with
+          the other label does not. Every edge from a black dot ends outside
+          <var>Q</var>, so it is not in <span class="math">EX <var>Q</var></span>.</p>
     <figcaption>
-      <b>Figure 4. Computing AG <var>Q</var> by peeling.</b>
-      Click vertices to choose <var>Q</var>. Start with
-      <span class="math"><var>W</var> = <var>Q</var></span>. At each step,
-      remove from <var>W</var> one vertex that has an edge leaving
-      <var>W</var> (the red edge). When no such vertex is left, <var>W</var>
-      is stable, and it is <span class="math">AG <var>Q</var></span>: from
-      each remaining vertex, every path stays in <var>Q</var>. Try
-      <span class="math"><var>Q</var> = {a, b, c, d}</span>: everything is
-      peeled away, and <span class="math">AG <var>Q</var></span> is empty.
+      <b>Figure 5. EX <var>Q</var>.</b>
+      Compare Figure 3: a state is in
+      <span class="math">AX <var>Q</var></span> when <i>all</i> of its edges
+      end in <var>Q</var>, and in <span class="math">EX <var>Q</var></span>
+      when <i>at least one</i> does. Because every state has an outgoing
+      edge, <span class="math">AX <var>Q</var> &sube; EX <var>Q</var></span>.
     </figcaption>
   </figure>
 
@@ -909,7 +1048,7 @@ Z[j], Z[j+1] = Z[j+1], Z[j]
       <text x="132" y="108" class="lbl">AG Q</text>
     </svg>
     <figcaption>
-      <b>Figure 5. AG <var>Q</var> and EG <var>Q</var>.</b>
+      <b>Figure 6. AG <var>Q</var> and EG <var>Q</var>.</b>
       <span class="math">AG <var>Q</var> &sube; EG <var>Q</var> &sube; <var>Q</var></span>.
       Both sets lie inside <var>Q</var>, because a path starts at its first
       state. From a state in <span class="math">AG <var>Q</var></span> every
@@ -919,27 +1058,7 @@ Z[j], Z[j+1] = Z[j+1], Z[j]
     </figcaption>
   </figure>
 
-  <h3>Initial States</h3>
-
-  <div class="todo todo-list">
-    <span class="lead-in">Still to write</span>
-    <ol>
-      <li>Invariant</li>
-      <li>AG</li>
-      <li>stable in terms of AG.
-        <span class="math"><var>X</var> &sube; <var>Y</var></span> implies
-        <span class="math">AG <var>X</var> &sube; AG <var>Y</var></span>.
-        Proving always</li>
-      <li><var>p</var> next <var>p</var> or <var>q</var>.
-        <var>P</var> unless <var>Q</var>.</li>
-      <li>Using invariants in AG and unless.</li>
-    </ol>
-  </div>
-
-  <h2>4. Example</h2>
-  <div class="todo">Worked example.</div>
-
-  <h2>5. What comes next</h2>
+  <h2>6. What comes next</h2>
   <div class="todo">Pointer to the next page.</div>
 
   <h2>Exercises</h2>
@@ -1138,7 +1257,7 @@ window.TLG=(function(){
     G.text(svg, 30, 398, 'Q = '+G.show(Z)+'  ·  W = '+G.show(W)+(removed.length?'  ·  removed: '+removed.join(', '):''),
       {anchor:'start', mono:true, size:15, w:700});
     const done=!leaver();
-    if(done) G.text(svg, 30, 424, 'No edge leaves W, so W is stable:  AG Q = '+G.show(W)+(W.size?'':'  (empty)'),
+    if(done) G.text(svg, 30, 424, 'No edge leaves W:  AG Q = '+G.show(W)+(W.size?'':'  (empty)'),
       {anchor:'start', mono:true, size:15, w:700, fill:C.teal});
     else if(last) G.text(svg, 30, 424, 'removed '+last[0]+', because of the edge '+last[0]+' → '+last[1]+', which leaves W',
       {anchor:'start', mono:true, size:15, w:700, fill:C.red});
