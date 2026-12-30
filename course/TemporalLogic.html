@@ -68,6 +68,37 @@
   table.cmp th, table.cmp td{border:1px solid var(--line); padding:8px 14px;
     text-align:left; vertical-align:top}
   table.cmp th{background:#f6f4ee; color:var(--ink); font-weight:700; font-family:var(--sans)}
+  /* interactive figures, as in the earlier lecture pages */
+  figure.fig svg{display:block; width:100%; height:auto}
+  figure.fig.wideout{width:min(1240px, calc(100vw - 40px)); max-width:none;
+    position:relative; left:50%; transform:translateX(-50%)}
+  .ctrls{display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center;
+         margin-top:12px; padding-top:12px; border-top:1px solid var(--line)}
+  button{font:600 13.5px var(--sans); color:var(--ink); background:#fff;
+         border:1px solid var(--line); border-radius:8px; padding:7px 14px; cursor:pointer}
+  button:hover{border-color:var(--muted)}
+  button.primary{background:var(--ink); color:#fff; border-color:var(--ink)}
+  .status{margin-left:auto; font:13px var(--mono); color:var(--muted); white-space:nowrap}
+  .status b{color:var(--ink); font-weight:600}
+  /* the goal of the safety sections */
+  .goal{margin:24px 0 20px; padding:15px 20px 14px; background:#fff;
+    border:1px solid var(--line); border-left:5px solid var(--teal);
+    border-radius:0 10px 10px 0}
+  .goal .lead-in{display:block; font:700 11.5px/1 var(--sans); letter-spacing:.14em;
+    text-transform:uppercase; color:var(--teal); margin-bottom:9px}
+  .goal .f{font:400 21px/1.6 var(--mathf); color:var(--ink); margin:0 0 8px}
+  .goal .e{font-size:16.5px; line-height:1.55; color:var(--ink); margin:0}
+  /* a calculation: one equivalent statement per line, reason on the right */
+  .chain{display:grid; grid-template-columns:1.4em 1fr;
+    gap:8px 14px; align-items:baseline; margin:12px 0 18px;
+    padding:14px 18px; background:#fbf9f5; border:1px solid var(--line);
+    border-radius:8px; overflow-x:auto}
+  .chain .op{font:400 20px var(--mathf); color:var(--muted); text-align:center}
+  .chain .ex{font:400 20px/1.4 var(--mathf); color:var(--ink); white-space:nowrap}
+  .chain .hint{grid-column:2; margin-top:-6px; font-size:14px; color:var(--muted)}
+  .chain .hint::before{content:"\2039\00a0"}
+  .chain .hint::after{content:"\00a0\203A"}
+  .chain .hint:empty::before, .chain .hint:empty::after{content:none}
   .todo{margin:22px 0; padding:18px; border:2px dashed var(--line);
     border-radius:12px; color:var(--muted); font-size:14.5px; text-align:center}
   .todo-list{text-align:left}
@@ -134,7 +165,7 @@
     <var>S</var> back to itself. There may be more than one edge from <var>S</var>
     labeled <var>c</var>; a transition from <var>S</var> due to the execution of
     action <var>c</var> can end in any state <var>S</var>&prime; where there exists
-    an edge <var>S</var> to <var>S</var>&prime; labeled
+    an edge from <var>S</var> to <var>S</var>&prime; labeled
     <var>c</var>.
   </p>
 
@@ -480,7 +511,8 @@ Z[j], Z[j+1] = Z[j+1], Z[j]
     Computation Tree Logic (CTL) is used in specifying concurrent systems.
     <b>Safety</b> statements say that all states in all computations are
     safe. <b>Progress</b> statements say that a goal will be reached
-    eventually.
+    eventually. This is a very brief introduction to temporal logic; for
+    details see ...
   </p>
   <p>
     Violations of safety statements can be detected during execution: check
@@ -489,54 +521,205 @@ Z[j], Z[j+1] = Z[j+1], Z[j]
     on finite computations and progress is defined in terms of infinite
     computations. Next we discuss safety using CTL primitives and graphs.
   </p>
+
+  <div class="goal">
+    <span class="lead-in">The goal: what a safety proof shows</span>
+    <div class="f"><var>Init</var> &sube; AG <var>Safe</var></div>
+    <p class="e">Let <var>Init</var> be the set of initial states and
+      <var>Safe</var> the set of safe states. The system is safe when every
+      state reachable from an initial state is safe:
+      <span class="math"><var>R</var>(<var>Init</var>) &sube; <var>Safe</var></span>.
+      In CTL this is written
+      <span class="math"><var>Init</var> &sube; AG <var>Safe</var></span>,
+      where <span class="math">AG <var>Safe</var></span>, defined in
+      Section 3, is the set of states from which every reachable state is
+      safe.</p>
+  </div>
   <p>
-    Next we discuss CTL primitives AX, EX and AG, EG.
+    We build up to proving this in steps. Hoare triples and AX describe one
+    step of a computation. A stable set describes every step: once a
+    computation enters a stable set, it never leaves. Section 3 combines a
+    stable set with the initial states to prove
+    <span class="math"><var>Init</var> &sube; AG <var>Safe</var></span>.
   </p>
 
-  <h2>3. Safety: Stable, Always, Invariant, Unless</h2>
+  <p>
+    CTL names each operator with two letters. The first says which paths
+    from a vertex: <b>A</b>, <b>all</b> of them, or <b>E</b>, at least one
+    (there <b>exists</b> one). The second says what happens on them:
+    <b>X</b>, at the ne<b>x</b>t vertex; <b>G</b>, <b>g</b>lobally, at
+    every vertex; <b>F</b>, <b>f</b>inally, at some vertex. An operator
+    takes a set <var>Q</var> of vertices and returns a set of vertices.
+  </p>
+  <p>
+    Think of <b>AF</b> as a single operator and not as two separate
+    operators <b>A</b> and <b>F</b>. Similarly, treat <b>AX, AG, EF, EX, EG</b>
+    as single operators.
+  </p>
+  <p>
+    Next we discuss the CTL primitives that deal with safety: AX, EX and AG,
+    EG. Later we discuss the primitives that deal with progress: AF and EF.
+  </p>
+
+  <h3>AX</h3>
+
+  <div class="defn">
+    <span class="lead-in">AX: on all paths, next</span>
+    <div class="f">AX <var>Q</var> = { <var>S</var> | <var>N</var>({<var>S</var>}) &sube; <var>Q</var> }</div>
+    <p class="e">For a set <var>Q</var> of vertices,
+      <span class="math">AX <var>Q</var></span> is the set of vertices
+      all of whose edges end in <var>Q</var>.</p>
+  </div>
+  <p>
+    Every edge from a set <var>P</var> ends in <var>Q</var> exactly
+    when <span class="math"><var>P</var> &sube; AX <var>Q</var></span>:
+  </p>
+  <div class="calc">(<var>N</var>(<var>P</var>) &sube; <var>Q</var>) &ensp;&equiv;&ensp; (<var>P</var> &sube; AX <var>Q</var>)</div>
+  <p>
+    A vertex can be in <span class="math">AX <var>Q</var></span> without
+    being in <var>Q</var>: <span class="math">AX <var>Q</var></span> says
+    where the path goes <i>next</i>, not where it is now.
+    In <b>UNITY</b> logic there is a transition (not shown in graphs) from
+    each state back to itself, and so in UNITY
+    <span class="math">AX <var>Q</var> &sube; <var>Q</var></span>.
+  </p>
+  <p>
+    CTL writes <span class="math">AX <var>Q</var></span> rather than using
+    parentheses as in <span class="math">AX(<var>Q</var>)</span>.
+  </p>
+
+  <figure class="fig wideout">
+    <svg id="nx_g" viewBox="0 0 1240 440" role="img"
+         aria-label="The example graph with a chosen set Q; the vertices all of whose edges end in Q are shaded blue: they are AX Q"></svg>
+    <div class="ctrls">
+      <button id="nx_reset" class="primary">Reset</button>
+      <span class="status" id="nx_status"></span>
+    </div>
+    <figcaption>
+      <b>Figure 2. AX <var>Q</var>.</b>
+      Click vertices to choose <var>Q</var> (thick green outline). The
+      vertices of <span class="math">AX <var>Q</var></span> are shaded blue:
+      all their edges (green) end in <var>Q</var>. A vertex outside
+      <span class="math">AX <var>Q</var></span> has at least one red edge,
+      which leaves <var>Q</var>. At the start,
+      <span class="math"><var>Q</var> = {b, c, f}</span> and
+      <span class="math">AX <var>Q</var> = {a, d}</span>: neither a nor d
+      is in <var>Q</var>, but every edge from them is.
+    </figcaption>
+  </figure>
+
+  <p>
+    Recall that, for all actions <var>c</var>,
+    <span class="math">{<var>P</var>} <var>c</var> {<var>Q</var>}</span> is
+    equivalent to
+    <span class="math"><var>N</var>(<var>P</var>) &sube; <var>Q</var></span>.
+  </p>
+  <p>
+    So if <var>Safe</var> is the set of safe states, then the following are
+    equivalent:
+  </p>
+  <ol>
+    <li>For all actions <var>c</var>,
+      <span class="math">{<var>P</var>} <var>c</var> {<var>Safe</var>}</span>.</li>
+    <li><span class="math"><var>N</var>(<var>P</var>) &sube; <var>Safe</var></span>.</li>
+    <li><span class="math"><var>P</var> &sube; AX <var>Safe</var></span>.</li>
+    <li>All transitions from states in <var>P</var> are to states in
+      <var>Safe</var>.</li>
+  </ol>
+
+  <h3>EX</h3>
+
+  <div class="defn">
+    <span class="lead-in">EX: exists a path, next</span>
+    <div class="f">EX <var>Q</var> = { <var>S</var> | <var>S</var><span class="ar"><span class="al">c</span>&#x27F6;</span><var>S</var>&prime; for some action <var>c</var> and some <var>S</var>&prime; &isin; <var>Q</var> }</div>
+    <p class="e">A state <var>S</var> is in
+      <span class="math">EX <var>Q</var></span> exactly when there exists an
+      action <var>c</var> and a state <var>S</var>&prime; in <var>Q</var> such
+      that
+      <span class="math"><var>S</var><span class="ar"><span class="al">c</span>&#x27F6;</span><var>S</var>&prime;</span>.
+      In terms of the graph, a vertex <var>S</var> is in
+      <span class="math">EX <var>Q</var></span> when there is an edge (with
+      any label) from <var>S</var> to a vertex in <var>Q</var>.</p>
+  </div>
+
+  <p>
+    In terms of predicates:
+  </p>
+  <div class="calc">AX <var>Q</var> &ensp;=&ensp; &not;EX &not;<var>Q</var></div>
+  <p>
+    A state is in <span class="math">AX <var>Q</var></span> exactly when
+    there is no transition from the state to a state in
+    <span class="math">&not;<var>Q</var></span>.
+  </p>
+
+  <h2>3. Safety: Stable, Initial States, Invariant, Unless</h2>
   <div class="todo">Main idea.</div>
 
   <h3>Stable</h3>
 
   <div class="defn">
     <span class="lead-in">Stable set</span>
-    <div class="f">stable(<var>X</var>) &ensp;&equiv;&ensp; <var>N</var>(<var>X</var>) &sube; <var>X</var></div>
-    <p class="e">A set <var>X</var> of vertices (states) in the graph is a
-      <b>stable</b> set exactly when <var>N</var>(<var>X</var>) is a subset
-      of <var>X</var>. We write stable(<var>X</var>) to indicate that
-      <var>X</var> is stable.</p>
+    <div class="f">stable(<var>Q</var>) &ensp;&equiv;&ensp; <var>N</var>(<var>Q</var>) &sube; <var>Q</var></div>
+    <p class="e">A set <var>Q</var> of vertices (states) in the graph is a
+      <b>stable</b> set exactly when <var>N</var>(<var>Q</var>) is a subset
+      of <var>Q</var>. We write stable(<var>Q</var>) to indicate that
+      <var>Q</var> is stable.</p>
   </div>
 
   <p>
-    Set <var>X</var> is stable exactly when there are no edges out of
-    <var>X</var>, and hence there are no paths out of <var>X</var>. So
+    The definitions so far give four ways of saying that <var>Q</var> is
+    stable. Each line is equivalent to the one above it, for the reason
+    given beneath it:
   </p>
-  <div class="calc">stable(<var>X</var>) &ensp;&equiv;&ensp; <var>R</var>(<var>X</var>) &sube; <var>X</var></div>
+  <div class="chain">
+    <span class="op"></span>
+    <span class="ex">stable(<var>Q</var>)</span>
+    <span class="hint"></span>
+
+    <span class="op">&equiv;</span>
+    <span class="ex"><var>N</var>(<var>Q</var>) &sube; <var>Q</var></span>
+    <span class="hint">definition of stable</span>
+
+    <span class="op">&equiv;</span>
+    <span class="ex"><var>Q</var> &sube; AX <var>Q</var></span>
+    <span class="hint"><span class="math">(<var>N</var>(<var>P</var>) &sube; <var>Q</var>) &equiv; (<var>P</var> &sube; AX <var>Q</var>)</span>, with <var>P</var> = <var>Q</var></span>
+
+    <span class="op">&equiv;</span>
+    <span class="ex">{<var>Q</var>} <var>c</var> {<var>Q</var>} for all actions <var>c</var></span>
+    <span class="hint">Hoare triples and out-neighborhoods</span>
+  </div>
   <p>
-    For a stable set of states <var>X</var>, if <var>X</var> holds at any
+    The last line is how stability is proved for a program; the third line
+    is why Figure 2 reports that <var>Q</var> is stable when
+    <span class="math"><var>Q</var> &sube; AX <var>Q</var></span>.
+  </p>
+
+  <p>
+    Set <var>Q</var> is stable exactly when there are no edges out of
+    <var>Q</var>, and hence there are no paths out of <var>Q</var>. So
+  </p>
+  <div class="calc">stable(<var>Q</var>) &ensp;&equiv;&ensp; <var>R</var>(<var>Q</var>) = <var>Q</var></div>
+  <p>
+    For a stable set of states <var>Q</var>, if <var>Q</var> holds at any
     point in a computation, then it continues to hold forever thereafter in
     that computation.
   </p>
   <p>
-    We show that <var>X</var> is stable by proving that for all actions
-    <var>c</var>:
-    <span class="math"><var>N</var><sub><var>c</var></sub>(<var>X</var>) &sube; <var>X</var></span>.
-    So for a program we prove, for each action <var>c</var>, the Hoare triple
-    <span class="math">{<var>X</var>} <var>c</var> {<var>X</var>}</span>,
-    which says that if <var>X</var> holds when execution of <var>c</var> is
-    started, then execution of <var>c</var> terminates and <var>X</var>
-    continues to hold at termination.
+    We show that a predicate <var>Q</var> is stable by proving the
+    following Hoare triples, for all actions <var>c</var>:
   </p>
+  <div class="calc">{<var>Q</var>} <var>c</var> {<var>Q</var>}</div>
 
   <div class="aside">
     <span class="lead-in">Example: nondeterministic sorting</span>
     <p>
-      A stable set is the set of all lists that are permutations of each
-      other; for example, the set of lists that are permutations of
+      The set of lists that are permutations of
       <span class="math"><var>Z</var><sup>0</sup></span>, the initial value
       of <var>Z</var>, is stable.
     </p>
   </div>
+
+  <h3>Initial States</h3>
 
   <div class="todo todo-list">
     <span class="lead-in">Still to write</span>
@@ -566,5 +749,170 @@ Z[j], Z[j+1] = Z[j+1], Z[j]
   <div class="todo">References to come.</div>
 
 </div>
+<script>
+/* TLG: the example graph shared by figures 1-4, and the code that draws
+   it. Every vertex has at least one outgoing edge. */
+window.TLG=(function(){
+  const NS='http://www.w3.org/2000/svg';
+  const C={ink:'#1a1a2e', muted:'#6f7583', line:'#cfc9bc', orange:'#d13d0e', blue:'#1a5fd0',
+           light:'#dbe7fb', teal:'#00947d', green:'#e3f3ee', red:'#e0301a', pale:'#fde9e2'};
+  const POS={a:[100,230], b:[300,125], c:[300,335], d:[520,125], e:[520,335],
+             f:[740,230], g:[940,125], h:[1140,180], i:[1140,345], j:[920,345]};
+  const V=Object.keys(POS);
+  const EDGES=[['a','b'],['a','c'],['b','d'],['d','b'],['c','e'],['d','f'],['e','f'],
+               ['e','j'],['f','g'],['g','h'],['h','g'],['j','i'],['i','j']];
+  const OUT={}; V.forEach(function(v){ OUT[v]=[]; });
+  EDGES.forEach(function(e){ OUT[e[0]].push(e[1]); });
+  function next(Z){ return new Set(V.filter(function(v){ return OUT[v].every(function(w){ return Z.has(w); }); })); }
+  function N(X){ const s=new Set(); X.forEach(function(v){ OUT[v].forEach(function(w){ s.add(w); }); }); return s; }
+  function R(X){ let s=new Set(X), fr=[...X];
+    while(fr.length){ const nx=[]; fr.forEach(function(v){ OUT[v].forEach(function(w){ if(!s.has(w)){ s.add(w); nx.push(w); } }); }); fr=nx; }
+    return s; }
+  function show(X){ return '{'+[...X].sort().join(', ')+'}'; }
+  function el(t,a,txt){ const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); if(txt!=null) e.textContent=txt; return e; }
+  function clear(n){ while(n.firstChild) n.removeChild(n.firstChild); }
+  /* text; "_f" is drawn as a subscript f, so "A_fF" reads as the fair AF */
+  function text(p,x,y,s,o){ o=o||{};
+    const t=el('text',{x:x, y:y, 'font-family':o.mono?'ui-monospace,Menlo,Consolas,monospace':'-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif',
+      'font-size':o.size||15, 'font-weight':o.w||600, fill:o.fill||C.ink, 'text-anchor':o.anchor||'middle', 'dominant-baseline':'middle'});
+    const parts=String(s).split('_f');
+    parts.forEach(function(seg,i){
+      if(i>0) t.appendChild(el('tspan',{'baseline-shift':'sub', 'font-size':(o.size||15)*0.7}, 'f'));
+      if(seg) t.appendChild(el('tspan',{}, seg));
+    });
+    p.appendChild(t); return t; }
+  function head(p,x,y,ux,uy,col){ const s=6, px=-uy, py=ux;
+    p.appendChild(el('polygon',{points:x+','+y+' '+(x-ux*s*2+px*s)+','+(y-uy*s*2+py*s)+' '+(x-ux*s*2-px*s)+','+(y-uy*s*2-py*s), fill:col})); }
+  const RV=24;
+  /* draw the graph. o.edge(u,v) gives an edge's color (or null for the
+     default), o.fill / o.stroke / o.sw / o.note map vertices to styles,
+     o.click is called with a vertex name. */
+  function draw(svg,o){
+    o=o||{};
+    const g=el('g',{}); svg.appendChild(g);
+    if(!o.noEdges) V.forEach(function(u){ OUT[u].forEach(function(v){
+      const col=(o.edge && o.edge(u,v)) || C.line, w=(o.edge && o.edge(u,v))?2.8:1.6;
+      const [x1,y1]=POS[u], [x2,y2]=POS[v];
+      if(u===v){
+        g.appendChild(el('path',{d:'M '+(x1-11)+' '+(y1-RV+3)+' C '+(x1-34)+' '+(y1-74)+' '+(x1+34)+' '+(y1-74)+' '+(x1+11)+' '+(y1-RV+3),
+          fill:'none', stroke:col, 'stroke-width':w}));
+        head(g, x1+11, y1-RV+2, -0.35, 0.94, col);
+        return;
+      }
+      const dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy), ux=dx/L, uy=dy/L;
+      const back=OUT[v].indexOf(u)>=0 && v!==u, off=back?16:0, px=-uy*off, py=ux*off;
+      const sx=x1+ux*RV+px, sy=y1+uy*RV+py, ex=x2-ux*(RV+2)+px, ey=y2-uy*(RV+2)+py;
+      g.appendChild(el('line',{x1:sx, y1:sy, x2:ex-ux*10, y2:ey-uy*10, stroke:col, 'stroke-width':w}));
+      head(g, ex, ey, ux, uy, col);
+    }); });
+    V.forEach(function(v){
+      const [x,y]=POS[v];
+      const c=el('circle',{cx:x, cy:y, r:RV, fill:(o.fill&&o.fill[v])||'#fff',
+        stroke:(o.stroke&&o.stroke[v])||C.ink, 'stroke-width':(o.sw&&o.sw[v])||1.8,
+        opacity:(o.faded&&o.faded[v])?0.35:1});
+      if(o.dash && o.dash[v]) c.setAttribute('stroke-dasharray','7 5');
+      if(o.click){ c.setAttribute('style','cursor:pointer'); c.addEventListener('click', function(){ o.click(v); }); }
+      g.appendChild(c);
+      text(g, x, y+1, v, {size:17, w:700, fill:(o.label&&o.label[v])||C.ink});
+      if(o.note && o.note[v]!=null) text(g, x+RV+8, y+RV-2, String(o.note[v]), {size:13, w:700, fill:C.blue, anchor:'start'});
+    });
+    if(o.token!=null){ const [x,y]=POS[o.token];
+      g.appendChild(el('circle',{cx:x+20, cy:y-20, r:9, fill:C.ink, stroke:'#fff', 'stroke-width':2.5})); }
+    return g;
+  }
+  function autoplay(pfx,n,gap){
+    const play=document.getElementById(pfx+'play'), step=document.getElementById(pfx+'step'), reset=document.getElementById(pfx+'reset');
+    if(!play||!step||!reset) return;
+    let timer=null, busy=false;
+    function stop(){ if(timer){ clearInterval(timer); timer=null; } }
+    reset.addEventListener('click', function(){ if(!busy) stop(); });
+    play.addEventListener('click', function(){
+      stop(); busy=true; reset.click(); busy=false;
+      let i=1; step.click();
+      timer=setInterval(function(){ if(i>=n){ stop(); return; } step.click(); i++; }, gap);
+    });
+  }
+  /* the CTL operators, as maps from sets of vertices to sets of vertices */
+  function minus(Z){ return new Set(V.filter(function(v){ return !Z.has(v); })); }
+  function EX(Z){ return new Set(V.filter(function(v){ return OUT[v].some(function(w){ return Z.has(w); }); })); }
+  function AG(Z){ return new Set(V.filter(function(v){ return [...R(new Set([v]))].every(function(w){ return Z.has(w); }); })); }
+  function EF(Z){ return new Set(V.filter(function(v){ return [...R(new Set([v]))].some(function(w){ return Z.has(w); }); })); }
+  /* grow from W = Z: add a vertex of Y with all (or some) of its edges into W */
+  function grow(Y, Z, all){
+    const W=new Set(Z), order=[];
+    for(;;){
+      const u=V.find(function(v){ return !W.has(v) && Y.has(v) &&
+        (all? OUT[v].every(function(w){ return W.has(w); }) : OUT[v].some(function(w){ return W.has(w); })); });
+      if(u==null) return {W:W, order:order};
+      W.add(u); order.push(u);
+    }
+  }
+  const ALL=new Set(V);
+  function AF(Z){ return grow(ALL, Z, true).W; }
+  function AU(Y,Z){ return grow(Y, Z, true).W; }
+  function EU(Y,Z){ return grow(Y, Z, false).W; }
+  /* peel from W = Z: remove a vertex with no edge into W */
+  function EG(Z){
+    const W=new Set(Z);
+    for(;;){ const u=[...W].find(function(v){ return !OUT[v].some(function(w){ return W.has(w); }); });
+      if(u==null) return W; W.delete(u); }
+  }
+  /* a shortest path from v to a vertex of target, every vertex before the
+     last in inner, as a list of edges; null if there is none */
+  function pathTo(inner, v, target){
+    if(target.has(v)) return [];
+    if(!inner.has(v)) return null;
+    const prev=new Map([[v,null]]), q=[v];
+    while(q.length){ const u=q.shift();
+      for(const w of OUT[u]){ if(prev.has(w)) continue; prev.set(w,u);
+        if(target.has(w)){ const p=[]; let x=w; while(x!==v){ const y=prev.get(x); p.unshift([y,x]); x=y; } return p; }
+        if(inner.has(w)) q.push(w); } }
+    return null;
+  }
+  /* an infinite path from v inside S, as a lasso {prefix, cycle}; null if none */
+  function stayIn(S, v){
+    const W=EG(S); if(!W.has(v)) return null;
+    const seen=[v]; let at=v;
+    for(;;){ const w=OUT[at].find(function(x){ return W.has(x); }), i=seen.indexOf(w);
+      if(i>=0){ const vs=seen.concat([w]), ed=[]; for(let j=0;j+1<vs.length;j++) ed.push([vs[j],vs[j+1]]);
+        return {prefix:ed.slice(0,i), cycle:ed.slice(i)}; }
+      seen.push(w); at=w; }
+  }
+  function lassoSeq(L, reps){ const s=L.prefix.slice(); for(let r=0;r<reps;r++) L.cycle.forEach(function(e){ s.push(e); }); return s; }
+  /* a random path from v that stops on reaching stop */
+  function randomPath(v, stop, max){ const p=[]; let at=v;
+    for(let i=0;i<max && !stop.has(at);i++){ const o=OUT[at], w=o[Math.floor(Math.random()*o.length)]; p.push([at,w]); at=w; }
+    return p; }
+  return {C:C, V:V, POS:POS, OUT:OUT, N:N, R:R, next:next, show:show, el:el, clear:clear, text:text, draw:draw, autoplay:autoplay,
+          AX:next, EX:EX, AG:AG, EF:EF, AF:AF, EG:EG, AU:AU, EU:EU, grow:grow, minus:minus,
+          pathTo:pathTo, stayIn:stayIn, lassoSeq:lassoSeq, randomPath:randomPath};
+})();
+</script>
+<script>
+/* Figure 2 — AX Q: the vertices all of whose edges end in Q */
+(function(){
+  const PFX='nx_', $=function(id){return document.getElementById(PFX+id);};
+  const svg=$('g'); if(!svg) return;
+  const G=window.TLG, C=G.C;
+  const Z0=['b','c','f'];
+  let Z;
+  function draw(){
+    G.clear(svg);
+    const nz=G.next(Z), fill={}, stroke={}, sw={}, label={};
+    G.V.forEach(function(v){ if(nz.has(v)){ fill[v]=C.blue; label[v]='#fff'; } if(Z.has(v)){ stroke[v]=C.teal; sw[v]=6; } });
+    G.draw(svg, {fill:fill, stroke:stroke, sw:sw, label:label,
+      edge:function(u,v){ return nz.has(u)? C.teal : (Z.has(v)? null : C.red); },
+      click:function(v){ if(Z.has(v)) Z.delete(v); else Z.add(v); draw(); }});
+    G.text(svg, 30, 398, 'Q = '+G.show(Z), {anchor:'start', mono:true, size:15, w:700, fill:C.teal});
+    G.text(svg, 330, 398, 'AX Q = '+G.show(nz), {anchor:'start', mono:true, size:15, w:700, fill:C.blue});
+    const st=[...Z].every(function(v){ return nz.has(v); });
+    G.text(svg, 30, 424, 'Q ⊆ AX Q ≡ '+st+(st?': no edge leaves Q, so Q is stable':''),
+      {anchor:'start', mono:true, size:15, w:700, fill:st?C.teal:C.muted});
+    $('status').innerHTML='click vertices to edit <b>Q</b>';
+  }
+  $('reset').onclick=function(){ Z=new Set(Z0); draw(); };
+  Z=new Set(Z0); draw();
+})();
+</script>
 </body>
 </html>
