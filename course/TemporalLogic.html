@@ -99,6 +99,15 @@
   .chain .hint::before{content:"\2039\00a0"}
   .chain .hint::after{content:"\00a0\203A"}
   .chain .hint:empty::before, .chain .hint:empty::after{content:none}
+  /* Venn diagrams of the CTL operators */
+  figure.fig svg.vfig{max-width:400px; margin:0 auto}
+  svg.vfig text{font:italic 20px var(--mathf); fill:var(--ink);
+    text-anchor:middle; dominant-baseline:central}
+  svg.vfig text.lbl{font-size:14px; font-style:normal}
+  .panels{display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px 24px}
+  .panels .ptitle{font:600 18px var(--mathf); text-align:center; margin-bottom:4px}
+  .panels .pcap{font-size:14.5px; line-height:1.5; color:var(--body); margin:6px 0 0}
+  svg.vfig text.leg{font:14px var(--sans); font-style:normal; text-anchor:start}
   .todo{margin:22px 0; padding:18px; border:2px dashed var(--line);
     border-radius:12px; color:var(--muted); font-size:14.5px; text-align:center}
   .todo-list{text-align:left}
@@ -652,6 +661,96 @@ Z[j], Z[j+1] = Z[j+1], Z[j]
     <span class="math">&not;<var>Q</var></span>.
   </p>
 
+  <figure class="fig">
+    <div class="panels">
+      <div>
+        <div class="ptitle">AX <var>Q</var></div>
+<svg class="vfig" viewBox="0 0 420 270" role="img" aria-label="AX Q: two points inside AX Q have both their Red and Blue edges ending in Q. Two points outside AX Q each have one edge ending outside Q.">
+<defs><marker id="pax-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d62728"/></marker><marker id="pax-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f6fd1"/></marker></defs>
+<rect x="8" y="8" width="404" height="230" rx="6" fill="#fff" stroke="#1a1a2e" stroke-width="1.6"/>
+<text x="24" y="30">V</text>
+<circle cx="305" cy="115" r="85" fill="#eef7f4" stroke="#1a1a2e" stroke-width="1.8"/>
+<text x="345" y="70">Q</text>
+<ellipse cx="110" cy="80" rx="72" ry="52" fill="#dbe7fb" stroke="#1f6fd1" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="110" y="44" class="lbl">AX Q</text>
+<line x1="87.0" y1="64.8" x2="247.0" y2="60.2" stroke="#d62728" stroke-width="2" marker-end="url(#pax-r)"/>
+<line x1="86.8" y1="66.5" x2="257.2" y2="103.3" stroke="#1f6fd1" stroke-width="2" marker-end="url(#pax-b)"/>
+<line x1="136.8" y1="106.6" x2="272.2" y2="138.2" stroke="#d62728" stroke-width="2" marker-end="url(#pax-r)"/>
+<line x1="136.5" y1="107.7" x2="292.6" y2="172.0" stroke="#1f6fd1" stroke-width="2" marker-end="url(#pax-b)"/>
+<line x1="84.5" y1="189.4" x2="46.2" y2="220.0" stroke="#1f6fd1" stroke-width="2" marker-end="url(#pax-b)"/>
+<line x1="97.0" y1="185.2" x2="282.0" y2="189.8" stroke="#d62728" stroke-width="2" marker-end="url(#pax-r)"/>
+<line x1="166.8" y1="220.3" x2="282.2" y2="191.9" stroke="#1f6fd1" stroke-width="2" marker-end="url(#pax-b)"/>
+<line x1="167.0" y1="222.8" x2="222.1" y2="229.1" stroke="#d62728" stroke-width="2" marker-end="url(#pax-r)"/>
+<circle cx="255" cy="60" r="4" fill="#fff" stroke="#6f7583" stroke-width="1.6"/>
+<circle cx="265" cy="105" r="4" fill="#fff" stroke="#6f7583" stroke-width="1.6"/>
+<circle cx="280" cy="140" r="4" fill="#fff" stroke="#6f7583" stroke-width="1.6"/>
+<circle cx="300" cy="175" r="4" fill="#fff" stroke="#6f7583" stroke-width="1.6"/>
+<circle cx="290" cy="190" r="4" fill="#fff" stroke="#6f7583" stroke-width="1.6"/>
+<circle cx="40" cy="225" r="4" fill="#fff" stroke="#6f7583" stroke-width="1.6"/>
+<circle cx="230" cy="230" r="4" fill="#fff" stroke="#6f7583" stroke-width="1.6"/>
+<circle cx="80" cy="65" r="6" fill="#1f6fd1"/>
+<circle cx="130" cy="105" r="6" fill="#1f6fd1"/>
+<circle cx="90" cy="185" r="6" fill="#1a1a2e"/>
+<circle cx="160" cy="222" r="6" fill="#1a1a2e"/>
+<line x1="40" y1="256" x2="74" y2="256" stroke="#d62728" stroke-width="2" marker-end="url(#pax-r)"/>
+<text x="82" y="256" class="leg">Red</text>
+<line x1="140" y1="256" x2="174" y2="256" stroke="#1f6fd1" stroke-width="2" marker-end="url(#pax-b)"/>
+<text x="182" y="256" class="leg">Blue</text>
+</svg>
+        <p class="pcap">Blue dots are in <span class="math">AX <var>Q</var></span>:
+          every edge from them, Red and Blue, ends in <var>Q</var>. Each
+          black dot has at least one edge that ends outside <var>Q</var>, so
+          it is not in <span class="math">AX <var>Q</var></span>.</p>
+      </div>
+      <div>
+        <div class="ptitle">EX <var>Q</var></div>
+<svg class="vfig" viewBox="0 0 420 270" role="img" aria-label="EX Q: two points inside EX Q each have one edge ending in Q and the edge with the other label ending outside Q. Two points outside EX Q have all their edges ending outside Q.">
+<defs><marker id="pex-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d62728"/></marker><marker id="pex-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f6fd1"/></marker></defs>
+<rect x="8" y="8" width="404" height="230" rx="6" fill="#fff" stroke="#1a1a2e" stroke-width="1.6"/>
+<text x="24" y="30">V</text>
+<circle cx="305" cy="115" r="85" fill="#eef7f4" stroke="#1a1a2e" stroke-width="1.8"/>
+<text x="345" y="70">Q</text>
+<ellipse cx="110" cy="80" rx="72" ry="52" fill="#fde9e2" stroke="#d13d0e" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="110" y="44" class="lbl">EX Q</text>
+<line x1="87.0" y1="64.8" x2="247.0" y2="60.2" stroke="#d62728" stroke-width="2" marker-end="url(#pex-r)"/>
+<line x1="76.1" y1="70.8" x2="26.5" y2="143.4" stroke="#1f6fd1" stroke-width="2" marker-end="url(#pex-b)"/>
+<line x1="136.8" y1="106.6" x2="272.2" y2="138.2" stroke="#1f6fd1" stroke-width="2" marker-end="url(#pex-b)"/>
+<line x1="136.0" y1="108.6" x2="198.1" y2="145.9" stroke="#d62728" stroke-width="2" marker-end="url(#pex-r)"/>
+<line x1="84.5" y1="189.4" x2="46.2" y2="220.0" stroke="#d62728" stroke-width="2" marker-end="url(#pex-r)"/>
+<line x1="83.8" y1="181.8" x2="29.1" y2="153.7" stroke="#1f6fd1" stroke-width="2" marker-end="url(#pex-b)"/>
+<line x1="167.0" y1="222.8" x2="222.1" y2="229.1" stroke="#1f6fd1" stroke-width="2" marker-end="url(#pex-b)"/>
+<line x1="163.7" y1="216.1" x2="200.8" y2="156.8" stroke="#d62728" stroke-width="2" marker-end="url(#pex-r)"/>
+<circle cx="255" cy="60" r="4" fill="#fff" stroke="#6f7583" stroke-width="1.6"/>
+<circle cx="280" cy="140" r="4" fill="#fff" stroke="#6f7583" stroke-width="1.6"/>
+<circle cx="40" cy="225" r="4" fill="#fff" stroke="#6f7583" stroke-width="1.6"/>
+<circle cx="230" cy="230" r="4" fill="#fff" stroke="#6f7583" stroke-width="1.6"/>
+<circle cx="22" cy="150" r="4" fill="#fff" stroke="#6f7583" stroke-width="1.6"/>
+<circle cx="205" cy="150" r="4" fill="#fff" stroke="#6f7583" stroke-width="1.6"/>
+<circle cx="80" cy="65" r="6" fill="#d13d0e"/>
+<circle cx="130" cy="105" r="6" fill="#d13d0e"/>
+<circle cx="90" cy="185" r="6" fill="#1a1a2e"/>
+<circle cx="160" cy="222" r="6" fill="#1a1a2e"/>
+<line x1="40" y1="256" x2="74" y2="256" stroke="#d62728" stroke-width="2" marker-end="url(#pex-r)"/>
+<text x="82" y="256" class="leg">Red</text>
+<line x1="140" y1="256" x2="174" y2="256" stroke="#1f6fd1" stroke-width="2" marker-end="url(#pex-b)"/>
+<text x="182" y="256" class="leg">Blue</text>
+</svg>
+        <p class="pcap">Orange dots are in <span class="math">EX <var>Q</var></span>:
+          an edge with one label ends in <var>Q</var>, although the edge with
+          the other label does not. Every edge from a black dot ends outside
+          <var>Q</var>, so it is not in <span class="math">EX <var>Q</var></span>.</p>
+      </div>
+    </div>
+    <figcaption>
+      <b>Figure 3. AX <var>Q</var> and EX <var>Q</var>.</b>
+      A state is in <span class="math">AX <var>Q</var></span> when
+      <i>all</i> of its edges end in <var>Q</var>, and in
+      <span class="math">EX <var>Q</var></span> when <i>at least one</i>
+      does. Neither set need lie inside <var>Q</var>: both say where the
+      next state is, not where the current state is.
+    </figcaption>
+  </figure>
+
   <h2>3. Safety: Stable, Initial States, Invariant, Unless</h2>
   <div class="todo">Main idea.</div>
 
@@ -718,6 +817,107 @@ Z[j], Z[j+1] = Z[j+1], Z[j]
       of <var>Z</var>, is stable.
     </p>
   </div>
+
+  <h3>AG</h3>
+
+  <div class="defn">
+    <span class="lead-in">AG: on all paths, always</span>
+    <div class="f">AG <var>Q</var> = { <var>S</var> | <var>R</var>({<var>S</var>}) &sube; <var>Q</var> }</div>
+    <p class="e"><span class="math">AG <var>Q</var></span> is the set of
+      vertices from which every path stays in <var>Q</var>.</p>
+  </div>
+
+  <p><b>Observations.</b></p>
+  <ol>
+    <li><span class="math">AG <var>Q</var> &sube; <var>Q</var></span>,
+      because <span class="math"><var>S</var> &isin; <var>R</var>({<var>S</var>})</span>.</li>
+    <li><span class="math">stable(AG <var>Q</var>)</span>.</li>
+    <li><span class="math">(<var>P</var> &sube; <var>Q</var>) &and; stable(<var>P</var>) &rArr; (<var>P</var> &sube; AG <var>Q</var>)</span>.</li>
+    <li>So <span class="math">AG <var>Q</var></span> is the <b>largest
+      stable subset</b> of <var>Q</var>, and
+      <span class="math">stable(<var>Q</var>) &equiv; (AG <var>Q</var> = <var>Q</var>)</span>.</li>
+    <li><span class="math">AG <var>Q</var></span> can be the empty set.</li>
+    <li><span class="math">AG <var>Q</var></span> is the largest set
+      <var>W</var> with
+      <span class="math"><var>W</var> &sube; <var>Q</var> &cap; AX <var>W</var></span>.
+      Figure 4 computes it this way: start with
+      <span class="math"><var>W</var> = <var>Q</var></span>, and remove
+      vertices that are not in <span class="math">AX <var>W</var></span>
+      until none is left to remove.</li>
+  </ol>
+
+  <figure class="fig wideout">
+    <svg id="al_g" viewBox="0 0 1240 440" role="img"
+         aria-label="The example graph with a chosen set Q; vertices with an edge leaving the remaining set are removed one at a time, and what remains is AG Q"></svg>
+    <div class="ctrls">
+      <button id="al_play" class="primary">Play</button>
+      <button id="al_step">Step</button>
+      <button id="al_reset">Reset</button>
+      <span class="status" id="al_status"></span>
+    </div>
+    <figcaption>
+      <b>Figure 4. Computing AG <var>Q</var> by peeling.</b>
+      Click vertices to choose <var>Q</var>. Start with
+      <span class="math"><var>W</var> = <var>Q</var></span>. At each step,
+      remove from <var>W</var> one vertex that has an edge leaving
+      <var>W</var> (the red edge). When no such vertex is left, <var>W</var>
+      is stable, and it is <span class="math">AG <var>Q</var></span>: from
+      each remaining vertex, every path stays in <var>Q</var>. Try
+      <span class="math"><var>Q</var> = {a, b, c, d}</span>: everything is
+      peeled away, and <span class="math">AG <var>Q</var></span> is empty.
+    </figcaption>
+  </figure>
+
+  <h3>EG</h3>
+
+  <div class="defn">
+    <span class="lead-in">EG: exists a path, always</span>
+    <div class="f">EG <var>Q</var> = { <var>S</var><sub>0</sub> | <var>S</var><sub>0</sub><span class="ar"><span class="al">c<sub>0</sub></span>&#x27F6;</span><var>S</var><sub>1</sub><span class="ar"><span class="al">c<sub>1</sub></span>&#x27F6;</span><var>S</var><sub>2</sub><span class="ar"><span class="al">c<sub>2</sub></span>&#x27F6;</span>&hellip; is an infinite path<br>&emsp;&emsp;&emsp;&emsp;with <var>S</var><sub><var>i</var></sub> &isin; <var>Q</var> for every <var>i</var> }</div>
+    <p class="e">A state <var>S</var> is in
+      <span class="math">EG <var>Q</var></span> exactly when there exists an
+      infinite path from <var>S</var> on which every state is in
+      <var>Q</var>. In terms of the graph, a vertex <var>S</var> is in
+      <span class="math">EG <var>Q</var></span> when there is an infinite
+      path (with edges of any labels) from <var>S</var> that never leaves
+      <var>Q</var>.</p>
+  </div>
+
+  <p>
+    Just as <span class="math">AG <var>Q</var></span> is the largest set
+    <var>W</var> with
+    <span class="math"><var>W</var> &sube; <var>Q</var> &cap; AX <var>W</var></span>,
+    <span class="math">EG <var>Q</var></span> is the largest set
+    <var>W</var> with
+    <span class="math"><var>W</var> &sube; <var>Q</var> &cap; EX <var>W</var></span>:
+    start with <span class="math"><var>W</var> = <var>Q</var></span>, and
+    remove vertices that have no edge into <var>W</var>.
+  </p>
+
+  <figure class="fig">
+    <svg class="vfig" viewBox="0 0 310 180" role="img" aria-label="Venn diagram: inside the rectangle V, a circle Q; inside Q a circle EG Q; inside EG Q a circle AG Q.">
+      <rect x="8" y="8" width="294" height="164" rx="6" fill="#fff"/>
+      <circle cx="155" cy="92" r="74" fill="#eef7f4"/>
+      <circle cx="140" cy="100" r="50" fill="#c7ebe3"/>
+      <circle cx="132" cy="108" r="25" fill="#8fd3c4"/>
+      <circle cx="155" cy="92" r="74" fill="none" stroke="#1a1a2e" stroke-width="1.8"/>
+      <circle cx="140" cy="100" r="50" fill="none" stroke="#00947d" stroke-width="1.6"/>
+      <circle cx="132" cy="108" r="25" fill="none" stroke="#00947d" stroke-width="1.6"/>
+      <rect x="8" y="8" width="294" height="164" rx="6" fill="none" stroke="#1a1a2e" stroke-width="1.6"/>
+      <text x="24" y="32">V</text>
+      <text x="205" y="120">Q</text>
+      <text x="150" y="68" class="lbl">EG Q</text>
+      <text x="132" y="108" class="lbl">AG Q</text>
+    </svg>
+    <figcaption>
+      <b>Figure 5. AG <var>Q</var> and EG <var>Q</var>.</b>
+      <span class="math">AG <var>Q</var> &sube; EG <var>Q</var> &sube; <var>Q</var></span>.
+      Both sets lie inside <var>Q</var>, because a path starts at its first
+      state. From a state in <span class="math">AG <var>Q</var></span> every
+      path stays in <var>Q</var>, and since every state has an outgoing
+      edge, at least one infinite path exists; so the state is in
+      <span class="math">EG <var>Q</var></span>.
+    </figcaption>
+  </figure>
 
   <h3>Initial States</h3>
 
@@ -912,6 +1112,42 @@ window.TLG=(function(){
   }
   $('reset').onclick=function(){ Z=new Set(Z0); draw(); };
   Z=new Set(Z0); draw();
+})();
+</script>
+<script>
+/* Figure 4 — AG Q: peel off vertices with an edge leaving W */
+(function(){
+  const PFX='al_', $=function(id){return document.getElementById(PFX+id);};
+  const svg=$('g'); if(!svg) return;
+  const G=window.TLG, C=G.C;
+  let Z=new Set(['c','e','f','g','h']), W=new Set(Z), removed=[], last=null;
+  function leaver(){
+    for(const u of [...W].sort()) for(const v of G.OUT[u]) if(!W.has(v)) return [u,v];
+    return null;
+  }
+  function draw(){
+    G.clear(svg);
+    const fill={}, faded={}, stroke={}, sw={};
+    G.V.forEach(function(v){
+      if(W.has(v)) fill[v]=C.green;
+      else if(Z.has(v)){ fill[v]=C.pale; faded[v]=false; stroke[v]=C.red; }
+    });
+    G.draw(svg, {fill:fill, stroke:stroke, sw:sw,
+      edge:function(u,v){ return (last && u===last[0] && v===last[1])? C.red : (W.has(u) && W.has(v) && u!==v ? C.teal : null); },
+      click:function(v){ if(Z.has(v)) Z.delete(v); else Z.add(v); W=new Set(Z); removed=[]; last=null; draw(); }});
+    G.text(svg, 30, 398, 'Q = '+G.show(Z)+'  ·  W = '+G.show(W)+(removed.length?'  ·  removed: '+removed.join(', '):''),
+      {anchor:'start', mono:true, size:15, w:700});
+    const done=!leaver();
+    if(done) G.text(svg, 30, 424, 'No edge leaves W, so W is stable:  AG Q = '+G.show(W)+(W.size?'':'  (empty)'),
+      {anchor:'start', mono:true, size:15, w:700, fill:C.teal});
+    else if(last) G.text(svg, 30, 424, 'removed '+last[0]+', because of the edge '+last[0]+' → '+last[1]+', which leaves W',
+      {anchor:'start', mono:true, size:15, w:700, fill:C.red});
+    $('status').innerHTML=done? '<b>AG Q</b> found' : (removed.length? 'removed <b>'+removed.length+'</b>' : 'press Step');
+  }
+  $('step').onclick=function(){ const e=leaver(); if(e){ W.delete(e[0]); removed.push(e[0]); last=e; } draw(); };
+  $('reset').onclick=function(){ W=new Set(Z); removed=[]; last=null; draw(); };
+  G.autoplay(PFX, 11, 1100);
+  draw();
 })();
 </script>
 </body>
