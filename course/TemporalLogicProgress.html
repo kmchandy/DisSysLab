@@ -149,7 +149,7 @@
   table.cmp th, table.cmp td{border:1px solid var(--line); padding:8px 12px;
     text-align:left; vertical-align:top}
   table.cmp th{background:#f6f4ee; color:var(--ink); font-weight:700}
-  /* figure 9: the sandbox */
+  /* figure 7: the sandbox */
   .sbx-row{display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center;
     padding:8px 0; border-top:1px solid var(--line); font-size:14.5px}
   .sbx-row:first-child{border-top:0}
@@ -182,7 +182,7 @@
   .readout{margin-top:10px; padding:10px 12px; background:#fbf9f5;
     border:1px solid var(--line); border-radius:10px; font-size:14.5px}
   .readout b{color:var(--ink)}
-  /* figure 8: the block chain */
+  /* figure 6: the block chain */
   .chain{display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:10px; padding:6px 2px}
   .blk{ border:2px solid var(--line); border-radius:10px;
     padding:10px; background:#fbf9f5; transition:border-color .3s, background .3s}
@@ -195,7 +195,7 @@
   .blk .f b{color:var(--ink)}
   .blk .f.badf b{color:var(--orange)}
   .harrow{align-self:center; font:22px var(--sans); color:var(--muted); flex:none}
-  /* figure 11: Scroogecoin */
+  /* figure 9: Scroogecoin */
   .sc{display:grid; grid-template-columns:1.25fr 1fr; gap:14px}
   @media (max-width:800px){ .sc{grid-template-columns:1fr} }
   .sc h4{margin:0 0 8px}
@@ -246,7 +246,7 @@
     <a class="course-back" href="index.html#class-7">Back to course</a>
     <div class="kicker">DisSysLab &middot; Temporal logic, part 2: progress</div>
     <h1>Proving Progress</h1>
-    <h2>Something good eventually happens: AF, fairness, leads-to, and a note on LTL</h2>
+    <h2>Something good eventually happens: fairness, leads-to, and a note on LTL</h2>
     <p>
       <a href="TemporalLogic.html">Part 1</a> showed how to prove
       <b>safety</b>, that nothing bad ever happens:
@@ -257,176 +257,49 @@
       stops with a sorted list.
     </p>
     <p>
-      Section 1 defines <code>AF</code> and <code>EF</code>, &ldquo;on all
-      paths, eventually&rdquo; and &ldquo;on some path,
-      eventually&rdquo;. Section 2 colors the edges and restricts
-      attention to <b>fair</b> paths. Sections 3&ndash;7 give the rules
-      used to prove that every fair path from one set reaches another:
-      the basis rule, transitivity, disjunction and induction on a
-      measure. Section 8 introduces LTL, the other widely used temporal
-      logic, and compares it with CTL.
+      Section 1 introduces <b>fair</b> actions, the actions that are
+      executed infinitely often. Sections 2&ndash;6 give the rules used
+      to prove that every fair path from one set reaches another: the
+      basis rule, transitivity, disjunction and induction on a measure.
+      Section 7 introduces LTL, the other widely used temporal logic,
+      and compares it with CTL.
     </p>
     <p>
-      <b>Notation.</b> This page uses the example graph of part 1,
-      Figure 2, with vertices <code>a</code> to <code>j</code>. As in its
-      interactive figures, sets of vertices are written <code>Y</code>,
+      <b>Notation.</b> Sections 1&ndash;6 use a colored example graph
+      with vertices <code>0</code> to <code>7</code> (Figure 1); section 7
+      uses the graph of part 1, Figure 2, with vertices <code>a</code> to
+      <code>j</code>. As in the interactive figures, sets of vertices are written <code>Y</code>,
       <code>Z</code>, <code>P</code>, <code>Q</code>, and vertices
-      <code>v</code>, <code>w</code>. We write <code>AF Z</code> for the
-      set of vertices at which the CTL formula <code>AF Z</code> holds,
-      and likewise for the fair operators of section 2.
+      <code>v</code>, <code>w</code>. As in part 1, we write
+      <code>AG Z</code> for the set of vertices at which the CTL formula
+      <code>AG Z</code> holds, and likewise for the fair operators of
+      section 1.
     </p>
   </header>
 
   <nav class="parts"><a href="TemporalLogic.html">Part 1: safety</a><span class="here">Part 2: progress</span></nav>
 
-<h2>1. Eventually: AF and EF</h2>
-
-<h3>AF</h3>
-
-  <div class="defn">
-    <span class="lead-in">AF: on all paths, eventually</span>
-    <div class="f">AF Z = {v | for every infinite path v = v<sub>0</sub> &rarr; v<sub>1</sub> &rarr; v<sub>2</sub> &rarr; &hellip;, exists k where v<sub>k</sub> &isin; Z}</div>
-    <p class="e"><b>AF Z</b> is the set of vertices from which every infinite path reaches a vertex of <code>Z</code>. The first vertex of the path counts, so a vertex of <code>Z</code> is in <code>AF Z</code>.</p>
-  </div>
+<h2>1. Fairness</h2>
 
   <p>
-    If there is at least one transition from a state <b>S</b>, then a
-    system in state <b>S</b> eventually makes one of the transitions
-    from <b>S</b>.
-  </p>
-  <p>
-    (Section 2 extends the definitions of <b>AF</b> and <b>EF</b> to fair paths.)
-  </p>
-  <p>
-    In the example graph, <code>AF {g, h} = {f, g, h}</code>: the only
-    edge from <code>f</code> goes to <code>g</code>. The vertex
-    <code>e</code> is not in it, because the infinite path
-    <code>e &rarr; j &rarr; i &rarr; j &rarr; i &rarr; &hellip;</code> never
-    visits <code>{g, h}</code>; nor is <code>d</code>, because of
-    <code>d &rarr; b &rarr; d &rarr; b &rarr; &hellip;</code>.
-  </p>
-  <p>
-    To show that <code>v</code> is <b>not</b> in <code>AF Z</code>, it is
-    enough to give one infinite path from <code>v</code> that never visits
-    <code>Z</code>. In a finite graph such a path can always be chosen as a
-    <b>lasso</b>: a path to a cycle outside <code>Z</code>, and then round
-    the cycle forever.
-  </p>
-
-  <p><b>Observations.</b></p>
-  <ol>
-    <li><code>AG Z &sube; Z &sube; AF Z</code></li>
-    <li><code>(Y &sube; Z) <span class="imp">&#x27F9;</span> (AF Y &sube; AF Z)</code></li>
-    <li><code>AF Z</code> is the smallest set <code>W</code> with
-      <code>Z &cup; AX W &sube; W</code>. Figure 1 computes it this way:
-      start with <code>W = Z</code>, and add vertices of <code>AX W</code>
-      until none is left to add. <code>AG</code> is computed from above, by
-      peeling; <code>AF</code> from below, by growing.</li>
-  </ol>
-
-  <figure class="fig wideout">
-    <svg id="af_g" viewBox="0 0 1240 470" role="img"
-         aria-label="The example graph with a chosen set Z; vertices all of whose edges end in the growing set W are added one at a time, and what results is AF Z; clicking a start vertex walks a path"></svg>
-    <div class="ctrls">
-      <button id="af_play" class="primary">Play</button>
-      <button id="af_step">Step</button>
-      <button id="af_reset">Reset</button>
-      <button id="af_mode">Clicks edit Z</button>
-      <span class="status" id="af_status"></span>
-    </div>
-    <figcaption>
-      <b>Figure 1. Computing AF Z by growing.</b>
-      Click vertices to choose <code>Z</code> (thick green outline). Start
-      with <code>W = Z</code>. At each step, add to <code>W</code> one
-      vertex all of whose edges end in <code>W</code> (its edges turn
-      green). When no such vertex is left, <code>W</code> is
-      <code>AF Z</code>. Then switch the clicks to choose a start vertex.
-      From a vertex outside <code>AF Z</code>, the figure walks a lasso
-      (red) that never visits <code>Z</code>. From a vertex inside, it walks
-      a random path (blue), which always reaches <code>Z</code>. At the
-      start, <code>Z = {f, j}</code>, and <code>AF Z = {c, e, f, i, j}</code>.
-    </figcaption>
-  </figure>
-
-
-<h3>EF, and A and E as duals</h3>
-  <div class="defn">
-    <span class="lead-in">EF: on some path, eventually</span>
-    <div class="f">EF Z = {v | R({v}) &cap; Z &ne; &empty;}</div>
-    <p class="e"><b>EF Z</b> is the set of vertices from which some path reaches <code>Z</code>.</p>
-  </div>
-  <p>
-    In the example graph, <code>EF {g, h} = {a, b, c, d, e, f, g, h}</code>:
-    only <code>i</code> and <code>j</code> cannot reach <code>{g, h}</code>.
-  </p>
-
-  <p>
-    Some path does something exactly when not every path does the
-    opposite. Recall that <code>&not;Z</code> is the set of vertices not in
-    <code>Z</code>.
-  </p>
-  <div class="calc">(EX Z) = (&not;AX &not;Z)<br>(EF Z) = (&not;AG &not;Z)<br>(EG Z) = (&not;AF &not;Z)</div>
-  <p>
-    For example, <code>v &isin; EF Z</code> &equiv; some path from
-    <code>v</code> reaches <code>Z</code> &equiv; not every path from
-    <code>v</code> stays in <code>&not;Z</code> &equiv;
-    <code>v &notin; AG &not;Z</code>. Check the third line on the example,
-    with <code>Z = {a, b, c, d}</code>: <code>&not;Z = {e, f, g, h, i, j}</code>,
-    <code>AF &not;Z = {c, e, f, g, h, i, j}</code>, and
-    <code>&not;AF &not;Z = {a, b, d} = EG Z</code>.
-    The same equations, with A and E exchanged, give each A operator from
-    an E operator.
-  </p>
-
-  <p>
-    The E operators are computed like the A operators.
-    <code>EF Z</code> grows from <code>W = Z</code> by adding a vertex with
-    <i>some</i> edge into <code>W</code>; <code>EG Z</code> peels from
-    <code>W = Z</code> by removing a vertex with <i>no</i> edge into
-    <code>W</code>.
-  </p>
-
-  <figure class="fig wideout">
-    <svg id="ex_g" viewBox="0 0 1240 470" role="img"
-         aria-label="The example graph; choose one of the six operators AX, EX, AG, EF, AF, EG and a set Z; the operator's set is shaded; clicking a start vertex shows a witness path or a counterexample"></svg>
-    <div class="ctrls">
-      <button id="ex_AX">AX</button>
-      <button id="ex_EX">EX</button>
-      <button id="ex_AG">AG</button>
-      <button id="ex_EF" class="primary">EF</button>
-      <button id="ex_AF">AF</button>
-      <button id="ex_EG">EG</button>
-      <button id="ex_mode">Clicks choose a start vertex</button>
-      <span class="status" id="ex_status"></span>
-    </div>
-    <figcaption>
-      <b>Figure 2. The six operators.</b>
-      Choose an operator; its set is shaded blue. <code>Z</code> has a
-      thick green outline; switch the clicks to edit it. Click a start
-      vertex to see why it is or is not in the set. A green path or edge is
-      a <b>witness</b>: a path that reaches <code>Z</code> or stays in it.
-      A red one is a <b>counterexample</b> to a claim about every path. A
-      claim about every path that holds is shown by random paths: click the
-      vertex again for another. The line below the graph computes the same
-      set from its dual. At the start, <code>Z = {b, d, g, h}</code>, on
-      which all six sets differ: compare <code>AG Z = {g, h}</code> with
-      <code>EG Z = {b, d, g, h}</code>, and click <code>d</code> with each.
-    </figcaption>
-  </figure>
-
-
-<h2>2. Fairness</h2>
-
-  <p>
-    <code>AF Z</code> asks that every infinite path reach <code>Z</code>.
-    Fairness lets us ignore some infinite paths. To say which, give every
-    edge a color.
+    As in part 1, every edge is labeled with an action, and we draw each
+    action as a color; so we also call the actions <b>colors</b>, and
+    write <code>C</code> for the set of them. Some of the actions are
+    <b>fair</b>.
   </p>
   <div class="defn">
-    <span class="lead-in">Colored graph</span>
+    <span class="lead-in">Fair and unfair actions</span>
     <div class="f">C<sub>fair</sub> &sube; C</div>
-    <p class="e">Every edge has a color in a set <code>C</code> of colors. The colors in a subset <code>C<sub>fair</sub></code> of <code>C</code> are the <b>fair colors</b>. For every vertex <code>v</code> and every fair color <code>c</code>, there is at least one edge of color <code>c</code> from <code>v</code>; the edge could be from <code>v</code> to itself. A color that is not fair has no such requirement: a vertex may have no edge of that color.</p>
+    <p class="e">A <b>fair</b> action is executed infinitely often: at any point in a computation, there is a later point at which the action is executed. An <b>unfair</b> action, one not in <code>C<sub>fair</sub></code>, may or may not be executed: infinitely often, a few times, or never.</p>
   </div>
+  <p>
+    A fair action can be executed at every point, so it is a total
+    relation, as every action was in part 1: for every vertex
+    <code>v</code> and every fair color <code>c</code>, there is at least
+    one edge of color <code>c</code> from <code>v</code>, possibly from
+    <code>v</code> to itself. An unfair action need not be total: a vertex
+    may have no edge of that color.
+  </p>
   <p>
     In our examples the fair colors are red (R) and blue (B). Edges whose
     color is not in <code>C<sub>fair</sub></code> are drawn <b>grey</b>
@@ -444,7 +317,7 @@
   <div class="defn">
     <span class="lead-in">Fair path</span>
     <div class="f">every color in C<sub>fair</sub> appears infinitely often among c<sub>0</sub>, c<sub>1</sub>, c<sub>2</sub>, &hellip;</div>
-    <p class="e">A <b>fair path</b> is an infinite path in which every fair color appears infinitely often. So, in a fair path, after any number of steps along the path, for every fair color <code>c</code>, there is a later edge in the path that has color <code>c</code>. Edges whose color is not fair, grey in our examples, may appear infinitely often, a few times, or never.</p>
+    <p class="e">A <b>fair path</b> is an infinite path in which every fair action is executed infinitely often: every fair color appears infinitely often. So, in a fair path, after any number of steps along the path, for every fair color <code>c</code>, there is a later edge in the path that has color <code>c</code>. Edges whose color is not fair, grey in our examples, may appear infinitely often, a few times, or never.</p>
   </div>
 
   <figure class="fig wideout">
@@ -459,7 +332,7 @@
       <span class="status" id="fp_status"></span>
     </div>
     <figcaption>
-      <b>Figure 3. Fair and unfair paths.</b>
+      <b>Figure 1. Fair and unfair paths.</b>
       The example graph has vertices 0 to 7 and two fair colors, red (R)
       and blue (B). Its edges are 0 &rarr; 1 (R), 0 &rarr; 3 (R),
       1 &rarr; 2 (R), 2 &rarr; 1 (B), 3 &rarr; 4 (B), 4 &rarr; 5 (B),
@@ -490,9 +363,8 @@
     To show that <code>v</code> is <b>not</b> in <code>A<sub>f</sub>F Z</code>,
     it is enough to give one fair path from <code>v</code> that never
     visits <code>Z</code>. From 6, the path that takes the red self-loop
-    forever never reaches 7, but it is not fair, so
-    <code>6 &isin; A<sub>f</sub>F {7}</code>, although
-    <code>6 &notin; AF {7}</code>.
+    forever never reaches 7, but it is not fair, so it does not count, and
+    <code>6 &isin; A<sub>f</sub>F {7}</code>.
   </p>
   <p>
     <b>Grey edges.</b> A grey edge into <code>Z</code> does not help. The
@@ -514,7 +386,7 @@
     <li><code>Z &sube; A<sub>f</sub>F Z</code></li>
     <li><code>(Y &sube; Z) <span class="imp">&#x27F9;</span> (A<sub>f</sub>F Y &sube; A<sub>f</sub>F Z)</code></li>
     <li><code>A<sub>f</sub>F Y &cup; A<sub>f</sub>F Z &sube; A<sub>f</sub>F (Y &cup; Z)</code>,
-      and the two sides can differ. In figure 4, 0 is not in
+      and the two sides can differ. In figure 2, 0 is not in
       <code>A<sub>f</sub>F {1, 2}</code>, because of the fair path that goes
       0 &rarr; 3 and then cycles between 6 and 7; and 0 is not in
       <code>A<sub>f</sub>F {3, 4, 5, 6, 7}</code>, because of the fair path
@@ -536,7 +408,7 @@
       <span class="status" id="ev_status"></span>
     </div>
     <figcaption>
-      <b>Figure 4. Exploring A<sub>f</sub>F Z.</b>
+      <b>Figure 2. Exploring A<sub>f</sub>F Z.</b>
       <code>Z</code> has a thick outline; the vertices of
       <code>A<sub>f</sub>F Z</code> are shaded green. Choose <code>Z</code>
       with a preset button, or switch the clicks to editing <code>Z</code>.
@@ -642,7 +514,7 @@
       <span class="status" id="lt_status"></span>
     </div>
     <figcaption>
-      <b>Figure 5. One fair color leaves P.</b>
+      <b>Figure 3. One fair color leaves P.</b>
       <code>P = {p, q, r}</code>, and all three colors are fair. Blue and
       green edges stay inside <code>P</code>; every red edge from
       <code>P</code> leaves it, and these edges are drawn thick from the
@@ -654,18 +526,18 @@
 
   <p>
     The color must be fair: a fair path need not take a grey edge at all.
-    In the graph of Figure 4: <code>{3} &#x25B7; {3, 4}</code> and
+    In the graph of Figure 2: <code>{3} &#x25B7; {3, 4}</code> and
     <code>{3} &#x25B7;<sup>blue</sup> &not;{3}</code>, so
     <code>{3} &#x21A6; {4}</code>; <code>{4, 5} &#x25B7; {4, 5, 6, 7}</code>
     and <code>{4, 5} &#x25B7;<sup>red</sup> &not;{4, 5}</code>, so
     <code>{4, 5} &#x21A6; {6, 7}</code>; and <code>{6} &#x25B7; {6, 7}</code>
     and <code>{6} &#x25B7;<sup>blue</sup> &not;{6}</code>, so
-    <code>{6} &#x21A6; {7}</code>. Figure 6 shows each of them.
+    <code>{6} &#x21A6; {7}</code>. Figure 4 shows each of them.
   </p>
 
   <figure class="fig wideout">
     <svg id="lf_g" viewBox="0 0 1240 520" role="img"
-         aria-label="The colored graph of Figure 4 with a set P shaded: {3}, {4, 5} or {6}; the edges of the color that leaves P are thick, and a token walks a fair path from P until it leaves"></svg>
+         aria-label="The colored graph of Figure 2 with a set P shaded: {3}, {4, 5} or {6}; the edges of the color that leaves P are thick, and a token walks a fair path from P until it leaves"></svg>
     <div class="ctrls">
       <button id="lf_play" class="primary">Play</button>
       <button id="lf_step">Step</button>
@@ -677,7 +549,7 @@
       <span class="status" id="lf_status"></span>
     </div>
     <figcaption>
-      <b>Figure 6. One fair color, in the graph of Figure 4.</b>
+      <b>Figure 4. One fair color, in the graph of Figure 2.</b>
       The vertices of <code>P</code> are shaded, the vertices of
       <code>Q</code> have a thick green outline, and the edges of the color
       that leaves <code>P</code> are drawn thick.
@@ -696,14 +568,12 @@
     <code>AX</code> and <code>AG</code> are independent of fairness, because
     every finite path can be continued to a fair path: from its last vertex,
     take the fair colors in turn.
-    <code>AF</code> is a subset of <code>A<sub>f</sub>F</code>:
-    <code>AF Z &sube; A<sub>f</sub>F Z</code>.
   </p>
   <p>
     The dual of <code>A<sub>f</sub>F</code> is
     <code>(E<sub>f</sub>G Z) = (&not;A<sub>f</sub>F &not;Z)</code>: the set of
     vertices from which <b>some fair path</b> stays in <code>Z</code>
-    forever. Figure 4 shows such a path whenever it shows a vertex outside
+    forever. Figure 2 shows such a path whenever it shows a vertex outside
     <code>A<sub>f</sub>F Z</code>.
   </p>
 
@@ -742,7 +612,7 @@
       <span class="status" id="ae_status"></span>
     </div>
     <figcaption>
-      <b>Figure 7. Visiting Y forever, without staying in Y.</b>
+      <b>Figure 5. Visiting Y forever, without staying in Y.</b>
       The fair path <code>a &rarr;R b &rarr;B a &rarr;R b &rarr;B &hellip;</code>
       uses both colors forever. It returns to <code>a</code> again and
       again, so every vertex is in <code>AG A<sub>f</sub>F {a}</code>.
@@ -763,7 +633,7 @@
   <p>
     <b>Observation.</b>
     <code>A<sub>f</sub>F AG Y &sube; AG A<sub>f</sub>F Y</code>, and
-    figure 7 shows that the two sides can differ.
+    figure 5 shows that the two sides can differ.
   </p>
   <div class="proof">
     <span class="lead-in">Proof</span>
@@ -867,7 +737,7 @@
       <span class="status" id="cp_status"></span>
     </div>
     <figcaption>
-      <b>Figure 8. Composing AX, AG and A<sub>f</sub>F.</b>
+      <b>Figure 6. Composing AX, AG and A<sub>f</sub>F.</b>
       Click vertices to choose <code>Y</code> (thick outline). Each button
       applies one operator to the current set; the new set is shaded green,
       and its line is added to the list. The list reads the composition
@@ -880,14 +750,14 @@
 
 
 
-<h2>3. Four facts about fair paths</h2>
+<h2>2. Four facts about fair paths</h2>
 
   <p>
     The rest of this part shows how to prove that every fair path from a
     set <code>P</code> reaches a set <code>Q</code>. It uses four facts.
     Fact 1 was used in the proofs above, and fact 2 is one of the
-    observations of section 2. Facts 3 and 4 are new: fact 3 is proved
-    here, and fact 4, the basis rule, in section 4.
+    observations of section 1. Facts 3 and 4 are new: fact 3 is proved
+    here, and fact 4, the basis rule, in section 3.
   </p>
   <ol class="facts">
     <li><b>A suffix of a fair path is fair.</b> Drop the first
@@ -909,10 +779,10 @@
       (fact 1), so it reaches <code>R</code>.</li>
     <li><b>Basis:</b>
       <code>P &#x25B7; P &cup; Q &and; P &#x21A6; &not;P <span class="imp">&#x27F9;</span> P &#x21A6; Q</code>.
-      Proved in section 4.</li>
+      Proved in section 3.</li>
   </ol>
 
-<h2>4. The basis rule</h2>
+<h2>3. The basis rule</h2>
 
   <div class="thm">
     <span class="lead-in">Basis rule (fact 4)</span>
@@ -948,7 +818,7 @@
     Both parts are needed. Without fairness, a path could go round a
     cycle inside <code>P</code> for ever. Without the first part, a
     path could leave <code>P</code> to a vertex outside
-    <code>P &cup; Q</code> and never come to <code>Q</code>. Figure 9 shows
+    <code>P &cup; Q</code> and never come to <code>Q</code>. Figure 7 shows
     both.
   </p>
 
@@ -966,7 +836,7 @@
       <span class="status" id="ba_status"></span>
     </div>
     <figcaption>
-      <b>Figure 9. The basis rule.</b>
+      <b>Figure 7. The basis rule.</b>
       Red edges inside <code>P</code> form a cycle, and every blue edge from
       <code>P</code> goes to <code>Q</code>. So every edge from
       <code>P</code> ends in <code>P &cup; Q</code>, and a fair path, which
@@ -984,7 +854,7 @@
 <h3>Ensures</h3>
 
   <p>
-    The rule of section 2 is the basis rule with the second part proved by
+    The rule of section 1 is the basis rule with the second part proved by
     one fair color: <code>P &#x25B7;<sup>c</sup> &not;P</code> gives
     <code>P &#x21A6; &not;P</code>. It is the case used most. In UNITY its
     condition, <code>P &#x25B7; P &cup; Q</code> and
@@ -995,7 +865,7 @@
     <code>P</code> end in <code>(P &cup; Q) &cap; &not;P &sube; Q</code>.
   </p>
 
-  <p>Three uses of ensures in the graph of Figure 4:</p>
+  <p>Three uses of ensures in the graph of Figure 2:</p>
   <table class="cmp">
     <tr><th>P</th><th>Q</th><th>Edges from P</th><th>P &#x25B7; P &cup; Q</th><th>c with P &#x25B7;<sup>c</sup> &not;P</th><th>Conclusion</th></tr>
     <tr><td><code>{3}</code></td><td><code>{4}</code></td><td><code>3 &rarr; 3</code> red, <code>3 &rarr; 4</code> blue</td><td>yes</td><td>blue</td><td><code>{3} &#x21A6; {4}</code></td></tr>
@@ -1013,7 +883,7 @@
     edge to <code>7</code> and then stay in <code>{6, 7}</code> for ever.
   </p>
 
-<h2>5. Transitivity</h2>
+<h2>4. Transitivity</h2>
 
   <div class="thm">
     <span class="lead-in">Transitivity</span>
@@ -1046,7 +916,7 @@
       <span class="status" id="tr_status"></span>
     </div>
     <figcaption>
-      <b>Figure 10. Transitivity.</b>
+      <b>Figure 8. Transitivity.</b>
       Red edges keep a path in <code>P</code> and blue edges take it to
       <code>Q</code>, so <code>P &sube; A<sub>f</sub>F Q</code>.
       Blue edges keep a path in <code>Q</code> and red edges take it to
@@ -1060,7 +930,7 @@
       reaches <code>R</code>.
     </figcaption>
   </figure>
-<h2>6. Disjunction</h2>
+<h2>5. Disjunction</h2>
 
   <div class="thm">
     <span class="lead-in">Disjunction</span>
@@ -1106,7 +976,7 @@
 
   <p>
     Transitivity and substitution prove <code>{3} &#x21A6; {7}</code> in the
-    graph of Figure 4, using the three uses of ensures in section 4:
+    graph of Figure 2, using the three uses of ensures in section 3:
   </p>
   <ol class="facts">
     <li><code>{3} &#x21A6; {4}</code>, by ensures (blue).</li>
@@ -1120,7 +990,7 @@
       give <code>{3} &#x21A6; {7} &cup; {7} = {7}</code>.</li>
   </ol>
 
-<h2>7. Induction on a measure</h2>
+<h2>6. Induction on a measure</h2>
 
   <p>
     Progress proofs in UNITY usually go by induction. Give each vertex of
@@ -1150,17 +1020,17 @@
   </div>
 
   <p>
-    In the graph of Figure 4, take <code>Q = {7}</code> and levels
+    In the graph of Figure 2, take <code>Q = {7}</code> and levels
     <code>L<sub>1</sub> = {6}</code>, <code>L<sub>2</sub> = {4, 5}</code>,
     <code>L<sub>3</sub> = {3}</code>. Ensures gives each step down, and the
     rule gives <code>{3, 4, 5, 6, 7} &#x21A6; {7}</code>. That is all of
     <code>A<sub>f</sub>F {7}</code>: vertices <code>0</code>, <code>1</code> and
-    <code>2</code> are not in it. Figure 11 goes through the proof.
+    <code>2</code> are not in it. Figure 9 goes through the proof.
   </p>
 
   <figure class="fig wideout">
     <svg id="in_g" viewBox="0 0 1240 720" role="img"
-         aria-label="The colored graph of Figure 4 with levels: 7 at level 0, 6 at level 1, 4 and 5 at level 2, 3 at level 3; each step of the proof highlights the sets involved and adds a line to the proof"></svg>
+         aria-label="The colored graph of Figure 2 with levels: 7 at level 0, 6 at level 1, 4 and 5 at level 2, 3 at level 3; each step of the proof highlights the sets involved and adds a line to the proof"></svg>
     <div class="ctrls">
       <button id="in_play" class="primary">Play</button>
       <button id="in_step">Step</button>
@@ -1168,7 +1038,7 @@
       <span class="status" id="in_status"></span>
     </div>
     <figcaption>
-      <b>Figure 11. Induction on a measure.</b>
+      <b>Figure 9. Induction on a measure.</b>
       Each vertex of <code>{3, 4, 5, 6, 7}</code> is labelled with its level.
       Each step of the proof is one rule: ensures, disjunction or
       transitivity. The left side of the current step is shaded orange, the
@@ -1181,7 +1051,7 @@
 
 
 
-<h2>8. LTL, for completeness</h2>
+<h2>7. LTL, for completeness</h2>
 
   <p>
     The course uses UNITY, with operators defined in terms of CTL. This
@@ -1193,7 +1063,7 @@
     <p class="e">In this section <code>AG Z</code> is a formula and <code>&#x27E6;AG Z&#x27E7;</code> is its set; the rest of the page writes <code>AG Z</code> for this set. A graph with initial vertices <code>I</code> <b>satisfies</b> <code>&phi;</code>, written <code>I &#x22A8; &phi;</code>, when every initial vertex is in <code>&#x27E6;&phi;&#x27E7;</code>. A set <code>Z</code> of vertices is also a formula, with <code>&#x27E6;Z&#x27E7; = Z</code>.</p>
   </div>
 
-<h3>8.1 Properties of a path</h3>
+<h3>7.1 Properties of a path</h3>
 
   <p>
     Part 1 and the sections above defined each operator as a set of vertices. Inside each
@@ -1219,7 +1089,7 @@
   </p>
   <div class="calc">&pi; &#x22A8; Z &equiv; v<sub>0</sub> &isin; Z</div>
 
-<h3>8.2 X, F, G and U on a path</h3>
+<h3>7.2 X, F, G and U on a path</h3>
 
   <p>
     Each letter makes a new path property from old ones, by looking at
@@ -1296,7 +1166,7 @@
       <span class="status" id="pt_status"></span>
     </div>
     <figcaption>
-      <b>Figure 12. X, F and G on one path.</b>
+      <b>Figure 10. X, F and G on one path.</b>
       <code>Z = {d, g, h}</code> has a thick green outline; switch the
       clicks to edit it. Choose a path, or build one: click a start vertex,
       then each next vertex; clicking a vertex already on the path closes
@@ -1308,7 +1178,7 @@
     </figcaption>
   </figure>
 
-<h3>8.3 From paths back to vertices: A and E</h3>
+<h3>7.3 From paths back to vertices: A and E</h3>
 
   <p>
     A path property becomes a set of vertices by asking about all the
@@ -1372,7 +1242,7 @@
     <code>v &notin; &#x27E6;AG AF Z&#x27E7;</code>.
   </p>
 
-<h3>8.4 Branching time and linear time</h3>
+<h3>7.4 Branching time and linear time</h3>
 
   <p>
     For <code>F G Z</code> the two logics differ. LTL is a
@@ -1415,7 +1285,7 @@
       <span class="status" id="ct_status"></span>
     </div>
     <figcaption>
-      <b>Figure 13. The computation tree from a.</b>
+      <b>Figure 11. The computation tree from a.</b>
       The <code>a</code> nodes run down the diagonal: they form the branch
       that stays at <code>a</code> forever. Each row is a branch that leaves
       <code>a</code> at a different step, goes to <code>b</code>, and then
@@ -1458,7 +1328,7 @@
   <div class="proof">
     <span class="lead-in">Proof from the rules</span>
     <ol class="facts">
-      <li><code>Q &#x21A6; Q</code> (section 6, law 1).</li>
+      <li><code>Q &#x21A6; Q</code> (section 5, law 1).</li>
       <li><code>Q &#x21A6; Q &cup; W</code>, from 1 with a larger set on the right (law 3).</li>
       <li><code>R &#x21A6; Q &cup; W</code>, from <code>R &#x21A6; W</code> with a larger set on the right.</li>
       <li><code>Q &cup; R &#x21A6; Q &cup; W</code>, by disjunction of 2 and 3.</li>
@@ -1512,7 +1382,7 @@
       Fairness in LTL is itself a path property, such as
       <code>G F</code> &ldquo;the path takes an edge of color
       <code>c</code>&rdquo;; in CTL it has to
-      be added to the logic, as <code>A<sub>f</sub>F</code> was in section 2.
+      be added to the logic, as <code>A<sub>f</sub>F</code> was in section 1.
     </p>
   </div>
 
@@ -1659,134 +1529,6 @@ window.TLG=(function(){
   return {C:C, V:V, POS:POS, OUT:OUT, N:N, R:R, next:next, show:show, el:el, clear:clear, text:text, draw:draw, autoplay:autoplay,
           AX:next, EX:EX, AG:AG, EF:EF, AF:AF, EG:EG, AU:AU, EU:EU, grow:grow, minus:minus,
           pathTo:pathTo, stayIn:stayIn, lassoSeq:lassoSeq, randomPath:randomPath};
-})();
-</script>
-
-<script>
-/* Figure 7 — AF Z: grow W from Z by adding vertices all of whose edges end
-   in W; clicking a start vertex walks a lasso avoiding Z, or a random path */
-(function(){
-  const PFX='af_', $=function(id){return document.getElementById(PFX+id);};
-  const svg=$('g'); if(!svg) return;
-  const G=window.TLG, C=G.C;
-  let Z=new Set(['f','j']), W, added, last, mode='z', start, seq, k, msg, kind, timer=null;
-  function stop(){ if(timer){ clearInterval(timer); timer=null; } }
-  function clearPath(){ stop(); start=null; seq=[]; k=0; msg=''; kind=''; }
-  function restart(){ clearPath(); W=new Set(Z); added=[]; last=null; }
-  function addable(){ return G.V.find(function(v){ return !W.has(v) && G.OUT[v].every(function(w){ return W.has(w); }); }); }
-  function draw(){
-    G.clear(svg);
-    const fill={}, stroke={}, sw={};
-    G.V.forEach(function(v){ if(W.has(v)) fill[v]=C.green; if(Z.has(v)){ stroke[v]=C.teal; sw[v]=6; } });
-    const on={}; let at=start;
-    for(let i=0;i<k && i<seq.length;i++){ on[seq[i].join(',')]=1; at=seq[i][1]; }
-    G.draw(svg, {fill:fill, stroke:stroke, sw:sw, token:start,
-      edge:function(u,v){ return on[u+','+v]? (kind==='no'? C.red : C.blue) : (start==null && last===u? C.teal : null); },
-      click:function(v){ if(mode==='z'){ if(Z.has(v)) Z.delete(v); else Z.add(v); restart(); draw(); } else go(v); }});
-    G.text(svg, 30, 398, 'Z = '+G.show(Z)+'  ·  W = '+G.show(W)+(added.length?'  ·  added: '+added.join(', '):''),
-      {anchor:'start', mono:true, size:15, w:700});
-    const done=addable()==null;
-    if(done) G.text(svg, 30, 424, 'No vertex outside W has all its edges in W:  AF Z = '+G.show(W),
-      {anchor:'start', mono:true, size:15, w:700, fill:C.teal});
-    else if(last) G.text(svg, 30, 424, 'added '+last+': every edge from '+last+' ends in W',
-      {anchor:'start', mono:true, size:15, w:700, fill:C.teal});
-    if(msg) G.text(svg, 30, 450, msg, {anchor:'start', size:15, w:700, fill:kind==='no'?C.red:C.blue});
-    $('status').innerHTML=start!=null? 'from <b>'+start+'</b>' : (done? '<b>AF Z</b> found' : (added.length? 'added <b>'+added.length+'</b>' : 'press Step'));
-  }
-  function go(v){
-    restart(); const g=G.grow(new Set(G.V), Z, true); W=g.W; added=g.order; start=v;
-    if(W.has(v)){
-      seq=G.randomPath(v, Z, 30); kind='yes';
-      msg=Z.has(v)? v+' is in Z: every path visits Z at its first vertex'
-                  : v+' ∈ AF Z: this path reaches Z, and so does every path from '+v+'. Click '+v+' again for another.';
-    } else {
-      seq=G.lassoSeq(G.stayIn(G.minus(Z), v), 3); kind='no';
-      msg=v+' ∉ AF Z: this infinite path never visits Z. It reaches a cycle outside Z and goes round it forever.';
-    }
-    draw();
-    timer=setInterval(function(){ if(k<seq.length){ k++; draw(); } else stop(); }, 550);
-  }
-  $('step').onclick=function(){ if(start!=null) restart(); const u=addable(); if(u!=null){ W.add(u); added.push(u); last=u; } draw(); };
-  $('reset').onclick=function(){ restart(); draw(); };
-  $('mode').onclick=function(){
-    mode=(mode==='z')?'start':'z';
-    $('mode').textContent=(mode==='z')?'Clicks edit Z':'Clicks choose a start vertex';
-    draw();
-  };
-  G.autoplay(PFX, 10, 1000);
-  restart(); draw();
-})();
-</script>
-
-<script>
-/* Figure 9 — the six operators AX, EX, AG, EF, AF, EG, with witnesses and
-   counterexamples, and each set computed again from its dual */
-(function(){
-  const PFX='ex_', $=function(id){return document.getElementById(PFX+id);};
-  const svg=$('g'); if(!svg) return;
-  const G=window.TLG, C=G.C;
-  const OPS={AX:G.AX, EX:G.EX, AG:G.AG, EF:G.EF, AF:G.AF, EG:G.EG};
-  const DUAL={AX:'EX', EX:'AX', AG:'EF', EF:'AG', AF:'EG', EG:'AF'};
-  const SAYS={AX:'every edge ends in Z', EX:'some edge ends in Z', AG:'every path stays in Z',
-              EF:'some path reaches Z', AF:'every infinite path reaches Z', EG:'some infinite path stays in Z'};
-  let op='EF', Z=new Set(['b','d','g','h']), mode='start', start=null, seq=[], k=0, mark=null, msg='', kind='', timer=null;
-  function stop(){ if(timer){ clearInterval(timer); timer=null; } }
-  function clearPath(){ stop(); start=null; seq=[]; k=0; mark=null; msg=''; kind=''; }
-  function draw(){
-    G.clear(svg);
-    const S=OPS[op](Z), fill={}, stroke={}, sw={}, label={};
-    G.V.forEach(function(v){ if(S.has(v)){ fill[v]=C.light; } if(Z.has(v)){ stroke[v]=C.teal; sw[v]=6; } });
-    const on={}; let at=start;
-    for(let i=0;i<k && i<seq.length;i++){ on[seq[i].join(',')]=1; at=seq[i][1]; }
-    const good=(kind==='yes')? C.teal : C.red;
-    G.draw(svg, {fill:fill, stroke:stroke, sw:sw, token:start==null?null:at,
-      edge:function(u,v){ return on[u+','+v]? good : ((mark && mark.has(u))? good : null); },
-      click:function(v){ if(mode==='z'){ if(Z.has(v)) Z.delete(v); else Z.add(v); clearPath(); draw(); } else go(v); }});
-    G.text(svg, 30, 398, 'Z = '+G.show(Z)+'   ·   '+op+' Z = '+G.show(S)+'   ('+SAYS[op]+')',
-      {anchor:'start', mono:true, size:15, w:700, fill:C.blue});
-    const D=OPS[DUAL[op]](G.minus(Z)), back=G.minus(D);
-    G.text(svg, 30, 424, '('+op+' Z) = (¬'+DUAL[op]+' ¬Z) = ¬'+G.show(D)+' = '+G.show(back),
-      {anchor:'start', mono:true, size:15, w:700, fill:C.muted});
-    if(msg) G.text(svg, 30, 450, msg, {anchor:'start', size:15, w:700, fill:good});
-    $('status').innerHTML='clicks '+(mode==='z'?'edit <b>Z</b>':'choose a <b>start</b>');
-  }
-  function reach(v){ return G.R(new Set([v])); }
-  function go(v){
-    clearPath(); start=v;
-    const inS=OPS[op](Z).has(v), notZ=G.minus(Z), IN=v+' ∈ '+op+' Z: ', OUT=v+' ∉ '+op+' Z: ';
-    kind=inS? 'yes' : 'no';
-    if(op==='AX'){
-      if(inS){ mark=new Set([v]); msg=IN+'every edge from '+v+' ends in Z'; }
-      else { const w=G.OUT[v].find(function(x){ return !Z.has(x); }); seq=[[v,w]]; msg=OUT+'the edge '+v+' → '+w+' ends outside Z'; }
-    } else if(op==='EX'){
-      if(inS){ const w=G.OUT[v].find(function(x){ return Z.has(x); }); seq=[[v,w]]; msg=IN+'the edge '+v+' → '+w+' ends in Z'; }
-      else { mark=new Set([v]); msg=OUT+'no edge from '+v+' ends in Z'; }
-    } else if(op==='EF'){
-      if(inS){ seq=G.pathTo(new Set(G.V), v, Z); msg=IN+(seq.length? 'this path reaches Z' : v+' is in Z (a path of length 0)'); }
-      else { mark=reach(v); msg=OUT+'no vertex reachable from '+v+' is in Z: R({'+v+'}) = '+G.show(mark); }
-    } else if(op==='AG'){
-      if(inS){ mark=reach(v); msg=IN+'every vertex reachable from '+v+' is in Z: R({'+v+'}) = '+G.show(mark); }
-      else { seq=G.pathTo(new Set(G.V), v, notZ); const w=seq.length? seq[seq.length-1][1] : v;
-        msg=OUT+(seq.length? 'this path reaches '+w+', which is not in Z' : v+' itself is not in Z'); }
-    } else if(op==='AF'){
-      if(inS){ seq=G.randomPath(v, Z, 30); msg=IN+(seq.length? 'this path reaches Z, and so does every path. Click '+v+' again for another.' : v+' is in Z'); }
-      else { seq=G.lassoSeq(G.stayIn(notZ, v), 3); msg=OUT+'this infinite path never visits Z'; }
-    } else if(op==='EG'){
-      if(inS){ seq=G.lassoSeq(G.stayIn(Z, v), 3); msg=IN+'this infinite path stays in Z forever'; }
-      else { seq=G.randomPath(v, notZ, 30); msg=OUT+(seq.length? 'this path leaves Z, and so does every path. Click '+v+' again for another.' : v+' itself is not in Z'); }
-    }
-    draw();
-    timer=setInterval(function(){ if(k<seq.length){ k++; draw(); } else stop(); }, 550);
-  }
-  Object.keys(OPS).forEach(function(o){
-    $(o).onclick=function(){ op=o; Object.keys(OPS).forEach(function(x){ $(x).className=(x===op)?'primary':''; }); clearPath(); draw(); };
-  });
-  $('mode').onclick=function(){
-    mode=(mode==='start')?'z':'start';
-    $('mode').textContent=(mode==='start')?'Clicks choose a start vertex':'Clicks edit Z';
-    draw();
-  };
-  draw();
 })();
 </script>
 
