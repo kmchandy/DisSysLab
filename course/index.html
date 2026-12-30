@@ -71,6 +71,9 @@
   .li-body p.q{margin:0 0 10px; padding-left:12px; border-left:3px solid var(--teal);
     font-size:15px; color:var(--ink)}
   .li-body p.q b{color:#00715f}
+  .li-body p.ai{margin:0 0 10px; padding-left:12px; border-left:3px solid #b5651d;
+    font-size:15px; color:var(--ink)}
+  .li-body p.ai b{color:#8a4a12}
   .li-body ul.topics{margin:0 0 12px; padding-left:20px; font-size:15px;
     line-height:1.55; color:var(--body)}
   .li-body ul.topics li{margin:0 0 4px}
@@ -448,109 +451,66 @@
   </ol>
 
   <!-- ── Part 4 ─────────────────────────────────────────────── -->
-  <h3 class="part"><span>Part 4</span>Saying and proving what &ldquo;safe&rdquo; means</h3>
+  <h3 class="part"><span>Part 4</span>Proving safety and progress</h3>
   <ol class="plan">
 
     <li id="class-7">
       <div class="li-body">
-        <h4>Temporal Logic: Class 1</h4>
+        <h4>UNITY: proving safety and progress</h4>
+        <p>A program is a set of actions. Safety: stable predicates,
+          invariants and unless. Progress: leads-to, ensures, and induction
+          on a measure. The next two classes use these rules in their
+          proofs.</p>
         <p class="q"><b>Safety question.</b> How do we say exactly what must
-          always hold, and what must eventually happen?</p>
+          always hold, and what must eventually happen, and how do we prove
+          it?</p>
+        <p class="ai"><b>AI safety.</b> An AI agent may satisfy the property we wrote down rather than the one we meant: specification gaming. Stating the property exactly is the first defense.</p>
         <div class="links">
-          <a class="lecture" href="TemporalLogic1.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Temporal logic, part 1</a>
-          <a class="lecture" href="TemporalLogic2.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Temporal logic, part 2</a>
+          <a class="lecture" href="UNITY.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: The UNITY model</a>
+          <a class="reading" href="TemporalLogic.html"><svg aria-hidden="true"><use href="#book"/></svg>Optional reading: Temporal logic, part 1 (safety)</a>
+          <a class="reading" href="TemporalLogicProgress.html"><svg aria-hidden="true"><use href="#book"/></svg>Optional reading: Temporal logic, part 2 (progress)</a>
         </div>
       </div>
     </li>
 
     <li id="class-8">
       <div class="li-body">
-        <h4>Temporal Logic: Class 2</h4>
-        <p class="q"><b>Safety question.</b> How do we prove it? Safety
-          properties (nothing bad ever happens) and progress properties
-          (something good eventually happens), and proofs that rely on each
-          agent keeping its contract.</p>
+        <h4>Mutual exclusion: Distributed dining philosophers algorithm</h4>
+        <p>Two agents cannot use an
+          indivisible resource at the same time.
+          Algorithms that guarantee that no agent waits for a resource
+          for ever. Safety is an invariant (neighbors never eat at the same
+          time); progress is a leads-to (every hungry philosopher eats),
+          proved with the UNITY rules of class 7.</p>
         <div class="links">
-          <a class="lecture" href="TemporalLogic3.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Temporal logic, part 3</a>
-          <a class="lecture" href="UNITY.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: The UNITY model</a>
-        </div>
-        <div class="assignment">
-          <h4>Homework 4 · Termination detection and temporal logic</h4>
-          <p class="unwritten">Not posted yet.</p>
+          <a class="lecture" href="DiningPhilosophers.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Dining philosophers</a>
         </div>
       </div>
     </li>
 
     <li id="class-9">
       <div class="li-body">
-        <h4>What Agents Know</h4>
-        <p>&ldquo;Agent X knows P&rdquo;:
-          a formal definition of knowledge. Using agent knowledge in
-          determining message flows.
-        </p>
+        <h4>Managing resources shared by multiple agents</h4>
+        <p>Agents compete for indivisible resources such as write-access
+        to files. Algorithms that share resources fairly.</p>
+        <p class="ai"><b>AI safety.</b> When many agents compete for shared tools, data or compute, does every agent eventually get its turn? Starvation is a progress failure.</p>
         <div class="links">
-          <a class="lecture" href="WhatAgentsKnow.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: What agents know</a>
+          <a class="lecture" href="SharingResources.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Sharing resources</a>
+        </div>
+        <div class="assignment">
+          <h4>Homework 4 · UNITY proofs and sharing resources</h4>
+          <p class="unwritten">Not posted yet.</p>
         </div>
       </div>
     </li>
+
   </ol>
 
   <!-- ── Part 5 ─────────────────────────────────────────────── -->
-  <h3 class="part"><span>Part 5</span>Agreement when agents fail</h3>
+  <h3 class="part"><span>Part 5</span>Agents that act</h3>
   <ol class="plan">
 
     <li id="class-10">
-      <div class="li-body">
-        <h4>Distributed consensus: The FLP theorem - consensus is impossible.</h4>
-        <p>Consensus: agents propose values and agents must collectively
-          agree on a single consensus value. Requirements of validity, agreement and
-           termination. Why no deterministic algorithm can guarantee all three
-           if even one agent may halt &mdash; the FLP theorem.</p>
-        <div class="links">
-          <a class="lecture" href="DistributedConsensus.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Consensus and FLP</a>
-        </div>
-        <div class="assignment">
-          <h4>Homework 5 · Agent knowledge, FLP and the midterm project report</h4>
-          <p class="unwritten">Not posted yet.</p>
-        </div>
-      </div>
-    </li>
-
-    <li id="class-11">
-      <div class="li-body">
-        <h4>The Paxos algorithm for partial consensus: serializing transactions</h4>
-        <p>Read this one first. Paxos gives up termination, as the FLP theorem
-          says it must. The fault model, what it means for transactions to be
-          serializable, and a protocol for serializable transactions.</p>
-        <div class="links">
-          <a class="lecture" href="PaxosTransactions.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Paxos and transactions</a>
-        </div>
-      </div>
-    </li>
-
-    <li id="class-12">
-      <div class="li-body">
-        <h4>The Paxos algorithm for partial consensus</h4>
-        <p>The algorithm itself: proposers, acceptors and learners; its
-          specification (validity, agreement, stability); and a proof that it
-          meets it.</p>
-        <div class="links">
-          <a class="lecture" href="Paxos.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: The Paxos algorithm</a>
-        </div>
-        <div class="assignment">
-          <h4>Homework 6 · The Paxos algorithm</h4>
-          <p class="unwritten">Not posted yet.</p>
-        </div>
-      </div>
-    </li>
-
-  </ol>
-
-  <!-- ── Part 6 ─────────────────────────────────────────────── -->
-  <h3 class="part"><span>Part 6</span>Agents that act</h3>
-  <ol class="plan">
-
-    <li id="class-13">
       <div class="li-body">
         <h4>Lab 3: Agents that act</h4>
         <p>Agents made in plain English with Claude Code, on two small
@@ -577,27 +537,9 @@
           stops it?</p>
         <div class="links">
           <a class="lecture" href="AgentsThatAct.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Agents that act</a>
-          <a class="homework" href="lab3.html"><svg aria-hidden="true"><use href="#clipboard"/></svg>Homework: Agents that act lab</a>
-        </div>
-      </div>
-    </li>
-
-  </ol>
-
-  <!-- ── Part 7 ─────────────────────────────────────────────── -->
-  <h3 class="part"><span>Part 7</span>Agreement when agents lie</h3>
-  <ol class="plan">
-
-    <li id="class-14">
-      <div class="li-body">
-        <h4>Byzantine consensus</h4>
-        <p>Consensus when agents may lie. Using signed
-           messages.</p>
-        <div class="links">
-          <a class="lecture" href="ByzantineGenerals.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Byzantine generals</a>
-        </div>
+                  </div>
         <div class="assignment">
-          <h4>Homework 7 · Lab 3 and Byzantine consensus</h4>
+          <h4>Homework 5 · Lab 3: Agents that act</h4>
           <div class="links">
             <a class="homework" href="lab3.html"><svg aria-hidden="true"><use href="#clipboard"/></svg>Homework: Agents that act lab</a>
           </div>
@@ -605,18 +547,157 @@
       </div>
     </li>
 
+  </ol>
+
+  <!-- ── Part 6 ─────────────────────────────────────────────── -->
+  <h3 class="part"><span>Part 6</span>What agents know, and agreement when agents fail</h3>
+  <ol class="plan">
+
+    <li id="class-11">
+      <div class="li-body">
+        <h4>What Agents Know</h4>
+        <p>&ldquo;Agent X knows P&rdquo;:
+          a formal definition of knowledge. Using agent knowledge in
+          determining message flows.
+        </p>
+        <p class="ai"><b>AI safety.</b> An agent that knows it is being tested: evaluation awareness is a statement about knowledge, <i>K</i><sub>agent</sub>(test). A test result is evidence only if the agent cannot know that it is a test.</p>
+        <div class="links">
+          <a class="lecture" href="WhatAgentsKnow.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: What agents know</a>
+        </div>
+      </div>
+    </li>
+
+    <li id="class-12">
+      <div class="li-body">
+        <h4>Distributed consensus: The FLP theorem - consensus is impossible.</h4>
+        <p>Consensus: agents propose values and agents must collectively
+          agree on a single consensus value. Requirements of validity, agreement and
+           termination. Why no deterministic algorithm can guarantee all three
+           if even one agent may halt &mdash; the FLP theorem.</p>
+        <p class="ai"><b>AI safety.</b> Some guarantees are impossible. What would a guarantee about an AI agent require, and which guarantees can no one give?</p>
+        <div class="links">
+          <a class="lecture" href="DistributedConsensus.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Consensus and FLP</a>
+        </div>
+        <div class="assignment">
+          <h4>Homework 6 · Agent knowledge, FLP and the midterm project report</h4>
+          <p class="unwritten">Not posted yet.</p>
+        </div>
+      </div>
+    </li>
+
+    <li id="class-13">
+      <div class="li-body">
+        <h4>The Paxos algorithm for partial consensus: serializing transactions</h4>
+        <p>Read this one first. Paxos gives up termination, as the FLP theorem
+          says it must. The fault model, what it means for transactions to be
+          serializable, and a protocol for serializable transactions.</p>
+        <div class="links">
+          <a class="lecture" href="PaxosTransactions.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Paxos and transactions</a>
+        </div>
+      </div>
+    </li>
+
+    <li id="class-14">
+      <div class="li-body">
+        <h4>The Paxos algorithm for partial consensus</h4>
+        <p>The algorithm itself: proposers, acceptors and learners; its
+          specification (validity, agreement, stability); and a proof that it
+          meets it.</p>
+        <p class="ai"><b>AI safety.</b> Redundancy and agreement: several replicas, or several independent AI monitors, must agree on one decision even when some of them fail.</p>
+        <div class="links">
+          <a class="lecture" href="Paxos.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: The Paxos algorithm</a>
+        </div>
+        <div class="assignment">
+          <h4>Homework 7 · The Paxos algorithm</h4>
+          <p class="unwritten">Not posted yet.</p>
+        </div>
+      </div>
+    </li>
+
+  </ol>
+
+  <!-- ── Part 7 ─────────────────────────────────────────────── -->
+  <h3 class="part"><span>Part 7</span>AI safety, and agreement when agents lie</h3>
+  <ol class="plan">
+
     <li id="class-15">
+      <div class="li-body">
+        <h4>AI safety: what the people building it say</h4>
+        <p>A discussion class. We read recent writing by leaders and
+          scientists at the leading AI companies, and one independent view,
+          and ask what the course&rsquo;s ideas say about it. The readings
+          are chosen about two weeks before class so that they are current;
+          the list below is provisional.</p>
+        <ul class="topics">
+          <li><b>Before class:</b> read the three main readings. Write one
+            paragraph: restate one claim from a reading as a safety property
+            or a progress property, say who could check it and how, and say
+            whether it still holds if some agents lie.</li>
+          <li><b>In class:</b> what could go wrong; what the labs propose
+            (monitoring, evaluations, slowing down); which claims can be
+            verified, by whom; and where the authors disagree.</li>
+          <li><b>Main readings:</b> Dario Amodei (Anthropic), <i>The
+            Adolescence of Technology</i> (January 2026); Korbak, Balesni and
+            others from OpenAI, Anthropic, Google DeepMind and the UK AI
+            Security Institute, <i>Chain of Thought Monitorability: A New and
+            Fragile Opportunity for AI Safety</i> (2025); Arvind Narayanan and
+            Sayash Kapoor (Princeton), <i>AI as Normal Technology</i> (2025),
+            a skeptical view.</li>
+          <li><b>Further reading:</b> the <i>International AI Safety Report
+            2026</i>, chaired by Yoshua Bengio (its summary); Google
+            DeepMind, <i>An Approach to Technical AGI Safety and
+            Security</i> (2025); Sam Altman (OpenAI), <i>The Gentle
+            Singularity</i> (2025).</li>
+        </ul>
+        <p class="q"><b>Safety question.</b> What do the people building the
+          most capable AI systems say could go wrong, what do they propose,
+          and which of their claims could anyone check?</p>
+        <div class="links">
+          <a class="reading" href="https://darioamodei.com/essay/the-adolescence-of-technology"><svg aria-hidden="true"><use href="#book"/></svg>Reading: The Adolescence of Technology</a>
+          <a class="reading" href="https://arxiv.org/abs/2507.11473"><svg aria-hidden="true"><use href="#book"/></svg>Reading: Chain of Thought Monitorability</a>
+          <a class="reading" href="https://knightcolumbia.org/content/ai-as-normal-technology"><svg aria-hidden="true"><use href="#book"/></svg>Reading: AI as Normal Technology</a>
+          <a class="reading" href="https://arxiv.org/abs/2602.21012"><svg aria-hidden="true"><use href="#book"/></svg>Further: International AI Safety Report 2026</a>
+          <a class="reading" href="https://arxiv.org/abs/2504.01849"><svg aria-hidden="true"><use href="#book"/></svg>Further: DeepMind, Technical AGI Safety</a>
+          <a class="reading" href="https://blog.samaltman.com/the-gentle-singularity"><svg aria-hidden="true"><use href="#book"/></svg>Further: The Gentle Singularity</a>
+        </div>
+      </div>
+    </li>
+
+    <li id="class-16">
+      <div class="li-body">
+        <h4>Byzantine consensus</h4>
+        <p>Consensus when agents may lie. Using signed
+           messages.</p>
+        <p class="ai"><b>AI safety.</b> If some AI monitors may be wrong, or deceptive, how many independent ones are needed to reach a correct decision?</p>
+        <div class="links">
+          <a class="lecture" href="ByzantineGenerals.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Byzantine generals</a>
+        </div>
+        <div class="assignment">
+          <h4>Homework 8 · Byzantine consensus</h4>
+          <p class="unwritten">Not posted yet.</p>
+        </div>
+      </div>
+    </li>
+
+  </ol>
+
+  <!-- ── Part 8 ─────────────────────────────────────────────── -->
+  <h3 class="part"><span>Part 8</span>Trust without a central authority</h3>
+  <ol class="plan">
+
+    <li id="class-17">
       <div class="li-body">
         <h4>Cryptography and cryptocurrency</h4>
         <p>Hash functions, commitments, search puzzles, block chains, Merkle
            trees and digital signatures.</p>
+        <p class="ai"><b>AI safety.</b> Trust without a central authority: signatures and provenance for content that an AI produced.</p>
         <div class="links">
           <a class="lecture" href="Cryptography.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Cryptography</a>
         </div>
       </div>
     </li>
 
-    <li id="class-16">
+    <li id="class-18">
       <div class="li-body">
         <h4>Bitcoin</h4>
         <p>Goofycoin, Scroogecoin and the double-spending problem; then consensus
@@ -626,51 +707,24 @@
           <a class="lecture" href="Bitcoin.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Bitcoin</a>
         </div>
         <div class="assignment">
-          <h4>Homework 8 · Bitcoin and blockchain</h4>
+          <h4>Homework 9 · Bitcoin and blockchain</h4>
           <p class="unwritten">Not posted yet.</p>
         </div>
       </div>
     </li>
-
 
   </ol>
 
-  <!-- ── Part 8 ─────────────────────────────────────────────── -->
-  <h3 class="part"><span>Part 8</span>Sharing resources safely</h3>
+  <!-- ── Part 9 ─────────────────────────────────────────────── -->
+  <h3 class="part"><span>Part 9</span>Projects</h3>
   <ol class="plan">
-
-    <li id="class-17">
-      <div class="li-body">
-        <h4>Mutual exclusion: Distributed dining philosophers algorithm</h4>
-        <p>Two agents cannot use an
-          indivisible resource at the same time.
-          Algorithms that guarantee that no agent waits for a resource
-          for ever.</p>
-        <div class="links">
-          <a class="lecture" href="DiningPhilosophers.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Dining philosophers</a>
-        </div>
-      </div>
-    </li>
-
-    <li id="class-18">
-      <div class="li-body">
-        <h4>Managing resources shared by multiple agents</h4>
-        <p>Agents compete for indivisible resources such as write-access
-        to files. Algorithms that share resources fairly.</p>
-        <div class="links">
-          <a class="lecture" href="SharingResources.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Sharing resources</a>
-        </div>
-        <div class="assignment">
-          <h4>Homework 9 · Sharing resources in distributed systems</h4>
-          <p class="unwritten">Not posted yet.</p>
-        </div>
-      </div>
-    </li>
-
 
     <li id="class-19">
       <div class="li-body">
         <h4>Student project presentations</h4>
+        <p class="ai"><b>AI safety.</b> Each team&rsquo;s safety case includes
+          an AI-safety argument: what the team&rsquo;s agents must never do,
+          and what enforces it.</p>
         <div class="links">
           <a class="project" href="project.html#deliverables"><svg aria-hidden="true"><use href="#folder"/></svg>Project: What to turn in</a>
           <a class="project" href="safety_case.html"><svg aria-hidden="true"><use href="#folder"/></svg>Project: Safety case and example</a>
