@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UNITY &mdash; progress in CTL</title>
+<title>The UNITY model</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
@@ -85,7 +85,22 @@
   table.cmp th, table.cmp td{border:1px solid var(--line); padding:8px 12px;
     text-align:left; vertical-align:top}
   table.cmp th{background:#f6f4ee; color:var(--ink); font-weight:700}
+  /* the CTL meaning under a UNITY formula */
+  .f.ctl{font-weight:500; font-size:16px; color:var(--body)}
+  .f.ctl::before{content:"In CTL:  "; font:700 11px/1 var(--sans); letter-spacing:.12em;
+    text-transform:uppercase; color:var(--muted)}
+  p.note{font-size:15px; color:var(--muted)}
+  .key{margin:24px 0 22px; padding:18px 22px; background:var(--ink); color:#fff; border-radius:12px}
+  .key .lead-in{display:block; font:700 11.5px/1 var(--sans); letter-spacing:.14em;
+    text-transform:uppercase; color:#5fd3bd; margin-bottom:12px}
+  .key .kf{font:700 clamp(16px,2.6vw,21px)/1.45 var(--mono); margin:0 0 12px; padding:12px 14px;
+    background:rgba(255,255,255,.08); border-radius:8px}
+  .key p{color:rgba(255,255,255,.9); margin:0}
+  .key code{background:rgba(255,255,255,.14); color:#fff}
+  figure.fig svg{max-height:340px}
+  .status{white-space:normal; text-align:right}
 </style>
+
 <link rel="stylesheet" href="course-nav.css">
 </head>
 <body>
@@ -95,148 +110,525 @@
     <div class="kicker">DisSysLab &middot; UNITY</div>
     <h1>The UNITY model</h1>
     <p>
-      This class describes the computation model and logic used
-      in proving programs using UNITY which uses
-      the concepts of safety <code>AG</code> and progress 
-      <code>A<sub>f</sub>F</code>, from parts 1 and 2.
+      UNITY is a simple way to describe a program and to prove things
+      about it. A program is a set of <b>actions</b>. We prove two kinds
+      of property: <b>safety</b>, that nothing bad ever happens, and
+      <b>progress</b>, that something good eventually happens. The
+      lectures that follow use the rules on this page in their proofs.
+    </p>
+    <p class="note">
+      For the theory behind the rules, in temporal logic, see
+      <a href="TemporalLogic.html">part 1: safety</a> and
+      <a href="TemporalLogicProgress.html">part 2: progress</a>. You do
+      not need it to use the rules.
     </p>
   </header>
 
-  <nav class="parts"><span>Builds on:</span><a href="TemporalLogic1.html">Temporal logic part 1</a><a href="TemporalLogic2.html">Part 2: colored graphs and fairness</a><a href="TemporalLogic3.html">Part 3: system properties</a></nav>
-
-<h2>1. UNITY model</h2>
-<p>
-  A system is represented by a set <code>S</code> of states, a set
-  <code>I &sube; S</code> of initial states, and a set of actions. An
-  action <code>c</code> is represented by a binary relation
-  <code>&rarr;<sub>c</sub></code> on states, where <code>s &rarr;<sub>c</sub> s&prime;</code>
-  means that execution of action <code>c</code> in state <code>s</code>
-  causes a transition to state <code>s&prime;</code>. For every fair action
-  <code>c</code> and every state <code>s</code> there is a state
-  <code>s&prime;</code> with <code>s &rarr;<sub>c</sub> s&prime;</code>: every fair
-  action can be executed in every state.
-</p>
-
-<p>
-  The set of actions is partitioned into a set of <b>fair</b> actions and a
-  set of <b>unfair</b> actions. A <b>computation</b> from a state
-  <code>s</code> is a sequence
-  <code>(s<sub>0</sub>, c<sub>0</sub>, s<sub>1</sub>, c<sub>1</sub>, &hellip;)</code>
-  with <code>s<sub>0</sub> = s</code> and
-  <code>s<sub>i</sub> &rarr;<sub>c<sub>i</sub></sub> s<sub>i+1</sub></code>
-  for every <code>i</code>. A computation may be infinite. In an infinite
-  computation, each fair action occurs infinitely often. An
-  <b>execution</b> is an infinite computation that starts from an initial
-  state.
-</p>
-
-<p>
-  A UNITY program is represented by a colored graph, as in
-  <a href="TemporalLogic2.html">part 2</a>. The vertices represent states
-  and the colored edges represent state transitions: action <code>c</code>
-  is represented by an edge with color <code>c</code>, unfair
-  actions are represented by edges colored grey. For convenience, the
-  proof rules for UNITY that were given in part 2 are repeated here.
-</p>
-
-<h2>2. Proof rules</h2>
-
-<h3>Steps into, and leads-to</h3>
-
-  <div class="defn">
-    <span class="lead-in">Steps into, and leads-to</span>
-    <div class="f">P &#x25B7; Q &nbsp;&nbsp; P &#x25B7;<sup>c</sup> Q &nbsp;&nbsp; P &#x21A6; Q</div>
-    <p class="e"><code>P &#x25B7; Q</code>, &ldquo;<code>P</code> steps
-      into <code>Q</code>&rdquo;: every transition, by every action, fair or
-      unfair, from a state in <code>P</code> ends in <code>Q</code>.
-      <code>P &#x25B7;<sup>c</sup> Q</code>: every transition by action
-      <code>c</code> from a state in <code>P</code> ends in <code>Q</code>;
-      this is the Hoare triple <code>{P} c {Q}</code>.
-      <code>P &#x21A6; Q</code>, &ldquo;<code>P</code> leads to
-      <code>Q</code>&rdquo;: every infinite computation from a state in
-      <code>P</code> reaches <code>Q</code>, that is,
-      <code>[P &#x27F9; A<sub>f</sub>F Q]</code>.</p>
-  </div>
-
-<h3>Safety</h3>
+<h2>1. Programs: states and actions</h2>
 
   <p>
-    <code>P</code>, <code>Q</code>, <code>R</code> and <code>W</code> are
-    predicates on states. As in part 1, <code>[X]</code> means that
-    <code>X</code> holds in every state.
+    A program has a set of <b>states</b> and a set of <b>actions</b>. An
+    action takes the program from one state to another. We draw a
+    program as a graph: each state is a circle, and each action is an
+    arrow of its own color.
+  </p>
+  <p>
+    Every action can be executed in every state. An action that has
+    nothing to do in a state leaves the state unchanged; we do not draw
+    those arrows.
+  </p>
+  <p>
+    The program runs forever. At each step, one action is executed. Some
+    actions are <b>fair</b>: a fair action is executed again and again,
+    forever, so at any point it will be executed later. Other actions are
+    <b>unfair</b>: they may be executed often, a few times, or never.
+    In the figures, red and blue are fair, and grey (dashed) is unfair.
   </p>
 
-  <table class="cmp">
-    <tr><th>Property</th><th>Definition</th><th>Meaning</th></tr>
-    <tr><td><code>stable P</code></td><td><code>P &#x25B7; P</code></td><td>no transition leaves <code>P</code></td></tr>
-    <tr><td><code>P unless Q</code></td><td><code>(P &and; &not;Q) &#x25B7; (P &or; Q)</code></td><td>a computation in <code>P</code> stays in <code>P</code> until it reaches <code>Q</code>, if it ever does</td></tr>
-    <tr><td><code>invariant P</code></td><td><code>[I &#x27F9; P] &and; (P &#x25B7; P)</code></td><td>every state of every execution satisfies <code>P</code></td></tr>
-  </table>
+  <figure class="fig">
+    <svg id="m_g" role="img" aria-label="A program with four states a, b, c, d and red, blue and grey actions; a token runs the program and counts how often each action is executed"></svg>
+    <div class="ctrls">
+      <button id="m_play" class="primary">Run</button>
+      <button id="m_step">Step</button>
+      <button id="m_reset">Reset</button>
+      <span class="status" id="m_status"></span>
+    </div>
+    <figcaption>
+      <b>Figure 1. A program runs.</b>
+      The black token is the current state. <i>Run</i> executes one action
+      at a time. Watch the counts: red and blue, the fair actions, keep
+      being executed; grey, the unfair action, sometimes is and sometimes
+      is not.
+    </figcaption>
+  </figure>
 
-<h3>Progress</h3>
+  <p>
+    We describe sets of states by <b>predicates</b>, such as
+    <code>x &gt; 0</code>. In the figures, a predicate is a shaded region:
+    the states in which it is true. Two pieces of notation say where
+    actions go:
+  </p>
+  <div class="defn">
+    <span class="lead-in">Steps into</span>
+    <div class="f">P &#x25B7; Q &nbsp;&nbsp;&nbsp;&nbsp; P &#x25B7;<sup>c</sup> Q</div>
+    <p class="e"><code>P &#x25B7; Q</code>: every action, executed in a
+      state in <code>P</code>, goes to a state in <code>Q</code>.
+      <code>P &#x25B7;<sup>c</sup> Q</code>: action <code>c</code>,
+      executed in a state in <code>P</code>, goes to a state in
+      <code>Q</code>. This is the Hoare triple
+      <code>{P} c {Q}</code>.</p>
+  </div>
 
-  <p>Each rule is proved in part 2; the line under it gives the idea.</p>
+<h2>2. Safety: nothing bad happens</h2>
+
+<h3>Stable</h3>
+
+  <div class="defn">
+    <span class="lead-in">Stable</span>
+    <div class="f">stable P &nbsp;&equiv;&nbsp; P &#x25B7; P</div>
+    <p class="e">No action takes the program out of <code>P</code>. Once
+      the program is in <code>P</code>, it stays in <code>P</code>
+      forever.</p>
+  </div>
+
+  <figure class="fig">
+    <svg id="s_g" role="img" aria-label="A stable region P: arrows come into P but none leave it; a token started inside P never leaves"></svg>
+    <div class="ctrls">
+      <button id="s_play" class="primary">Run</button>
+      <button id="s_step">Step</button>
+      <button id="s_reset">Reset</button>
+      <span class="sep"></span>
+      <span id="s_starts"></span>
+      <span class="status" id="s_status"></span>
+    </div>
+    <figcaption>
+      <b>Figure 2. A stable set.</b>
+      Every arrow from a state in <code>P</code> ends in <code>P</code>.
+      Arrows may come <i>into</i> <code>P</code> from outside, but none go
+      out. Start inside <code>P</code>: the program never leaves. Start
+      outside: once it enters <code>P</code>, it stays.
+    </figcaption>
+  </figure>
+
+<h3>Invariant</h3>
+
+  <div class="defn">
+    <span class="lead-in">Invariant</span>
+    <div class="f">invariant P &nbsp;&equiv;&nbsp; [Init &#x27F9; P] &and; stable P</div>
+    <p class="e"><code>Init</code> is the set of initial states, where the
+      program starts. An invariant holds at the start and is stable, so it
+      holds in every state the program ever reaches.</p>
+  </div>
+
+  <div class="key">
+    <span class="lead-in">How to prove safety</span>
+    <div class="kf">invariant P &and; [P &#x27F9; Safe] &nbsp;&#x27F9;&nbsp; the program is always safe</div>
+    <p>Find an invariant <code>P</code> inside the safe states. To show
+      that <code>P</code> is an invariant, check that every initial state
+      is in <code>P</code>, and that every action, executed in a state in
+      <code>P</code>, goes to a state in <code>P</code>.</p>
+  </div>
+
+  <figure class="fig">
+    <svg id="i_g" role="img" aria-label="An initial state inside a stable set P, which is inside the safe states; the unsafe state is outside; a token from the initial state stays in P"></svg>
+    <div class="ctrls">
+      <button id="i_play" class="primary">Run</button>
+      <button id="i_step">Step</button>
+      <button id="i_reset">Reset</button>
+      <span class="status" id="i_status"></span>
+    </div>
+    <figcaption>
+      <b>Figure 3. An invariant inside the safe states.</b>
+      The program starts in the initial state (double ring), which is in
+      <code>P</code>. <code>P</code> is stable and lies inside
+      <code>Safe</code> (green). The unsafe state (red) can be reached from
+      some states, but never from <code>P</code>, so the program never gets
+      there.
+    </figcaption>
+  </figure>
+
+<h3>Unless</h3>
+
+  <div class="defn">
+    <span class="lead-in">Unless</span>
+    <div class="f">P unless Q &nbsp;&equiv;&nbsp; P &#x25B7; (P &or; Q)</div>
+    <p class="e">Once <code>P</code> holds, it keeps holding until
+      <code>Q</code> holds, if <code>Q</code> ever does. The program can
+      leave <code>P</code> only by going into <code>Q</code>.</p>
+  </div>
+
+  <figure class="fig">
+    <svg id="u_g" role="img" aria-label="A region P and a region Q; every arrow from P ends in P or Q; a token stays in P until it reaches Q"></svg>
+    <div class="ctrls">
+      <button id="u_play" class="primary">Run</button>
+      <button id="u_step">Step</button>
+      <button id="u_reset">Reset</button>
+      <span class="status" id="u_status"></span>
+    </div>
+    <figcaption>
+      <b>Figure 4. P unless Q.</b>
+      Every arrow from <code>P</code> ends in <code>P</code> or in
+      <code>Q</code>. The program stays in <code>P</code> until it reaches
+      <code>Q</code>. After that, <code>P unless Q</code> says nothing:
+      from <code>Q</code> the program may go anywhere.
+    </figcaption>
+  </figure>
+
+<h2>3. Progress: something good eventually happens</h2>
+
+  <div class="defn">
+    <span class="lead-in">Leads to</span>
+    <div class="f">P &#x21A6; Q</div>
+    <p class="e">&ldquo;<code>P</code> leads to <code>Q</code>&rdquo;: if
+      the program is in <code>P</code>, it will eventually be in
+      <code>Q</code>, however the actions are chosen, as long as every fair
+      action keeps being executed.</p>
+  </div>
+
+  <p>
+    We never prove <code>P &#x21A6; Q</code> by following the program
+    forever. We prove it with a few rules. The first one is where fairness
+    comes in.
+  </p>
+
+<h3>Ensures</h3>
 
   <div class="thm">
     <span class="lead-in">Ensures</span>
-    <div class="f">(&exist; fair action c : P &#x25B7;<sup>c</sup> &not;P) &and; (P &#x25B7; (P &or; Q)) <span class="imp">&#x27F9;</span> (P &#x21A6; Q)</div>
-    <p class="e">Every transition from <code>P</code> ends in <code>P</code>
-      or <code>Q</code>, and the fair action <code>c</code> takes every state
-      of <code>P</code> out of <code>P</code>. Since <code>c</code> is
-      executed eventually, every computation leaves <code>P</code>, and it
-      leaves into <code>Q</code>.</p>
+    <div class="f">(&exist; fair action c : P &#x25B7;<sup>c</sup> &not;P) &nbsp;&#x27F9;&nbsp; P &#x21A6; &not;P</div>
+    <p class="e">If one fair action <code>c</code> takes every state of
+      <code>P</code> out of <code>P</code>, then the program leaves
+      <code>P</code>: <code>c</code> will be executed, and when it is, the
+      program leaves.</p>
   </div>
+
+  <figure class="fig">
+    <svg id="e_g" role="img" aria-label="A region P with blue arrows inside it and red arrows leaving it from every state; a token circles inside P on blue until red takes it out"></svg>
+    <div class="ctrls">
+      <button id="e_play" class="primary">Run</button>
+      <button id="e_step">Step</button>
+      <button id="e_reset">Reset</button>
+      <span class="status" id="e_status"></span>
+    </div>
+    <figcaption>
+      <b>Figure 5. Ensures.</b>
+      Blue and grey keep the program inside <code>P</code>, and it may go
+      round for a while. But red is fair, so it is executed eventually, and
+      red goes out of <code>P</code> from every state of <code>P</code>.
+      Run it several times: the time spent in <code>P</code> varies, but
+      the program always gets out.
+    </figcaption>
+  </figure>
 
   <div class="thm">
     <span class="lead-in">Basis</span>
-    <div class="f">(P &#x25B7; (P &or; Q)) &and; (P &#x21A6; &not;P) <span class="imp">&#x27F9;</span> (P &#x21A6; Q)</div>
-    <p class="e">The general form of ensures: any proof that no computation
-      stays in <code>P</code> for ever will do.</p>
+    <div class="f">(P &#x25B7; P &or; Q) &and; (P &#x21A6; &not;P) &nbsp;&#x27F9;&nbsp; P &#x21A6; Q</div>
+    <p class="e">Every action from <code>P</code> stays in <code>P</code>
+      or goes to <code>Q</code>, and the program does not stay in
+      <code>P</code> forever. So it leaves <code>P</code>, and the only way
+      out is into <code>Q</code>. Use ensures to prove the second part.</p>
   </div>
+
+<h3>Chaining: transitivity and disjunction</h3>
 
   <div class="thm">
     <span class="lead-in">Transitivity</span>
-    <div class="f">(P &#x21A6; Q) &and; (Q &#x21A6; R) <span class="imp">&#x27F9;</span> (P &#x21A6; R)</div>
-    <p class="e">A computation from <code>P</code> reaches <code>Q</code>;
-      from there it goes on to reach <code>R</code>.</p>
+    <div class="f">(P &#x21A6; Q) &and; (Q &#x21A6; R) &nbsp;&#x27F9;&nbsp; P &#x21A6; R</div>
+    <p class="e">From <code>P</code> the program gets to <code>Q</code>,
+      and from there it gets to <code>R</code>.</p>
   </div>
+
+  <figure class="fig">
+    <svg id="t_g" role="img" aria-label="Three regions P, Q and R from left to right; a token goes from P to Q and then from Q to R"></svg>
+    <div class="ctrls">
+      <button id="t_play" class="primary">Run</button>
+      <button id="t_step">Step</button>
+      <button id="t_reset">Reset</button>
+      <span class="status" id="t_status"></span>
+    </div>
+    <figcaption>
+      <b>Figure 6. Transitivity.</b>
+      Every action from <code>P</code> goes to <code>Q</code>, so
+      <code>P &#x21A6; Q</code>. From <code>Q</code>, red goes to
+      <code>R</code>, and red is fair, so <code>Q &#x21A6; R</code>. So
+      <code>P &#x21A6; R</code>.
+    </figcaption>
+  </figure>
 
   <div class="thm">
     <span class="lead-in">Disjunction</span>
-    <div class="f">(&forall;i : P<sub>i</sub> &#x21A6; Q) <span class="imp">&#x27F9;</span> ((&exist;i : P<sub>i</sub>) &#x21A6; Q)</div>
-    <p class="e">For any family of predicates, finite or infinite: a
-      computation from a state that satisfies some <code>P<sub>i</sub></code>
-      reaches <code>Q</code>.</p>
+    <div class="f">(P<sub>1</sub> &#x21A6; Q) &and; (P<sub>2</sub> &#x21A6; Q) &nbsp;&#x27F9;&nbsp; (P<sub>1</sub> &or; P<sub>2</sub>) &#x21A6; Q</div>
+    <p class="e">If the program gets to <code>Q</code> from
+      <code>P<sub>1</sub></code>, and also from <code>P<sub>2</sub></code>,
+      then it gets to <code>Q</code> from either. This holds for any number
+      of sets, even infinitely many.</p>
   </div>
+
+<h3>Induction: a measure that goes down</h3>
+
+  <p>
+    Most progress proofs use a <b>measure</b>: a number <code>M</code>,
+    computed from the state, that shows how far the program is from the
+    goal <code>Q</code>. For example, the sorting program of part 1 uses
+    the number of pairs that are out of order.
+  </p>
 
   <div class="thm">
-    <span class="lead-in">Substitution</span>
-    <div class="f">(P &#x21A6; (Q &or; R)) &and; (R &#x21A6; W) <span class="imp">&#x27F9;</span> (P &#x21A6; (Q &or; W))</div>
-    <p class="e">A computation from <code>P</code> reaches <code>Q</code> or
-      <code>R</code>; if it reaches <code>R</code>, it goes on to reach
-      <code>W</code>.</p>
+    <span class="lead-in">Induction</span>
+    <div class="f">(&forall;k : (P &and; &not;Q &and; M = k) &#x21A6; ((P &and; M &lt; k) &or; Q)) &nbsp;&#x27F9;&nbsp; P &#x21A6; Q</div>
+    <p class="e">From every state with measure <code>k</code>, the program
+      eventually reaches <code>Q</code> or a state with a smaller measure.
+      A natural number cannot go down forever, so the program reaches
+      <code>Q</code>.</p>
   </div>
 
-  <div class="thm">
-    <span class="lead-in">Induction on well-founded sets</span>
-    <div class="f">(&forall;k &isin; L : (P &and; &not;Q &and; M = k) &#x21A6; ((P &and; M &lt; k) &or; Q)) <span class="imp">&#x27F9;</span> (P &#x21A6; Q)</div>
-    <p class="e">Here <code>(L, &lt;)</code> is a well-founded set: every
-      decreasing chain <code>k<sub>0</sub> &gt; k<sub>1</sub> &gt; &hellip;</code>
-      in <code>L</code> is finite. <code>M</code> is a function from states
-      to <code>L</code>, the <b>measure</b>. If, from every state of
-      <code>P</code> outside <code>Q</code>, every computation either reaches
-      <code>Q</code> or reaches a state of <code>P</code> with a smaller
-      measure, then every computation from <code>P</code> reaches
-      <code>Q</code>: the measure cannot decrease for ever.</p>
-  </div>
+  <figure class="fig">
+    <svg id="n_g" role="img" aria-label="States arranged in columns by measure 3, 2, 1 and 0; blue arrows stay within a column and red arrows go to a lower measure; a token moves left to right until it reaches the goal at measure 0"></svg>
+    <div class="ctrls">
+      <button id="n_play" class="primary">Run</button>
+      <button id="n_step">Step</button>
+      <button id="n_reset">Reset</button>
+      <span class="status" id="n_status"></span>
+    </div>
+    <figcaption>
+      <b>Figure 7. Induction on a measure.</b>
+      Each column is a value of the measure <code>M</code>, and
+      <code>Q</code> is <code>M = 0</code>. Blue and grey never increase
+      <code>M</code>, and red, which is fair, always decreases it. The
+      program may stay in one column for a while, but each time red is
+      executed, <code>M</code> goes down, until the program reaches
+      <code>Q</code>.
+    </figcaption>
+  </figure>
 
-  <p>And three simple laws:</p>
+<h3>A few more rules</h3>
+
   <ol class="facts">
-    <li><code>Q &#x21A6; Q</code>.</li>
-    <li><code>[P&prime; &#x27F9; P] &and; (P &#x21A6; Q) <span class="imp">&#x27F9;</span> (P&prime; &#x21A6; Q)</code>: a stronger predicate on the left.</li>
-    <li><code>(P &#x21A6; Q) &and; [Q &#x27F9; Q&prime;] <span class="imp">&#x27F9;</span> (P &#x21A6; Q&prime;)</code>: a weaker predicate on the right.</li>
+    <li><b>Substitution:</b> <code>(P &#x21A6; Q &or; R) &and; (R &#x21A6; W) &#x27F9; P &#x21A6; Q &or; W</code>.
+      If the program reaches <code>R</code> on the way, it goes on to <code>W</code>.</li>
+    <li><code>Q &#x21A6; Q</code>: a program in <code>Q</code> is already there.</li>
+    <li><code>[P&prime; &#x27F9; P] &and; (P &#x21A6; Q) &#x27F9; (P&prime; &#x21A6; Q)</code>: a smaller set on the left.</li>
+    <li><code>(P &#x21A6; Q) &and; [Q &#x27F9; Q&prime;] &#x27F9; (P &#x21A6; Q&prime;)</code>: a larger set on the right.</li>
   </ol>
 
+  <p class="note">
+    Why the rules are sound, and what they mean in temporal logic:
+    <a href="TemporalLogicProgress.html">part 2</a>, section 7.
+  </p>
+
 </div>
+
+<script>
+/* UF: draws a small program as a graph and runs it with a fair scheduler.
+   Actions: red and blue are fair, grey is unfair. An action with no arrow
+   from a state leaves the state unchanged (not drawn). */
+window.UF=(function(){
+  const NS='http://www.w3.org/2000/svg';
+  const COL={red:'#d6301b', blue:'#1a5fd0', grey:'#8f8f8f'};
+  const FAIR=['red','blue'];
+  const R=19;
+  function el(t,a,p){const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); if(p) p.appendChild(e); return e;}
+  function txt(p,x,y,s,o){o=o||{}; const t=el('text',{x:x,y:y,'text-anchor':o.anchor||'middle','font-family':o.mono?'ui-monospace,Menlo,monospace':'-apple-system,Segoe UI,Helvetica,Arial,sans-serif','font-size':o.size||14,'font-weight':o.w||600,fill:o.fill||'#1a1a2e'},p); t.textContent=s; return t;}
+
+  function make(id,spec){
+    const svg=document.getElementById(id+'_g');
+    const W=spec.w||760, H=spec.h||320;
+    svg.setAttribute('viewBox','0 0 '+W+' '+H);
+    const $=function(s){return document.getElementById(id+'_'+s);};
+    const N=spec.nodes, E=spec.edges;
+    const defs=el('defs',{},svg);
+    for(const c in COL){
+      const m=el('marker',{id:id+'_m_'+c,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);
+      el('path',{d:'M0,0 L10,5 L0,10 z',fill:COL[c]},m);
+    }
+    /* regions: rounded boxes around their states */
+    const REG={};
+    (spec.regions||[]).forEach(function(g){
+      REG[g.name]=new Set(g.nodes);
+      let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+      g.nodes.forEach(function(v){const p=N[v]; x0=Math.min(x0,p[0]); y0=Math.min(y0,p[1]); x1=Math.max(x1,p[0]); y1=Math.max(y1,p[1]);});
+      const pd=g.pad||46, pt=g.padTop||(pd+16);
+      el('rect',{x:x0-pd,y:y0-pt,width:x1-x0+2*pd,height:y1-y0+pt+pd,rx:24,fill:g.fill,stroke:g.stroke,'stroke-width':2,'stroke-dasharray':g.dash||'none'},svg);
+      txt(svg,x0-pd+14,y0-pt+22,g.label||g.name,{anchor:'start',size:15,w:700,fill:g.stroke});
+    });
+    /* edges */
+    const paths=[];
+    E.forEach(function(e){
+      const a=N[e[0]], b=N[e[1]], c=e[2];
+      let d;
+      if(e[0]===e[1]){
+        const x=a[0], y=a[1];
+        d='M'+(x-9)+','+(y-R+2)+' C'+(x-34)+','+(y-72)+' '+(x+34)+','+(y-72)+' '+(x+9)+','+(y-R+2);
+      } else {
+        const dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy), ux=dx/L, uy=dy/L;
+        const rev=E.some(function(f){return f[0]===e[1]&&f[1]===e[0];});
+        const off=(e[3]!==undefined)?e[3]:(rev?20:0);
+        const sx=a[0]+ux*R, sy=a[1]+uy*R, tx=b[0]-ux*(R+2), ty=b[1]-uy*(R+2);
+        const mx=(sx+tx)/2 - uy*off*1.6, my=(sy+ty)/2 + ux*off*1.6;
+        d='M'+sx+','+sy+' Q'+mx+','+my+' '+tx+','+ty;
+      }
+      const p=el('path',{d:d,fill:'none',stroke:COL[c],'stroke-width':2.4,'stroke-dasharray':c==='grey'?'7 5':'none','marker-end':'url(#'+id+'_m_'+c+')',opacity:.9},svg);
+      paths.push(p);
+    });
+    /* states */
+    Object.keys(N).forEach(function(v){
+      const p=N[v];
+      if((spec.init||[]).indexOf(v)>=0) el('circle',{cx:p[0],cy:p[1],r:R+6,fill:'none',stroke:'#1a1a2e','stroke-width':2},svg);
+      el('circle',{cx:p[0],cy:p[1],r:R,fill:p[3]||'#fff',stroke:'#1a1a2e','stroke-width':2},svg);
+      txt(svg,p[0],p[1]+5,p[2]||v,{size:14,w:700});
+      if(p[4]) txt(svg,p[0],p[1]+R+20,p[4],{size:13,w:600,fill:'#6f7583'});
+    });
+    (spec.notes||[]).forEach(function(n){ txt(svg,n[0],n[1],n[2],{size:14,w:700,fill:'#6f7583'}); });
+    const tok=el('circle',{r:8,fill:'#1a1a2e',stroke:'#fff','stroke-width':2.5},svg);
+
+    let st, timer=null, busy=false;
+    function reset(start){
+      stop(); st={cur:start||spec.start, steps:0, count:{red:0,blue:0,grey:0}, age:{red:0,blue:0}, hist:[start||spec.start], last:null};
+      paths.forEach(function(p){p.setAttribute('stroke-width',2.4);});
+      const p=N[st.cur]; tok.setAttribute('cx',p[0]); tok.setAttribute('cy',p[1]);
+      show();
+    }
+    function from(v,c){return E.map(function(e,i){return [e,i];}).filter(function(x){return x[0][0]===v&&x[0][2]===c;});}
+    function moves(v){return E.some(function(e){return e[0]===v&&e[1]!==v;});}
+    function choose(){
+      const pat=spec.patience||4;
+      const due=FAIR.filter(function(c){return st.age[c]>=pat;});
+      if(due.length) return due.sort(function(a,b){return st.age[b]-st.age[a];})[0];
+      const w=spec.weights||{red:1,blue:1,grey:.7};
+      const opts=['red','blue','grey'].filter(function(c){return c!=='grey'||from(st.cur,'grey').length;});
+      let tot=0; opts.forEach(function(c){tot+=w[c];});
+      let r=Math.random()*tot;
+      for(const c of opts){ r-=w[c]; if(r<=0) return c; }
+      return opts[opts.length-1];
+    }
+    function step(done){
+      if(busy) return;
+      if(!moves(st.cur)){ stop(); show(); return; }
+      const c=choose();
+      FAIR.forEach(function(f){st.age[f]=(f===c)?0:st.age[f]+1;});
+      st.count[c]++; st.steps++;
+      const opts=from(st.cur,c);
+      paths.forEach(function(p){p.setAttribute('stroke-width',2.4);});
+      if(!opts.length){ st.last={act:c,from:st.cur,to:st.cur}; pulse(); show(); if(done) setTimeout(done,350); return; }
+      const pick=opts[Math.floor(Math.random()*opts.length)];
+      const path=paths[pick[1]], len=path.getTotalLength(), t0=performance.now(), dur=spec.dur||620;
+      path.setAttribute('stroke-width',5);
+      busy=true;
+      (function frame(now){
+        const f=Math.min(1,(now-t0)/dur), q=path.getPointAtLength(len*(f<.5?2*f*f:1-2*(1-f)*(1-f)));
+        tok.setAttribute('cx',q.x); tok.setAttribute('cy',q.y);
+        if(f<1) requestAnimationFrame(frame);
+        else {
+          busy=false; st.last={act:c,from:st.cur,to:pick[0][1]}; st.cur=pick[0][1]; st.hist.push(st.cur);
+          const p=N[st.cur]; tok.setAttribute('cx',p[0]); tok.setAttribute('cy',p[1]);
+          show(); if(done) done();
+        }
+      })(t0);
+    }
+    function pulse(){ tok.setAttribute('r',12); setTimeout(function(){tok.setAttribute('r',8);},220); }
+    function show(){ $('status').innerHTML=spec.msg(st,REG); }
+    function loop(){ if(timer===null) return; step(function(){ if(timer!==null) timer=setTimeout(loop,180); }); if(!moves(st.cur)) stop(); }
+    function stop(){ if(timer!==null){clearTimeout(timer);} timer=null; $('play').textContent='Run'; }
+    $('play').onclick=function(){ if(timer!==null){stop();return;} if(!moves(st.cur)) reset(st.hist[0]); timer=0; $('play').textContent='Pause'; loop(); };
+    $('step').onclick=function(){ stop(); step(); };
+    $('reset').onclick=function(){ reset(st.hist[0]); };
+    if(spec.starts){
+      const box=$('starts');
+      spec.starts.forEach(function(s,i){
+        const b=document.createElement('button'); b.textContent=s.label; if(i===0) b.className='on';
+        b.onclick=function(){ box.querySelectorAll('button').forEach(function(x){x.className='';}); b.className='on'; reset(s.node); };
+        box.appendChild(b);
+      });
+    }
+    reset(spec.start);
+  }
+  function counts(st){ return 'step '+st.steps+' &middot; <span style="color:'+COL.red+'">red '+st.count.red+'</span> &middot; <span style="color:'+COL.blue+'">blue '+st.count.blue+'</span> &middot; grey '+st.count.grey; }
+  return {make:make, counts:counts};
+})();
+
+/* Figure 1: a program runs */
+UF.make('m',{h:300, start:'a',
+  nodes:{a:[120,150], b:[340,62], c:[340,238], d:[600,150]},
+  edges:[['a','b','red'],['b','d','red'],['d','a','red',-14],['c','a','red'],
+         ['a','c','blue'],['c','d','blue'],['d','b','blue'],['b','a','blue'],
+         ['b','c','grey'],['d','c','grey']],
+  msg:function(st){ return 'at <b>'+st.cur+'</b> &middot; '+UF.counts(st); }});
+
+/* Figure 2: a stable set */
+UF.make('s',{h:330, start:'p1',
+  nodes:{o1:[110,95], o2:[110,240], p1:[420,100], p2:[420,240], p3:[620,170]},
+  regions:[{name:'P', nodes:['p1','p2','p3'], fill:'#e8f4f1', stroke:'#00947d'}],
+  edges:[['o1','p1','red'],['o2','p2','red'],['o1','o2','blue'],['o2','o1','grey'],
+         ['p1','p2','red'],['p2','p3','red'],['p3','p1','red'],
+         ['p1','p3','blue'],['p2','p1','blue'],['p3','p2','blue']],
+  starts:[{label:'Start in P',node:'p1'},{label:'Start outside P',node:'o1'}],
+  msg:function(st,R){
+    const inP=R.P.has(st.cur), k=st.hist.findIndex(function(v){return R.P.has(v);});
+    let m=inP? '<b>in P</b>' : '<b>outside P</b>';
+    if(inP && k>0) m+=' &middot; entered at step '+k+', never left';
+    else if(inP && st.steps) m+=' &middot; never left';
+    return m+' &middot; step '+st.steps; }});
+
+/* Figure 3: an invariant inside Safe */
+UF.make('i',{h:340, start:'p1', init:['p1'],
+  nodes:{p1:[150,110], p2:[150,250], p3:[340,180], o:[520,180], x:[700,180,'bad','#fbe3dd']},
+  regions:[{name:'Safe', nodes:['o','p1','p2','p3'], fill:'#f2f8ec', stroke:'#5a8f29', pad:62, padTop:92},
+           {name:'P', nodes:['p1','p2','p3'], fill:'#e8f4f1', stroke:'#00947d', pad:40}],
+  edges:[['o','x','red'],['x','o','blue'],['o','p3','blue'],
+         ['p1','p2','red'],['p2','p3','red'],['p3','p1','red'],
+         ['p1','p3','blue'],['p2','p1','blue'],['p3','p2','grey']],
+  msg:function(st,R){
+    const ok=st.hist.every(function(v){return R.P.has(v);});
+    return (ok? '<b>every state so far is in P</b>, so in Safe' : 'left P') + ' &middot; step '+st.steps; }});
+
+/* Figure 4: P unless Q */
+UF.make('u',{h:330, start:'u1',
+  nodes:{u1:[250,95], u2:[250,245], q:[560,110], x:[560,255]},
+  regions:[{name:'P', nodes:['u1','u2'], fill:'#eef2fb', stroke:'#1a5fd0'},
+           {name:'Q', nodes:['q'], fill:'#e8f4f1', stroke:'#00947d'}],
+  edges:[['u1','u2','red'],['u2','u1','red'],['u1','u2','grey',0],['u2','q','blue'],
+         ['q','x','red'],['q','u1','blue'],['x','u2','red']],
+  msg:function(st,R){
+    const k=st.hist.findIndex(function(v){return R.Q.has(v);});
+    if(k<0) return '<b>in P</b>, Q not yet reached &middot; step '+st.steps;
+    return 'stayed in P until <b>Q at step '+k+'</b>; after that, anything goes &middot; now at '+st.cur; }});
+
+/* Figure 5: ensures */
+UF.make('e',{h:330, start:'p1', patience:7, weights:{red:.35,blue:1,grey:.8},
+  nodes:{p1:[170,95], p2:[170,245], p3:[390,170], n1:[630,95], n2:[630,245]},
+  regions:[{name:'P', nodes:['p1','p2','p3'], fill:'#eef2fb', stroke:'#1a5fd0'}],
+  edges:[['p1','p2','blue'],['p2','p3','blue'],['p3','p1','blue'],['p2','p1','grey'],
+         ['p1','n1','red'],['p2','n2','red'],['p3','n1','red']],
+  msg:function(st,R){
+    const k=st.hist.findIndex(function(v){return !R.P.has(v);});
+    if(k<0) return '<b>in P</b> &middot; '+UF.counts(st);
+    return '<b>left P at step '+k+'</b>, on red'; }});
+
+/* Figure 6: transitivity */
+UF.make('t',{h:320, start:'a',
+  nodes:{a:[120,160], b:[390,85], c:[390,235], d:[650,160]},
+  regions:[{name:'P', nodes:['a'], fill:'#eef2fb', stroke:'#1a5fd0'},
+           {name:'Q', nodes:['b','c'], fill:'#fff4e6', stroke:'#c96f00'},
+           {name:'R', nodes:['d'], fill:'#e8f4f1', stroke:'#00947d'}],
+  edges:[['a','b','red'],['a','c','blue'],['a','b','grey',-22],
+         ['b','c','blue'],['c','b','blue'],['b','d','red'],['c','d','red']],
+  msg:function(st,R){
+    const q=st.hist.findIndex(function(v){return R.Q.has(v);}), r=st.hist.findIndex(function(v){return R.R.has(v);});
+    if(q<0) return '<b>in P</b> &middot; step '+st.steps;
+    if(r<0) return 'reached <b>Q</b> at step '+q+' &middot; step '+st.steps;
+    return 'reached Q at step '+q+', then <b>R at step '+r+'</b>'; }});
+
+/* Figure 7: induction on a measure */
+UF.make('n',{h:330, start:'a3', patience:5, weights:{red:.5,blue:1,grey:.8},
+  nodes:{a3:[110,105], b3:[110,255], a2:[300,180], a1:[490,105], b1:[490,255], g:[680,180,'','#e8f4f1']},
+  notes:[[110,28,'M = 3'],[300,28,'M = 2'],[490,28,'M = 1'],[680,28,'M = 0']],
+  regions:[{name:'Q', nodes:['g'], fill:'#e8f4f1', stroke:'#00947d', pad:40, padTop:60}],
+  edges:[['a3','b3','blue'],['b3','a3','blue'],['a3','a2','red'],['b3','a2','red'],
+         ['a2','a1','red'],['a2','b1','blue'],
+         ['a1','b1','blue'],['b1','a1','grey'],['a1','g','red'],['b1','g','red']],
+  msg:function(st,R){
+    const M={a3:3,b3:3,a2:2,a1:1,b1:1,g:0}[st.cur];
+    return (M===0? '<b>reached Q</b> (M = 0)' : 'measure <b>M = '+M+'</b>')+' &middot; step '+st.steps; }});
+</script>
 </body>
 </html>

@@ -261,12 +261,13 @@
       executed infinitely often. Sections 2&ndash;6 give the rules used
       to prove that every fair path from one set reaches another: the
       basis rule, transitivity, disjunction and induction on a measure.
-      Section 7 introduces LTL, the other widely used temporal logic,
+      Section 7 gives the meaning of the UNITY rules in CTL. Section 8
+      introduces LTL, the other widely used temporal logic,
       and compares it with CTL.
     </p>
     <p>
       <b>Notation.</b> Sections 1&ndash;6 use an example graph
-      with vertices <code>0</code> to <code>7</code> (Figure 1); section 7
+      with vertices <code>0</code> to <code>7</code> (Figure 1); section 8
       uses the graph of part 1, Figure 2, with vertices <code>a</code> to
       <code>j</code>. As in the interactive figures, sets of vertices are written <code>Y</code>,
       <code>Z</code>, <code>P</code>, <code>Q</code>, and vertices
@@ -1023,7 +1024,49 @@
 
 
 
-<h2>7. LTL, for completeness</h2>
+<h2>7. UNITY in CTL</h2>
+
+  <p>
+    The <a href="UNITY.html">UNITY page</a> states the proof rules used in
+    the rest of the course without temporal logic. This section gives the
+    meaning of each UNITY operator and rule in terms of <code>AX</code>,
+    <code>AG</code> and <code>AF</code>. As in part 1, a predicate and its
+    truth set have the same name, so <code>[P &#x27F9; Q]</code> and
+    <code>P &sube; Q</code> say the same thing.
+  </p>
+
+  <table class="cmp">
+    <tr><th>UNITY</th><th>Read</th><th>Sets</th><th>CTL</th></tr>
+    <tr><td><code>P &#x25B7; Q</code></td><td><code>P</code> steps into <code>Q</code></td><td><code>N(P) &sube; Q</code></td><td><code>P &sube; AX Q</code></td></tr>
+    <tr><td><code>P &#x25B7;<sup>c</sup> Q</code></td><td>action <code>c</code> takes <code>P</code> into <code>Q</code></td><td><code>N<sub>c</sub>(P) &sube; Q</code>, the Hoare triple <code>{P} c {Q}</code></td><td>&nbsp;</td></tr>
+    <tr><td><code>P &#x21A6; Q</code></td><td><code>P</code> leads to <code>Q</code></td><td>every fair path from <code>P</code> reaches <code>Q</code></td><td><code>P &sube; AF Q</code></td></tr>
+  </table>
+
+  <p><b>Safety.</b></p>
+  <table class="cmp">
+    <tr><th>UNITY</th><th>Definition</th><th>CTL</th></tr>
+    <tr><td><code>stable P</code></td><td><code>P &#x25B7; P</code></td><td><code>P &sube; AX P</code></td></tr>
+    <tr><td><code>P unless Q</code></td><td><code>P &#x25B7; (P &or; Q)</code></td><td><code>P &sube; AX (P &or; Q)</code></td></tr>
+    <tr><td><code>invariant P</code></td><td><code>[Init &#x27F9; P] &and; stable P</code></td><td><code>(Init &sube; P) &and; (P &sube; AX P)</code>, so <code>Init &sube; AG P</code></td></tr>
+    <tr><td>safety rule</td><td><code>invariant P &and; [P &#x27F9; Safe] <span class="imp">&#x27F9;</span> Init &sube; AG Safe</code></td><td>the safety proof rule of part 1</td></tr>
+  </table>
+
+  <p><b>Progress.</b> Each rule is proved in sections 1&ndash;6.</p>
+  <table class="cmp">
+    <tr><th>Rule</th><th>UNITY</th><th>CTL</th></tr>
+    <tr><td>Ensures</td><td><code>(&exist; fair c : P &#x25B7;<sup>c</sup> &not;P) <span class="imp">&#x27F9;</span> P &#x21A6; &not;P</code></td><td><code>(&exist; fair c : N<sub>c</sub>(P) &sube; &not;P) <span class="imp">&#x27F9;</span> P &sube; AF &not;P</code></td></tr>
+    <tr><td>Basis</td><td><code>(P &#x25B7; P &or; Q) &and; (P &#x21A6; &not;P) <span class="imp">&#x27F9;</span> P &#x21A6; Q</code></td><td><code>(P &sube; AX (P &or; Q)) &and; (P &sube; AF &not;P) <span class="imp">&#x27F9;</span> P &sube; AF Q</code></td></tr>
+    <tr><td>Transitivity</td><td><code>(P &#x21A6; Q) &and; (Q &#x21A6; R) <span class="imp">&#x27F9;</span> P &#x21A6; R</code></td><td><code>(P &sube; AF Q) &and; (Q &sube; AF R) <span class="imp">&#x27F9;</span> P &sube; AF R</code></td></tr>
+    <tr><td>Disjunction</td><td><code>(&forall;i : P<sub>i</sub> &#x21A6; Q) <span class="imp">&#x27F9;</span> (&exist;i : P<sub>i</sub>) &#x21A6; Q</code></td><td><code>(&forall;i : P<sub>i</sub> &sube; AF Q) <span class="imp">&#x27F9;</span> (&cup;<sub>i</sub> P<sub>i</sub>) &sube; AF Q</code></td></tr>
+    <tr><td>Substitution</td><td><code>(P &#x21A6; Q &or; R) &and; (R &#x21A6; W) <span class="imp">&#x27F9;</span> P &#x21A6; Q &or; W</code></td><td><code>(P &sube; AF (Q &or; R)) &and; (R &sube; AF W) <span class="imp">&#x27F9;</span> P &sube; AF (Q &or; W)</code></td></tr>
+    <tr><td>Induction</td><td><code>(&forall;k : (P &and; &not;Q &and; M = k) &#x21A6; ((P &and; M &lt; k) &or; Q)) <span class="imp">&#x27F9;</span> P &#x21A6; Q</code></td><td><code>(&forall;k : (P &and; &not;Q &and; M = k) &sube; AF ((P &and; M &lt; k) &or; Q)) <span class="imp">&#x27F9;</span> P &sube; AF Q</code></td></tr>
+  </table>
+  <p>
+    Section 6 proves induction with levels that are natural numbers; the
+    same proof works for any well-founded set of measures.
+  </p>
+
+<h2>8. LTL, for completeness</h2>
 
   <p>
     The course uses UNITY, with operators defined in terms of CTL. This
@@ -1040,7 +1083,7 @@
     <p class="e">In this section <code>AG Z</code> is a formula and <code>&#x27E6;AG Z&#x27E7;</code> is its set; the rest of the page writes <code>AG Z</code> for this set. A graph with initial vertices <code>I</code> <b>satisfies</b> <code>&phi;</code>, written <code>I &#x22A8; &phi;</code>, when every initial vertex is in <code>&#x27E6;&phi;&#x27E7;</code>. A set <code>Z</code> of vertices is also a formula, with <code>&#x27E6;Z&#x27E7; = Z</code>.</p>
   </div>
 
-<h3>7.1 Properties of a path</h3>
+<h3>8.1 Properties of a path</h3>
 
   <p>
     Part 1 and the sections above defined each operator as a set of vertices. Inside each
@@ -1066,7 +1109,7 @@
   </p>
   <div class="calc">&pi; &#x22A8; Z &equiv; v<sub>0</sub> &isin; Z</div>
 
-<h3>7.2 X, F, G and U on a path</h3>
+<h3>8.2 X, F, G and U on a path</h3>
 
   <p>
     Each letter makes a new path property from old ones, by looking at
@@ -1155,7 +1198,7 @@
     </figcaption>
   </figure>
 
-<h3>7.3 From paths back to vertices: A and E</h3>
+<h3>8.3 From paths back to vertices: A and E</h3>
 
   <p>
     A path property becomes a set of vertices by asking about all the
@@ -1219,7 +1262,7 @@
     <code>v &notin; &#x27E6;AG AF Z&#x27E7;</code>.
   </p>
 
-<h3>7.4 Branching time and linear time</h3>
+<h3>8.4 Branching time and linear time</h3>
 
   <p>
     For <code>F G Z</code> the two logics differ. LTL is a
