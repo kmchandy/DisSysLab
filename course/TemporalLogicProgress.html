@@ -1,0 +1,2629 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proving Progress &mdash; Temporal Logic, Part 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#1a1a2e; --paper:#faf8f3; --panel:#ffffff; --line:#ddd8cd;
+    --muted:#6f7583; --body:rgba(26,26,46,.80);
+    --orange:#d13d0e; --teal:#00947d;
+    --display:'Fraunces',Georgia,'Iowan Old Style',serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--paper); color:var(--ink);
+       font:16.5px/1.65 var(--sans); -webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px; margin:0 auto; padding:44px 20px 80px}
+  h1{font-family:var(--display); font-weight:800; font-size:clamp(30px,4.6vw,44px);
+     line-height:1.08; letter-spacing:-.02em; margin:0 0 14px}
+  h2{font-family:var(--display); font-weight:600; font-size:25px;
+     letter-spacing:-.01em; margin:38px 0 12px}
+  h3{font-family:var(--sans); font-weight:700; font-size:17px; margin:34px 0 8px}
+  p{color:var(--body); margin:0 0 15px}
+  h4{font-family:var(--sans); font-weight:700; font-size:15.5px;
+     letter-spacing:.01em; color:var(--ink); margin:20px 0 6px}
+  .kicker{font:600 12.5px/1 var(--sans); letter-spacing:.14em; text-transform:uppercase;
+          color:var(--orange); margin-bottom:14px}
+  header.top h2{margin:-2px 0 20px; padding:0; border:0;
+    font-family:var(--display); font-weight:600; font-size:22px;
+    line-height:1.2; letter-spacing:-.01em; color:var(--muted)}
+  figure.fig{margin:32px 0 30px; padding:20px 20px 16px;
+    background:var(--panel); border:1px solid var(--line); border-radius:12px}
+  figure.fig svg{display:block; width:100%; height:auto}
+  figure.fig.wideout{width:min(1240px, calc(100vw - 40px)); max-width:none;
+    position:relative; left:50%; transform:translateX(-50%)}
+  figure.fig figcaption{margin-top:14px; padding-top:13px; border-top:1px solid var(--line);
+    font-size:14.5px; line-height:1.55; color:var(--body)}
+  figure.fig figcaption b{color:var(--ink)}
+  figure.fig figcaption i{color:var(--ink); font-style:normal; font-weight:600}
+  .ctrls{display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center;
+         margin-top:12px; padding-top:12px; border-top:1px solid var(--line)}
+  button{font:600 13.5px var(--sans); color:var(--ink); background:#fff;
+         border:1px solid var(--line); border-radius:8px; padding:7px 14px; cursor:pointer}
+  button:hover{border-color:var(--muted)}
+  button.primary{background:var(--ink); color:#fff; border-color:var(--ink)}
+  .status{margin-left:auto; font:13px var(--mono); color:var(--muted); white-space:nowrap}
+  .status b{color:var(--ink); font-weight:600}
+  .legend{display:flex; flex-wrap:wrap; gap:6px 22px; margin-top:10px;
+          font-size:13.5px; color:var(--muted)}
+  .legend i{font-style:normal; color:var(--ink); font-weight:600}
+  code{font-family:var(--mono); font-size:.88em;
+       background:#f6f4ee; border-radius:5px; padding:1px 5px}
+  /* a block of code: the same rule as the lecture notes before it */
+  pre.code{margin:16px 0 18px; padding:14px 18px; overflow-x:auto;
+    background:#fff; border:1px solid var(--line); border-left:4px solid var(--ink);
+    border-radius:0 10px 10px 0; font:13.5px/1.7 var(--mono); color:var(--ink)}
+  pre.code b{font-weight:700}
+  pre.code .cm{color:var(--muted)}
+  pre.code .kw{color:var(--orange)}
+  pre.code code{background:none; padding:0}
+  .hint{font-size:13px; color:var(--muted)}
+  .ok{color:var(--teal); font-weight:700}
+  .bad{color:var(--orange); font-weight:700}
+  p.key{margin:22px 0 20px; padding:15px 18px 15px 20px; color:var(--ink);
+    background:#fff6ef; border:1px solid #f3d3c0; border-left:5px solid var(--orange);
+    border-radius:0 10px 10px 0; font-size:18px; line-height:1.5; font-weight:600}
+  p.key b, p.key strong{color:var(--ink); font-weight:800}
+  p.key .lead-in{display:block; font:700 11.5px/1 var(--sans);
+    letter-spacing:.14em; text-transform:uppercase; color:var(--orange);
+    margin-bottom:8px}
+  /* a claim: the theorem and the observations read the same way */
+  .thm{margin:24px 0 22px; padding:16px 20px 15px; color:var(--ink);
+    background:#fff; border:1px solid var(--line);
+    border-left:5px solid var(--teal); border-radius:0 10px 10px 0;
+    font-size:17px; line-height:1.55}
+  .thm b, .thm strong{font-weight:700}
+  .thm > b{display:block; margin-bottom:7px}
+  .thm .lead-in{display:block; font:700 11.5px/1 var(--sans);
+    letter-spacing:.14em; text-transform:uppercase; color:var(--teal);
+    margin-bottom:9px}
+  .thm p:last-child{margin-bottom:0}
+  /* the observations: numbered, same colour as the theorem */
+  ol.obs{list-style:none; margin:22px 0 20px; padding:0; counter-reset:ob;
+         color:var(--body)}
+  ol.obs > li{counter-increment:ob; position:relative; margin:0 0 12px;
+    padding:14px 18px 13px 54px; background:#fff; border:1px solid var(--line);
+    border-left:5px solid var(--teal); border-radius:0 10px 10px 0;
+    font-size:16.5px; line-height:1.5}
+  ol.obs > li::before{content:counter(ob); position:absolute; left:19px; top:13px;
+    width:24px; height:24px; border-radius:999px; background:var(--teal);
+    color:#fff; font:700 13px/24px var(--sans); text-align:center}
+  ol.obs > li > b{color:var(--ink)}
+  ol.obs .why{display:block; margin-top:9px; padding-top:9px;
+    border-top:1px solid var(--line); font-size:15px; color:var(--body)}
+  ol.obs .why em{font-style:normal; font:700 11.5px var(--sans);
+    letter-spacing:.14em; text-transform:uppercase; color:var(--muted);
+    margin-right:9px}
+  /* proofs */
+  .proof{margin:6px 0 24px; padding:2px 0 2px 22px;
+         border-left:2px solid var(--line)}
+  .proof > p:last-child{margin-bottom:0}
+  .proof figure.fig.wideout{left:calc(50% - 11px)}
+  .proof .lead-in{display:block; font:700 11.5px/1 var(--sans);
+    letter-spacing:.14em; text-transform:uppercase; color:var(--muted);
+    margin:0 0 9px}
+  .case{margin:16px 0 14px; padding:13px 17px 2px; background:#fbf9f5;
+        border:1px solid var(--line); border-radius:10px}
+  .case > p:last-child{margin-bottom:11px}
+  .tag{display:inline-block; font:700 11px var(--sans); letter-spacing:.12em;
+    text-transform:uppercase; color:#fff; background:var(--ink);
+    border-radius:999px; padding:4px 11px; margin-right:11px;
+    vertical-align:1px}
+  .calc{font-family:var(--mono); font-size:15px; color:var(--ink);
+    background:#fbf9f5; border:1px solid var(--line); border-radius:8px;
+    padding:11px 15px; margin:12px 0}
+  /* the specification: two requirements, in the two colours they keep */
+  ol.spec{list-style:none; margin:22px 0 20px; padding:0;
+          counter-reset:req; color:var(--body)}
+  ol.spec > li{counter-increment:req; position:relative; margin:0 0 10px;
+    padding:14px 46px 13px 18px; background:#fff; border:1px solid var(--line);
+    border-left:5px solid var(--muted); border-radius:0 10px 10px 0}
+  ol.spec > li::after{content:counter(req); position:absolute; right:15px;
+    top:13px; font:700 12px var(--mono); color:#c9c4b8}
+  ol.spec .rtag{display:inline-block; font:700 11px var(--sans);
+    letter-spacing:.12em; text-transform:uppercase; color:#fff;
+    background:var(--muted); border-radius:999px; padding:4px 11px;
+    margin-right:11px; vertical-align:1px}
+  li.req-v{border-left-color:var(--teal)}
+  li.req-v .rtag{background:var(--teal)}
+  li.req-c{border-left-color:#1a5fd0}
+  li.req-c .rtag{background:#1a5fd0}
+  .n-v{color:var(--teal); font-weight:700}
+  .n-c{color:#1a5fd0; font-weight:700}
+  /* the aside about fire detectors, which is the point of the whole story */
+  .aside{margin:24px 0 22px; padding:15px 19px 14px; font-size:15.5px;
+    line-height:1.6; color:var(--body); background:#f7f5ef;
+    border:1px solid var(--line); border-radius:10px}
+  .aside b{color:var(--ink)}
+  .aside .lead-in{display:block; font:700 11.5px/1 var(--sans);
+    letter-spacing:.14em; text-transform:uppercase; color:var(--muted);
+    margin-bottom:9px}
+  .aside p:last-child{margin-bottom:0}
+  /* the comparison with Paxos */
+  table.cmp{width:100%; border-collapse:collapse; margin:16px 0 22px;
+    background:#fff; font-size:15px; color:var(--body)}
+  table.cmp th, table.cmp td{border:1px solid var(--line); padding:8px 12px;
+    text-align:left; vertical-align:top}
+  table.cmp th{background:#f6f4ee; color:var(--ink); font-weight:700}
+  /* figure 9: the sandbox */
+  .sbx-row{display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center;
+    padding:8px 0; border-top:1px solid var(--line); font-size:14.5px}
+  .sbx-row:first-child{border-top:0}
+  .sbx-row .k{width:230px; flex:none; font:600 11.5px var(--sans);
+    letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
+  .sbx-row label{white-space:nowrap; cursor:pointer}
+  .sbx-row select{font:14px var(--sans)}
+  .sbx-off{opacity:.4}
+  table.sbx{border-collapse:collapse; margin:14px 0 6px; background:#fff;
+    font:14px var(--mono)}
+  table.sbx th, table.sbx td{border:1px solid var(--line); padding:6px 12px;
+    text-align:center}
+  table.sbx th{background:#f6f4ee; font:600 12px var(--sans); color:var(--muted)}
+  table.sbx td.one{background:#e8f0fd; color:#1a5fd0; font-weight:700}
+  table.sbx td.acc{box-shadow:inset 0 0 0 2px #1a5fd0}
+  table.sbx td .m{display:block; font-size:11px; color:var(--muted); font-weight:400}
+  .sbx-verdict{font-size:15.5px; margin:8px 0 2px}
+  /* widgets for this lecture */
+  .hexout{font:13.5px/1.55 var(--mono); word-break:break-all; color:var(--ink)}
+  .hexout .d{color:var(--orange); font-weight:700}
+  .hexout .z{color:var(--teal); font-weight:700}
+  input.txt, textarea.txt, select.txt{font:14px var(--mono); width:100%;
+    padding:7px 9px; border:1px solid var(--line); border-radius:8px;
+    background:#fffdf8; color:var(--ink)}
+  select.txt{width:auto; font-family:var(--sans)}
+  textarea.txt{min-height:64px; resize:vertical}
+  .row{display:flex; gap:10px 16px; flex-wrap:wrap; align-items:center; margin:10px 0}
+  .lbl{font:600 11.5px var(--sans); letter-spacing:.1em; text-transform:uppercase;
+    color:var(--muted)}
+  .readout{margin-top:10px; padding:10px 12px; background:#fbf9f5;
+    border:1px solid var(--line); border-radius:10px; font-size:14.5px}
+  .readout b{color:var(--ink)}
+  /* figure 8: the block chain */
+  .chain{display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:10px; padding:6px 2px}
+  .blk{ border:2px solid var(--line); border-radius:10px;
+    padding:10px; background:#fbf9f5; transition:border-color .3s, background .3s}
+  .blk.bad{border-color:var(--orange); background:#fff1ea}
+  .blk.head{background:#fff}
+  .blk input.txt{font-size:13px; padding:6px 7px}
+  .blk .t{font:700 12px var(--sans); letter-spacing:.08em; text-transform:uppercase;
+    color:var(--muted); margin-bottom:6px}
+  .blk .f{font:12px var(--mono); color:var(--muted); margin-top:6px; overflow-wrap:anywhere}
+  .blk .f b{color:var(--ink)}
+  .blk .f.badf b{color:var(--orange)}
+  .harrow{align-self:center; font:22px var(--sans); color:var(--muted); flex:none}
+  /* figure 11: Scroogecoin */
+  .sc{display:grid; grid-template-columns:1.25fr 1fr; gap:14px}
+  @media (max-width:800px){ .sc{grid-template-columns:1fr} }
+  .sc h4{margin:0 0 8px}
+  .txcard{border:1px solid var(--line); border-radius:10px; background:#fff;
+    padding:9px 11px; margin:0 0 8px; font:13px/1.5 var(--mono)}
+  .txcard.acc{border-left:5px solid var(--teal)}
+  .txcard.rej{border-left:5px solid var(--orange); background:#fff6f1}
+  .txcard.now{box-shadow:0 0 0 2px var(--ink)}
+  .checks{font:13px/1.6 var(--sans); margin-top:5px}
+  table.utxo{border-collapse:collapse; width:100%; background:#fff; font:13px var(--mono)}
+  table.utxo th, table.utxo td{border:1px solid var(--line); padding:5px 8px; text-align:left}
+  table.utxo th{background:#f6f4ee; font:600 11.5px var(--sans); color:var(--muted)}
+  table.utxo tr.gone td{color:#b9b4a8; text-decoration:line-through}
+  table.utxo tr.new td{background:#eef7f4}
+  .fade{animation:fadein .5s ease}
+  @keyframes fadein{from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:none}}
+  .todo{margin:22px 0; padding:18px; border:2px dashed var(--line);
+    border-radius:12px; color:var(--muted); font-size:14.5px; text-align:center}
+  /* a definition: the formula first, the English below it */
+  .defn{margin:22px 0 20px; padding:14px 18px 14px 20px; background:#fff6ef;
+    border:1px solid #f3d3c0; border-left:5px solid var(--orange);
+    border-radius:0 10px 10px 0}
+  .defn .lead-in{display:block; font:700 11.5px/1 var(--sans); letter-spacing:.14em;
+    text-transform:uppercase; color:var(--orange); margin-bottom:9px}
+  .defn .f{font:600 18px/1.5 var(--mono); color:var(--ink); margin:0 0 8px}
+  .defn .e{font-size:16.5px; line-height:1.55; color:var(--ink); margin:0}
+  .imp{font-size:1.25em; line-height:1}
+  /* links between the three parts */
+  nav.parts{display:flex; flex-wrap:wrap; gap:6px 18px; margin:0 0 26px; padding:10px 14px;
+    background:#fff; border:1px solid var(--line); border-radius:10px; font-size:14.5px}
+  nav.parts a{color:var(--ink); font-weight:600; text-decoration:none}
+  nav.parts a:hover{text-decoration:underline}
+  nav.parts span.here{color:var(--orange); font-weight:700}
+  /* rules and facts (basis, transitivity) */
+  .thm .f{font:600 18px/1.5 var(--mono); color:var(--ink); margin:0 0 8px}
+  .thm .e{font-size:16.5px; line-height:1.55; color:var(--ink); margin:0}
+  ol.facts{margin:10px 0 18px; padding-left:24px; color:var(--body)}
+  ol.facts li{margin:0 0 8px}
+  button.on{border-color:var(--orange); color:var(--orange); box-shadow:inset 0 0 0 1px var(--orange)}
+  .sep{width:1px; align-self:stretch; background:var(--line)}
+</style>
+
+<link rel="stylesheet" href="course-nav.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="course-back" href="index.html#class-7">Back to course</a>
+    <div class="kicker">DisSysLab &middot; Temporal logic, part 2: progress</div>
+    <h1>Proving Progress</h1>
+    <h2>Something good eventually happens: AF, fairness, leads-to, and a note on LTL</h2>
+    <p>
+      <a href="TemporalLogic.html">Part 1</a> showed how to prove
+      <b>safety</b>, that nothing bad ever happens:
+      <code>Init &sube; AG Safe</code>, proved by finding a stable set
+      that contains the initial states and lies inside the safe states.
+      This part is about <b>progress</b>, that something good eventually
+      happens: for example, that the sorting program of part 1 eventually
+      stops with a sorted list.
+    </p>
+    <p>
+      Section 1 defines <code>AF</code> and <code>EF</code>, &ldquo;on all
+      paths, eventually&rdquo; and &ldquo;on some path,
+      eventually&rdquo;. Section 2 colors the edges and restricts
+      attention to <b>fair</b> paths. Sections 3&ndash;7 give the rules
+      used to prove that every fair path from one set reaches another:
+      the basis rule, transitivity, disjunction and induction on a
+      measure. Section 8 introduces LTL, the other widely used temporal
+      logic, and compares it with CTL.
+    </p>
+    <p>
+      <b>Notation.</b> This page uses the example graph of part 1,
+      Figure 2, with vertices <code>a</code> to <code>j</code>. As in its
+      interactive figures, sets of vertices are written <code>Y</code>,
+      <code>Z</code>, <code>P</code>, <code>Q</code>, and vertices
+      <code>v</code>, <code>w</code>. We write <code>AF Z</code> for the
+      set of vertices at which the CTL formula <code>AF Z</code> holds,
+      and likewise for the fair operators of section 2.
+    </p>
+  </header>
+
+  <nav class="parts"><a href="TemporalLogic.html">Part 1: safety</a><span class="here">Part 2: progress</span></nav>
+
+<h2>1. Eventually: AF and EF</h2>
+
+<h3>AF</h3>
+
+  <div class="defn">
+    <span class="lead-in">AF: on all paths, eventually</span>
+    <div class="f">AF Z = {v | for every infinite path v = v<sub>0</sub> &rarr; v<sub>1</sub> &rarr; v<sub>2</sub> &rarr; &hellip;, exists k where v<sub>k</sub> &isin; Z}</div>
+    <p class="e"><b>AF Z</b> is the set of vertices from which every infinite path reaches a vertex of <code>Z</code>. The first vertex of the path counts, so a vertex of <code>Z</code> is in <code>AF Z</code>.</p>
+  </div>
+
+  <p>
+    If there is at least one transition from a state <b>S</b>, then a
+    system in state <b>S</b> eventually makes one of the transitions
+    from <b>S</b>.
+  </p>
+  <p>
+    (Section 2 extends the definitions of <b>AF</b> and <b>EF</b> to fair paths.)
+  </p>
+  <p>
+    In the example graph, <code>AF {g, h} = {f, g, h}</code>: the only
+    edge from <code>f</code> goes to <code>g</code>. The vertex
+    <code>e</code> is not in it, because the infinite path
+    <code>e &rarr; j &rarr; i &rarr; j &rarr; i &rarr; &hellip;</code> never
+    visits <code>{g, h}</code>; nor is <code>d</code>, because of
+    <code>d &rarr; b &rarr; d &rarr; b &rarr; &hellip;</code>.
+  </p>
+  <p>
+    To show that <code>v</code> is <b>not</b> in <code>AF Z</code>, it is
+    enough to give one infinite path from <code>v</code> that never visits
+    <code>Z</code>. In a finite graph such a path can always be chosen as a
+    <b>lasso</b>: a path to a cycle outside <code>Z</code>, and then round
+    the cycle forever.
+  </p>
+
+  <p><b>Observations.</b></p>
+  <ol>
+    <li><code>AG Z &sube; Z &sube; AF Z</code></li>
+    <li><code>(Y &sube; Z) <span class="imp">&#x27F9;</span> (AF Y &sube; AF Z)</code></li>
+    <li><code>AF Z</code> is the smallest set <code>W</code> with
+      <code>Z &cup; AX W &sube; W</code>. Figure 1 computes it this way:
+      start with <code>W = Z</code>, and add vertices of <code>AX W</code>
+      until none is left to add. <code>AG</code> is computed from above, by
+      peeling; <code>AF</code> from below, by growing.</li>
+  </ol>
+
+  <figure class="fig wideout">
+    <svg id="af_g" viewBox="0 0 1240 470" role="img"
+         aria-label="The example graph with a chosen set Z; vertices all of whose edges end in the growing set W are added one at a time, and what results is AF Z; clicking a start vertex walks a path"></svg>
+    <div class="ctrls">
+      <button id="af_play" class="primary">Play</button>
+      <button id="af_step">Step</button>
+      <button id="af_reset">Reset</button>
+      <button id="af_mode">Clicks edit Z</button>
+      <span class="status" id="af_status"></span>
+    </div>
+    <figcaption>
+      <b>Figure 1. Computing AF Z by growing.</b>
+      Click vertices to choose <code>Z</code> (thick green outline). Start
+      with <code>W = Z</code>. At each step, add to <code>W</code> one
+      vertex all of whose edges end in <code>W</code> (its edges turn
+      green). When no such vertex is left, <code>W</code> is
+      <code>AF Z</code>. Then switch the clicks to choose a start vertex.
+      From a vertex outside <code>AF Z</code>, the figure walks a lasso
+      (red) that never visits <code>Z</code>. From a vertex inside, it walks
+      a random path (blue), which always reaches <code>Z</code>. At the
+      start, <code>Z = {f, j}</code>, and <code>AF Z = {c, e, f, i, j}</code>.
+    </figcaption>
+  </figure>
+
+
+<h3>EF, and A and E as duals</h3>
+  <div class="defn">
+    <span class="lead-in">EF: on some path, eventually</span>
+    <div class="f">EF Z = {v | R({v}) &cap; Z &ne; &empty;}</div>
+    <p class="e"><b>EF Z</b> is the set of vertices from which some path reaches <code>Z</code>.</p>
+  </div>
+  <p>
+    In the example graph, <code>EF {g, h} = {a, b, c, d, e, f, g, h}</code>:
+    only <code>i</code> and <code>j</code> cannot reach <code>{g, h}</code>.
+  </p>
+
+  <p>
+    Some path does something exactly when not every path does the
+    opposite. Recall that <code>&not;Z</code> is the set of vertices not in
+    <code>Z</code>.
+  </p>
+  <div class="calc">(EX Z) = (&not;AX &not;Z)<br>(EF Z) = (&not;AG &not;Z)<br>(EG Z) = (&not;AF &not;Z)</div>
+  <p>
+    For example, <code>v &isin; EF Z</code> &equiv; some path from
+    <code>v</code> reaches <code>Z</code> &equiv; not every path from
+    <code>v</code> stays in <code>&not;Z</code> &equiv;
+    <code>v &notin; AG &not;Z</code>. Check the third line on the example,
+    with <code>Z = {a, b, c, d}</code>: <code>&not;Z = {e, f, g, h, i, j}</code>,
+    <code>AF &not;Z = {c, e, f, g, h, i, j}</code>, and
+    <code>&not;AF &not;Z = {a, b, d} = EG Z</code>.
+    The same equations, with A and E exchanged, give each A operator from
+    an E operator.
+  </p>
+
+  <p>
+    The E operators are computed like the A operators.
+    <code>EF Z</code> grows from <code>W = Z</code> by adding a vertex with
+    <i>some</i> edge into <code>W</code>; <code>EG Z</code> peels from
+    <code>W = Z</code> by removing a vertex with <i>no</i> edge into
+    <code>W</code>.
+  </p>
+
+  <figure class="fig wideout">
+    <svg id="ex_g" viewBox="0 0 1240 470" role="img"
+         aria-label="The example graph; choose one of the six operators AX, EX, AG, EF, AF, EG and a set Z; the operator's set is shaded; clicking a start vertex shows a witness path or a counterexample"></svg>
+    <div class="ctrls">
+      <button id="ex_AX">AX</button>
+      <button id="ex_EX">EX</button>
+      <button id="ex_AG">AG</button>
+      <button id="ex_EF" class="primary">EF</button>
+      <button id="ex_AF">AF</button>
+      <button id="ex_EG">EG</button>
+      <button id="ex_mode">Clicks choose a start vertex</button>
+      <span class="status" id="ex_status"></span>
+    </div>
+    <figcaption>
+      <b>Figure 2. The six operators.</b>
+      Choose an operator; its set is shaded blue. <code>Z</code> has a
+      thick green outline; switch the clicks to edit it. Click a start
+      vertex to see why it is or is not in the set. A green path or edge is
+      a <b>witness</b>: a path that reaches <code>Z</code> or stays in it.
+      A red one is a <b>counterexample</b> to a claim about every path. A
+      claim about every path that holds is shown by random paths: click the
+      vertex again for another. The line below the graph computes the same
+      set from its dual. At the start, <code>Z = {b, d, g, h}</code>, on
+      which all six sets differ: compare <code>AG Z = {g, h}</code> with
+      <code>EG Z = {b, d, g, h}</code>, and click <code>d</code> with each.
+    </figcaption>
+  </figure>
+
+
+<h2>2. Fairness</h2>
+
+  <p>
+    <code>AF Z</code> asks that every infinite path reach <code>Z</code>.
+    Fairness lets us ignore some infinite paths. To say which, give every
+    edge a color.
+  </p>
+  <div class="defn">
+    <span class="lead-in">Colored graph</span>
+    <div class="f">C<sub>fair</sub> &sube; C</div>
+    <p class="e">Every edge has a color in a set <code>C</code> of colors. The colors in a subset <code>C<sub>fair</sub></code> of <code>C</code> are the <b>fair colors</b>. For every vertex <code>v</code> and every fair color <code>c</code>, there is at least one edge of color <code>c</code> from <code>v</code>; the edge could be from <code>v</code> to itself. A color that is not fair has no such requirement: a vertex may have no edge of that color.</p>
+  </div>
+  <p>
+    In our examples the fair colors are red (R) and blue (B). Edges whose
+    color is not in <code>C<sub>fair</sub></code> are drawn <b>grey</b>
+    and dashed. When we describe a colored graph, a vertex that has no edge
+    of a fair color <code>c</code> listed has a self-loop of color
+    <code>c</code>.
+  </p>
+
+  <div class="defn">
+    <span class="lead-in">Infinite path, with colors</span>
+    <div class="f">(v<sub>0</sub>, c<sub>0</sub>, v<sub>1</sub>, c<sub>1</sub>, v<sub>2</sub>, c<sub>2</sub>, &hellip;)</div>
+    <p class="e">An <b>infinite path</b> from a vertex <code>v</code> is a sequence in which <code>v<sub>0</sub> = v</code> and, for each <code>i</code>, there is an edge from <code>v<sub>i</sub></code> to <code>v<sub>i+1</sub></code> with color <code>c<sub>i</sub> &isin; C</code>.</p>
+  </div>
+
+  <div class="defn">
+    <span class="lead-in">Fair path</span>
+    <div class="f">every color in C<sub>fair</sub> appears infinitely often among c<sub>0</sub>, c<sub>1</sub>, c<sub>2</sub>, &hellip;</div>
+    <p class="e">A <b>fair path</b> is an infinite path in which every fair color appears infinitely often. So, in a fair path, after any number of steps along the path, for every fair color <code>c</code>, there is a later edge in the path that has color <code>c</code>. Edges whose color is not fair, grey in our examples, may appear infinitely often, a few times, or never.</p>
+  </div>
+
+  <figure class="fig wideout">
+    <svg id="fp_g" viewBox="0 0 1240 510" role="img"
+         aria-label="The example graph with vertices 0 to 7, red and blue edges and two dashed grey edges; a token walks a path and the number of red, blue and grey edges taken is counted"></svg>
+    <div class="ctrls">
+      <button id="fp_a" class="primary">From 6, red only</button>
+      <button id="fp_b">From 6, a fair path</button>
+      <button id="fp_c">From 4, a fair path avoiding 5</button>
+      <button id="fp_d">From 2, grey not forced</button>
+      <button id="fp_e">From 0, grey forever</button>
+      <span class="status" id="fp_status"></span>
+    </div>
+    <figcaption>
+      <b>Figure 3. Fair and unfair paths.</b>
+      The example graph has vertices 0 to 7 and two fair colors, red (R)
+      and blue (B). Its edges are 0 &rarr; 1 (R), 0 &rarr; 3 (R),
+      1 &rarr; 2 (R), 2 &rarr; 1 (B), 3 &rarr; 4 (B), 4 &rarr; 5 (B),
+      4 &rarr; 7 (R), 5 &rarr; 4 (B), 5 &rarr; 6 (R), 6 &rarr; 7 (B),
+      7 &rarr; 6 (R), and a self-loop of every color a vertex lacks. It
+      also has two grey edges, whose color is not fair: 1 &rarr; 0 and
+      2 &rarr; 7, drawn dashed.
+      Each button walks one path and counts its red, blue and grey edges.
+      <i>From 6, red only</i> takes the red self-loop forever: it never
+      reaches 7, but it is not fair, because blue never appears.
+      <i>From 6, a fair path</i> must take blue at some point, and blue
+      goes to 7. <i>From 4, a fair path avoiding 5</i> goes to 7 and then
+      cycles 7 &rarr; 6 &rarr; 7 using both colors: a fair path that never
+      visits 5. <i>From 2, grey not forced</i> goes back and forth between
+      2 and 1 using both fair colors, and never takes the grey edge to 7.
+      <i>From 0, grey forever</i> takes the grey edge 1 &rarr; 0 in every
+      round, and is still fair.
+    </figcaption>
+  </figure>
+
+  <div class="defn">
+    <span class="lead-in">A<sub>f</sub>F: on all fair paths, eventually</span>
+    <div class="f">A<sub>f</sub>F Z = {v | for every fair path (v<sub>0</sub>, c<sub>0</sub>, v<sub>1</sub>, c<sub>1</sub>, &hellip;) with v<sub>0</sub> = v, exists k where v<sub>k</sub> &isin; Z}</div>
+    <p class="e">For a set <code>Z</code> of vertices, <b>A<sub>f</sub>F Z</b> is the set of vertices <code>v</code> such that every fair path from <code>v</code> reaches a vertex in <code>Z</code>. The first vertex of the path counts, so a vertex in <code>Z</code> is in <code>A<sub>f</sub>F Z</code>.</p>
+  </div>
+
+  <p>
+    To show that <code>v</code> is <b>not</b> in <code>A<sub>f</sub>F Z</code>,
+    it is enough to give one fair path from <code>v</code> that never
+    visits <code>Z</code>. From 6, the path that takes the red self-loop
+    forever never reaches 7, but it is not fair, so
+    <code>6 &isin; A<sub>f</sub>F {7}</code>, although
+    <code>6 &notin; AF {7}</code>.
+  </p>
+  <p>
+    <b>Grey edges.</b> A grey edge into <code>Z</code> does not help. The
+    grey edge <code>2 &rarr; 7</code> goes straight to 7, but the fair path
+    <code>2 &rarr; 1 &rarr; 2 &rarr; 1 &rarr; &hellip;</code> never takes
+    it, so <code>2 &notin; A<sub>f</sub>F {7}</code>. And a grey edge may be
+    taken forever. The path
+    <code>0 &rarr; 1 &rarr; 0 &rarr; 0 &rarr; 1 &rarr; 0 &rarr; 0 &rarr; &hellip;</code>
+    takes red <code>0 &rarr; 1</code>, grey <code>1 &rarr; 0</code> and
+    blue <code>0 &rarr; 0</code> in every round. It uses both fair colors
+    infinitely often, so it is fair, and it never visits
+    <code>{2, 3}</code>. So <code>0 &notin; A<sub>f</sub>F {2, 3}</code>.
+    Without the grey edge <code>1 &rarr; 0</code>, every fair path from 0
+    would reach <code>{2, 3}</code>.
+  </p>
+
+  <p><b>Observations.</b></p>
+  <ol>
+    <li><code>Z &sube; A<sub>f</sub>F Z</code></li>
+    <li><code>(Y &sube; Z) <span class="imp">&#x27F9;</span> (A<sub>f</sub>F Y &sube; A<sub>f</sub>F Z)</code></li>
+    <li><code>A<sub>f</sub>F Y &cup; A<sub>f</sub>F Z &sube; A<sub>f</sub>F (Y &cup; Z)</code>,
+      and the two sides can differ. In figure 4, 0 is not in
+      <code>A<sub>f</sub>F {1, 2}</code>, because of the fair path that goes
+      0 &rarr; 3 and then cycles between 6 and 7; and 0 is not in
+      <code>A<sub>f</sub>F {3, 4, 5, 6, 7}</code>, because of the fair path
+      that goes 0 &rarr; 1 and then cycles between 1 and 2. But 0 is in
+      <code>A<sub>f</sub>F {1, 2, 3, 4, 5, 6, 7}</code>: a fair path must
+      take red from 0, and both red edges leave 0.</li>
+  </ol>
+
+  <figure class="fig wideout">
+    <svg id="ev_g" viewBox="0 0 1240 510" role="img"
+         aria-label="The example graph with a chosen set Z; vertices in fair AF Z are shaded; clicking a vertex outside it animates a fair path that never visits Z, and clicking a vertex inside it animates fair paths that all reach Z"></svg>
+    <div class="ctrls">
+      <button id="ev_z7">Z = {7}</button>
+      <button id="ev_z12">Z = {1, 2}</button>
+      <button id="ev_z17">Z = {1, &hellip;, 7}</button>
+      <button id="ev_z5">Z = {5}</button>
+      <button id="ev_z23">Z = {2, 3}</button>
+      <button id="ev_mode" class="primary">Clicks choose a start vertex</button>
+      <span class="status" id="ev_status"></span>
+    </div>
+    <figcaption>
+      <b>Figure 4. Exploring A<sub>f</sub>F Z.</b>
+      <code>Z</code> has a thick outline; the vertices of
+      <code>A<sub>f</sub>F Z</code> are shaded green. Choose <code>Z</code>
+      with a preset button, or switch the clicks to editing <code>Z</code>.
+      Then click a start vertex. If it is <b>not</b> in
+      <code>A<sub>f</sub>F Z</code>, the figure shows an adversary&rsquo;s
+      fair path that never visits <code>Z</code>: a path to a cycle that
+      avoids <code>Z</code> and uses both fair colors, repeated forever. If it
+      <b>is</b> in <code>A<sub>f</sub>F Z</code>, the figure walks random fair
+      paths from it, and every one of them reaches <code>Z</code>.
+    </figcaption>
+  </figure>
+
+<h3>Steps into, and leads-to</h3>
+
+  <p>
+    Three relations between sets of vertices describe everything that
+    follows. The first two are about single edges; the third is about fair
+    paths. The names, and the rules for proving leads-to in this part, come
+    from UNITY, a notation for programs and their proofs.
+  </p>
+
+  <div class="defn">
+    <span class="lead-in">Steps into, and leads-to</span>
+    <div class="f">P &#x25B7; Q &nbsp;&nbsp; P &#x25B7;<sup>c</sup> Q &nbsp;&nbsp; P &#x21A6; Q</div>
+    <p class="e"><code>P &#x25B7; Q</code>, read &ldquo;<code>P</code> steps
+      into <code>Q</code>&rdquo;: every edge from a vertex of <code>P</code>,
+      of every color, fair or grey, ends in <code>Q</code>.
+      <code>P &#x25B7;<sup>c</sup> Q</code>: every edge of color <code>c</code> from
+      a vertex of <code>P</code> ends in <code>Q</code>.
+      <code>P &#x21A6; Q</code>, read &ldquo;<code>P</code> leads to
+      <code>Q</code>&rdquo;: every fair path from a vertex of <code>P</code>
+      reaches <code>Q</code>.</p>
+  </div>
+
+  <p>In terms of the operators:</p>
+  <div class="calc">P &#x25B7; Q &equiv; P &sube; AX Q &nbsp;&nbsp;&nbsp; P &#x25B7;<sup>c</sup> Q &equiv; P &sube; AX<sub>c</sub> Q &nbsp;&nbsp;&nbsp; P &#x21A6; Q &equiv; P &sube; A<sub>f</sub>F Q</div>
+  <p>
+    where <code>AX<sub>c</sub> Q</code> is the set of vertices all of whose
+    edges of color <code>c</code> end in <code>Q</code>. Note the quantifier.
+    <code>v &rarr; w</code> says that there is an edge from <code>v</code> to
+    <code>w</code>; <code>P &#x25B7; Q</code> says that every edge from
+    <code>P</code> ends in <code>Q</code>.
+  </p>
+  <p>
+    Safety properties are statements about <code>&#x25B7;</code>:
+  </p>
+  <table class="cmp">
+    <tr><th>Property</th><th>Definition</th><th>Meaning</th></tr>
+    <tr><td><code>stable P</code></td><td><code>P &#x25B7; P</code></td><td>no edge leaves <code>P</code> (<a href="TemporalLogic.html">part 1</a>)</td></tr>
+    <tr><td><code>P unless Q</code></td><td><code>P &cap; &not;Q &#x25B7; P &cup; Q</code></td><td>a path in <code>P</code> stays in <code>P</code> until it reaches <code>Q</code>, if it ever does</td></tr>
+    <tr><td><code>invariant P</code></td><td><code>I &sube; P &and; P &#x25B7; P</code></td><td>with initial vertices <code>I</code> (<a href="TemporalLogic.html">part 1</a>)</td></tr>
+  </table>
+
+  <p>Laws of <code>&#x25B7;</code>, each read straight off the definition:</p>
+  <ol class="facts">
+    <li><code>P &#x25B7; Q &and; Q &sube; Q&prime; <span class="imp">&#x27F9;</span> P &#x25B7; Q&prime;</code>: an edge that ends in <code>Q</code> ends in <code>Q&prime;</code>.</li>
+    <li><code>P &#x25B7; Q &and; P &#x25B7; R <span class="imp">&#x27F9;</span> P &#x25B7; Q &cap; R</code>: an edge that ends in both ends in the intersection.</li>
+    <li><code>P<sub>i</sub> &#x25B7; Q</code> for every <code>i</code> <span class="imp">&#x27F9;</span> <code>(&cup;<sub>i</sub> P<sub>i</sub>) &#x25B7; Q</code>, for any family of sets: an edge from the union starts in some <code>P<sub>i</sub></code>.</li>
+    <li><code>P &#x25B7; Q <span class="imp">&#x27F9;</span> P &#x25B7;<sup>c</sup> Q</code> for every color <code>c</code>: an edge of color <code>c</code> is an edge.</li>
+  </ol>
+  <p>Laws 1&ndash;3 hold for <code>&#x25B7;<sup>c</sup></code> too.</p>
+
+  <p>
+    The basic way to prove <code>P &#x21A6; Q</code> uses one fair color.
+  </p>
+
+  <div class="thm">
+    <span class="lead-in">A proof rule for P &#x21A6; Q</span>
+    <div class="f">(&exist; fair color c : P &#x25B7;<sup>c</sup> &not;P) &and; P &#x25B7; P &cup; Q <span class="imp">&#x27F9;</span> P &#x21A6; Q</div>
+    <p class="e">If every edge from <code>P</code> ends in <code>P</code> or
+      <code>Q</code>, and every edge of one fair color <code>c</code> from
+      <code>P</code> leaves <code>P</code>, then every fair path from
+      <code>P</code> reaches <code>Q</code>.</p>
+  </div>
+
+  <div class="proof">
+    <span class="lead-in">Proof</span>
+    <p>
+      Take a fair path from a vertex of <code>P</code>. It takes an edge of
+      color <code>c</code> at some step, because <code>c</code> is fair. If
+      every vertex of the path up to that step is in <code>P</code>, that
+      edge starts in <code>P</code>, so it leaves <code>P</code>. Either way
+      the path leaves <code>P</code>. Its first vertex outside
+      <code>P</code> is reached by an edge from <code>P</code>, and every
+      edge from <code>P</code> ends in <code>P &cup; Q</code>, so that vertex
+      is in <code>Q</code>.
+    </p>
+  </div>
+
+  <p>
+    With <code>Q = &not;P</code> the second part always holds, and the rule
+    says that one fair color leaving <code>P</code> is enough for every fair
+    path to leave <code>P</code>.
+  </p>
+
+  <figure class="fig wideout">
+    <svg id="lt_g" viewBox="0 0 1240 520" role="img"
+         aria-label="A set P of three vertices with blue and green edges inside it and red edges leaving it; a token walks a fair path that circles inside P until it takes a red edge and leaves"></svg>
+    <div class="ctrls">
+      <button id="lt_play" class="primary">Play</button>
+      <button id="lt_step">Step</button>
+      <button id="lt_reset">Reset</button>
+      <span class="status" id="lt_status"></span>
+    </div>
+    <figcaption>
+      <b>Figure 5. One fair color leaves P.</b>
+      <code>P = {p, q, r}</code>, and all three colors are fair. Blue and
+      green edges stay inside <code>P</code>; every red edge from
+      <code>P</code> leaves it, and these edges are drawn thick from the
+      start. <i>Play</i> walks a random fair path from <code>p</code>: it may
+      go round inside <code>P</code> for a while, but it must take red, and
+      red leaves <code>P</code>. Here <code>Q = &not;P = {s, t}</code>.
+    </figcaption>
+  </figure>
+
+  <p>
+    The color must be fair: a fair path need not take a grey edge at all.
+    In the graph of Figure 4: <code>{3} &#x25B7; {3, 4}</code> and
+    <code>{3} &#x25B7;<sup>blue</sup> &not;{3}</code>, so
+    <code>{3} &#x21A6; {4}</code>; <code>{4, 5} &#x25B7; {4, 5, 6, 7}</code>
+    and <code>{4, 5} &#x25B7;<sup>red</sup> &not;{4, 5}</code>, so
+    <code>{4, 5} &#x21A6; {6, 7}</code>; and <code>{6} &#x25B7; {6, 7}</code>
+    and <code>{6} &#x25B7;<sup>blue</sup> &not;{6}</code>, so
+    <code>{6} &#x21A6; {7}</code>. Figure 6 shows each of them.
+  </p>
+
+  <figure class="fig wideout">
+    <svg id="lf_g" viewBox="0 0 1240 520" role="img"
+         aria-label="The colored graph of Figure 4 with a set P shaded: {3}, {4, 5} or {6}; the edges of the color that leaves P are thick, and a token walks a fair path from P until it leaves"></svg>
+    <div class="ctrls">
+      <button id="lf_play" class="primary">Play</button>
+      <button id="lf_step">Step</button>
+      <button id="lf_reset">Reset</button>
+      <span class="sep"></span>
+      <button id="lf_3" class="on">P = {3}</button>
+      <button id="lf_45">P = {4, 5}</button>
+      <button id="lf_6">P = {6}</button>
+      <span class="status" id="lf_status"></span>
+    </div>
+    <figcaption>
+      <b>Figure 6. One fair color, in the graph of Figure 4.</b>
+      The vertices of <code>P</code> are shaded, the vertices of
+      <code>Q</code> have a thick green outline, and the edges of the color
+      that leaves <code>P</code> are drawn thick.
+      <code>{3} &#x21A6; {4}</code>: every edge from 3 ends in
+      <code>{3, 4}</code>, and the blue edge goes to 4.
+      <code>{4, 5} &#x21A6; {6, 7}</code>: every edge from 4 and 5 ends in
+      <code>{4, 5, 6, 7}</code>, and the red edges go to 7 and 6.
+      <code>{6} &#x21A6; {7}</code>: every edge from 6 ends in
+      <code>{6, 7}</code>, and the blue edge goes to 7. <i>Play</i> walks a
+      random fair path from <code>P</code> until it leaves; it always
+      arrives in <code>Q</code>.
+    </figcaption>
+  </figure>
+
+  <p class="key">
+    <code>AX</code> and <code>AG</code> are independent of fairness, because
+    every finite path can be continued to a fair path: from its last vertex,
+    take the fair colors in turn.
+    <code>AF</code> is a subset of <code>A<sub>f</sub>F</code>:
+    <code>AF Z &sube; A<sub>f</sub>F Z</code>.
+  </p>
+  <p>
+    The dual of <code>A<sub>f</sub>F</code> is
+    <code>(E<sub>f</sub>G Z) = (&not;A<sub>f</sub>F &not;Z)</code>: the set of
+    vertices from which <b>some fair path</b> stays in <code>Z</code>
+    forever. Figure 4 shows such a path whenever it shows a vertex outside
+    <code>A<sub>f</sub>F Z</code>.
+  </p>
+
+<h3>AG A<sub>f</sub>F Y and A<sub>f</sub>F AG Y</h3>
+
+  <p>
+    The two operators can be combined, and the order matters. Here is the
+    smallest example: two vertices, <code>a</code> and <code>b</code>, and
+    two fair colors.
+  </p>
+
+  <table class="cmp">
+    <tr><th>Vertex</th><th>Red edge</th><th>Blue edge</th></tr>
+    <tr><td><code>a</code></td><td><code>a &rarr; b</code></td><td><code>a &rarr; a</code></td></tr>
+    <tr><td><code>b</code></td><td><code>b &rarr; b</code></td><td><code>b &rarr; a</code></td></tr>
+  </table>
+
+  <p>Take <code>Y = {a}</code>.</p>
+  <ul>
+    <li><code>AG Y = &empty;</code>, because the edge
+      <code>a &rarr; b</code> leaves <code>{a}</code>. So
+      <code>A<sub>f</sub>F AG Y = &empty;</code>.</li>
+    <li><code>A<sub>f</sub>F Y = {a, b}</code>: a fair path from
+      <code>b</code> must take blue at some point, and blue goes to
+      <code>a</code>. No edge leaves <code>{a, b}</code>, so
+      <code>AG A<sub>f</sub>F Y = {a, b}</code>.</li>
+  </ul>
+
+  <figure class="fig">
+    <svg id="ae_g" viewBox="0 0 840 400" role="img"
+         aria-label="Two vertices a and b; red goes from a to b, blue from b to a; a token alternates between them, visiting a again and again but never staying there"></svg>
+    <div class="ctrls">
+      <button id="ae_play" class="primary">Play</button>
+      <button id="ae_step">Step</button>
+      <button id="ae_reset">Reset</button>
+      <span class="status" id="ae_status"></span>
+    </div>
+    <figcaption>
+      <b>Figure 7. Visiting Y forever, without staying in Y.</b>
+      The fair path <code>a &rarr;R b &rarr;B a &rarr;R b &rarr;B &hellip;</code>
+      uses both colors forever. It returns to <code>a</code> again and
+      again, so every vertex is in <code>AG A<sub>f</sub>F {a}</code>.
+      But it can never stay at <code>a</code>, because red always leads
+      away, so no vertex is in <code>A<sub>f</sub>F AG {a}</code>.
+    </figcaption>
+  </figure>
+
+  <ul>
+    <li><b>AG A<sub>f</sub>F Y</b> is the set of vertices from which
+      every fair path visits <code>Y</code> <b>infinitely often</b>:
+      wherever the path is, it will reach <code>Y</code> again.</li>
+    <li><b>A<sub>f</sub>F AG Y</b> is the set of vertices from which
+      every fair path reaches a vertex from which no path ever leaves
+      <code>Y</code>.</li>
+  </ul>
+
+  <p>
+    <b>Observation.</b>
+    <code>A<sub>f</sub>F AG Y &sube; AG A<sub>f</sub>F Y</code>, and
+    figure 7 shows that the two sides can differ.
+  </p>
+  <div class="proof">
+    <span class="lead-in">Proof</span>
+    <p>
+      Let <code>v &isin; A<sub>f</sub>F AG Y</code>, let
+      <code>v &rarr;<sup>*</sup> w</code>, and let <code>P</code> be a fair
+      path from <code>w</code>. Putting the path from <code>v</code> to
+      <code>w</code> in front of <code>P</code> gives a fair path from
+      <code>v</code>, so it reaches some <code>u &isin; AG Y</code>.
+    </p>
+    <p>
+      If <code>u</code> comes before <code>w</code>, then
+      <code>u &rarr;<sup>*</sup> w</code>, so <code>w &isin; Y</code>. If not,
+      <code>u</code> is on <code>P</code>, and <code>u &isin; Y</code>,
+      because <code>AG Y &sube; Y</code>. Either way <code>P</code>
+      reaches <code>Y</code>, so <code>w &isin; A<sub>f</sub>F Y</code>. This
+      holds for every <code>w</code> with <code>v &rarr;<sup>*</sup> w</code>,
+      so <code>v &isin; AG A<sub>f</sub>F Y</code>.
+    </p>
+  </div>
+
+<h3>Composing the operators</h3>
+
+  <p>
+    <code>AX</code>, <code>AG</code> and <code>A<sub>f</sub>F</code> each take a set
+    of vertices and give a set of vertices, so they can be composed. Read a
+    composition from the right:
+    <code>AX AG A<sub>f</sub>F Y</code> first computes
+    <code>A<sub>f</sub>F Y</code>, then <code>AG</code> of that, then
+    <code>AX</code> of that. The examples use the colored graph of figures
+    1 and 2.
+  </p>
+
+  <table class="cmp">
+    <tr><th>Y = {7}</th><th>Set</th><th>Meaning</th></tr>
+    <tr><td><code>A<sub>f</sub>F Y</code></td><td><code>{3, 4, 5, 6, 7}</code></td>
+        <td>every fair path reaches 7</td></tr>
+    <tr><td><code>AG A<sub>f</sub>F Y</code></td><td><code>{3, 4, 5, 6, 7}</code></td>
+        <td>no edge leaves <code>{3, &hellip;, 7}</code>, so every fair path
+        reaches 7 again and again</td></tr>
+    <tr><td><code>AX AG A<sub>f</sub>F Y</code></td><td><code>{3, 4, 5, 6, 7}</code></td>
+        <td>every edge leads to a vertex of the line above</td></tr>
+  </table>
+
+  <table class="cmp">
+    <tr><th>Y = {4}</th><th>Set</th><th>Meaning</th></tr>
+    <tr><td><code>A<sub>f</sub>F Y</code></td><td><code>{3, 4}</code></td>
+        <td>from 3, a fair path must take blue, to 4</td></tr>
+    <tr><td><code>AG A<sub>f</sub>F Y</code></td><td><code>&empty;</code></td>
+        <td>from 4, the edges to 5 and 7 leave <code>{3, 4}</code></td></tr>
+    <tr><td><code>AX AG A<sub>f</sub>F Y</code></td><td><code>&empty;</code></td>
+        <td><code>AX &empty; = &empty;</code>, because every vertex has an edge</td></tr>
+  </table>
+
+  <p>
+    In both examples the last step changes nothing. That is no accident:
+  </p>
+  <p class="key">
+    <span class="lead-in">Observation</span>
+    <code>AX AG A<sub>f</sub>F Y = AG A<sub>f</sub>F Y</code>, for
+    every <code>Y</code>. Visiting <code>Y</code> infinitely often can be
+    neither gained nor lost in one step.
+  </p>
+  <div class="proof">
+    <span class="lead-in">Proof</span>
+    <p>
+      Let <code>W = AG A<sub>f</sub>F Y</code>. <code>W</code> is stable,
+      so <code>W &sube; AX W</code>.
+    </p>
+    <p>
+      Conversely, let <code>v &isin; AX W</code>. Every fair path from
+      <code>v</code> is in <code>W &sube; A<sub>f</sub>F Y</code> after one
+      step, and the rest of the path is still fair, so it reaches
+      <code>Y</code>: <code>v &isin; A<sub>f</sub>F Y</code>. Every other vertex
+      reachable from <code>v</code> is reachable from a vertex of
+      <code>W</code>, so it is in <code>A<sub>f</sub>F Y</code> too. So
+      <code>v &isin; AG A<sub>f</sub>F Y = W</code>.
+    </p>
+  </div>
+
+  <p>
+    <b>The order matters.</b> Take <code>Y = {6}</code>. No vertex has all
+    its edges going to 6, so <code>AX {6} = &empty;</code> and
+    <code>A<sub>f</sub>F AX {6} = &empty;</code>. But
+    <code>A<sub>f</sub>F {6} = {3, 4, 5, 6, 7}</code>, and no edge leaves that
+    set, so <code>AX A<sub>f</sub>F {6} = {3, 4, 5, 6, 7}</code>. And with
+    <code>Y = {4}</code>, <code>AX A<sub>f</sub>F {4} = {3}</code>: vertex 4
+    is in <code>A<sub>f</sub>F {4}</code>, but its edges go to 5 and 7.
+  </p>
+
+  <figure class="fig wideout">
+    <svg id="cp_g" viewBox="0 0 1240 560" role="img"
+         aria-label="The colored example graph; choose a set Y and apply AX, AG and fair AF in any order; each step shades the new set and adds a line to the list of results"></svg>
+    <div class="ctrls">
+      <button id="cp_next">Apply AX</button>
+      <button id="cp_always">Apply AG</button>
+      <button id="cp_eventually">Apply A<sub>f</sub>F</button>
+      <button id="cp_play" class="primary">Example: Y = {7}</button>
+      <button id="cp_step" style="display:none">Step</button>
+      <button id="cp_reset">Reset</button>
+      <span class="status" id="cp_status"></span>
+    </div>
+    <figcaption>
+      <b>Figure 8. Composing AX, AG and A<sub>f</sub>F.</b>
+      Click vertices to choose <code>Y</code> (thick outline). Each button
+      applies one operator to the current set; the new set is shaded green,
+      and its line is added to the list. The list reads the composition
+      from the inside out. <i>Example</i> builds
+      <code>AX AG A<sub>f</sub>F {7}</code> one step at a time. Try
+      <code>Y = {6}</code> with AX then A<sub>f</sub>F, and then with A<sub>f</sub>F then
+      AX.
+    </figcaption>
+  </figure>
+
+
+
+<h2>3. Four facts about fair paths</h2>
+
+  <p>
+    The rest of this part shows how to prove that every fair path from a
+    set <code>P</code> reaches a set <code>Q</code>. It uses four facts.
+    Fact 1 was used in the proofs above, and fact 2 is one of the
+    observations of section 2. Facts 3 and 4 are new: fact 3 is proved
+    here, and fact 4, the basis rule, in section 4.
+  </p>
+  <ol class="facts">
+    <li><b>A suffix of a fair path is fair.</b> Drop the first
+      <code>k</code> vertices of a fair path from <code>v</code>: what is
+      left is a fair path from <code>v<sub>k</sub></code>, because finitely
+      many steps do not change which colors appear infinitely often.</li>
+    <li><b>Monotonicity:</b>
+      <code>Y &sube; Z <span class="imp">&#x27F9;</span> A<sub>f</sub>F Y &sube; A<sub>f</sub>F Z</code>.</li>
+    <li><b>Idempotence:</b>
+      <code>A<sub>f</sub>F A<sub>f</sub>F R = A<sub>f</sub>F R</code>.
+      Reaching a vertex from which every fair path reaches <code>R</code> is
+      as good as reaching <code>R</code>.
+      <i>Proof.</i> <code>&supe;</code>: <code>Z &sube; A<sub>f</sub>F Z</code>
+      for every set <code>Z</code>; take <code>Z = A<sub>f</sub>F R</code>.
+      <code>&sube;</code>: a fair path from a vertex of
+      <code>A<sub>f</sub>F A<sub>f</sub>F R</code> reaches some
+      <code>w &isin; A<sub>f</sub>F R</code>. The rest of the
+      path, from <code>w</code> on, is a fair path from <code>w</code>
+      (fact 1), so it reaches <code>R</code>.</li>
+    <li><b>Basis:</b>
+      <code>P &#x25B7; P &cup; Q &and; P &#x21A6; &not;P <span class="imp">&#x27F9;</span> P &#x21A6; Q</code>.
+      Proved in section 4.</li>
+  </ol>
+
+<h2>4. The basis rule</h2>
+
+  <div class="thm">
+    <span class="lead-in">Basis rule (fact 4)</span>
+    <div class="f">P &#x25B7; P &cup; Q &and; P &#x21A6; &not;P <span class="imp">&#x27F9;</span> P &#x21A6; Q</div>
+    <p class="e">If every edge from <code>P</code> ends in <code>P</code> or
+      <code>Q</code>, and no fair path stays in <code>P</code> for ever, then
+      every fair path from <code>P</code> reaches <code>Q</code>.</p>
+  </div>
+
+  <p>
+    The second part, <code>P &#x21A6; &not;P</code>, is
+    <code>P &sube; A<sub>f</sub>F &not;P = &not;E<sub>f</sub>G P</code>: no fair path
+    from <code>P</code> stays in <code>P</code> for ever. A path from outside
+    <code>P</code> does not stay in <code>P</code> either, so it is the same
+    as <code>E<sub>f</sub>G P = &empty;</code>.
+  </p>
+
+  <div class="proof">
+    <span class="lead-in">Proof</span>
+    <p>
+      Let <code>v &isin; P</code>, and take a fair path from <code>v</code>.
+      Since <code>P &#x21A6; &not;P</code>, the path reaches
+      <code>&not;P</code>. Let <code>w</code> be its first vertex outside
+      <code>P</code>, and <code>u</code> the vertex before <code>w</code>.
+      Then <code>u &isin; P</code> and <code>P &#x25B7; P &cup; Q</code>, so
+      <code>w &isin; P &cup; Q</code>. Since <code>w &notin; P</code>,
+      <code>w &isin; Q</code>. So every fair path from <code>v</code> reaches
+      <code>Q</code>.
+    </p>
+  </div>
+
+  <p>
+    Both parts are needed. Without fairness, a path could go round a
+    cycle inside <code>P</code> for ever. Without the first part, a
+    path could leave <code>P</code> to a vertex outside
+    <code>P &cup; Q</code> and never come to <code>Q</code>. Figure 9 shows
+    both.
+  </p>
+
+  <figure class="fig wideout">
+    <svg id="ba_g" viewBox="0 0 1240 510" role="img"
+         aria-label="A colored graph with a region P of three vertices joined by a red cycle, and a region Q of two vertices; every blue edge from P goes to Q; a token walks a fair path from P and leaves P into Q"></svg>
+    <div class="ctrls">
+      <button id="ba_play" class="primary">Play</button>
+      <button id="ba_step">Step</button>
+      <button id="ba_reset">Reset</button>
+      <span class="sep"></span>
+      <button id="ba_fair" class="on">A fair path</button>
+      <button id="ba_red">Red forever</button>
+      <button id="ba_broken">Break the first part</button>
+      <span class="status" id="ba_status"></span>
+    </div>
+    <figcaption>
+      <b>Figure 9. The basis rule.</b>
+      Red edges inside <code>P</code> form a cycle, and every blue edge from
+      <code>P</code> goes to <code>Q</code>. So every edge from
+      <code>P</code> ends in <code>P &cup; Q</code>, and a fair path, which
+      must take blue, cannot stay in <code>P</code>. <i>A fair path</i>
+      walks a random fair path from the start vertex (click a vertex of
+      <code>P</code> to change it); the edge on which it first leaves
+      <code>P</code> is drawn thick, and it always ends in <code>Q</code>.
+      <i>Red forever</i> stays in <code>P</code>, but it is not fair.
+      <i>Break the first part</i> sends the blue edge from
+      <code>a</code> to <code>f</code>, outside <code>P &cup; Q</code>
+      (dashed), and shows a fair path that never reaches <code>Q</code>.
+    </figcaption>
+  </figure>
+
+<h3>Ensures</h3>
+
+  <p>
+    The rule of section 2 is the basis rule with the second part proved by
+    one fair color: <code>P &#x25B7;<sup>c</sup> &not;P</code> gives
+    <code>P &#x21A6; &not;P</code>. It is the case used most. In UNITY its
+    condition, <code>P &#x25B7; P &cup; Q</code> and
+    <code>P &#x25B7;<sup>c</sup> &not;P</code> for a fair color <code>c</code>, is
+    written <code>P ensures Q</code>. Given <code>P &#x25B7; P &cup; Q</code>,
+    <code>P &#x25B7;<sup>c</sup> &not;P</code> is the same as
+    <code>P &#x25B7;<sup>c</sup> Q</code>: the <code>c</code>-edges from
+    <code>P</code> end in <code>(P &cup; Q) &cap; &not;P &sube; Q</code>.
+  </p>
+
+  <p>Three uses of ensures in the graph of Figure 4:</p>
+  <table class="cmp">
+    <tr><th>P</th><th>Q</th><th>Edges from P</th><th>P &#x25B7; P &cup; Q</th><th>c with P &#x25B7;<sup>c</sup> &not;P</th><th>Conclusion</th></tr>
+    <tr><td><code>{3}</code></td><td><code>{4}</code></td><td><code>3 &rarr; 3</code> red, <code>3 &rarr; 4</code> blue</td><td>yes</td><td>blue</td><td><code>{3} &#x21A6; {4}</code></td></tr>
+    <tr><td><code>{4, 5}</code></td><td><code>{6, 7}</code></td><td><code>4 &rarr; 7</code>, <code>5 &rarr; 6</code> red; <code>4 &rarr; 5</code>, <code>5 &rarr; 4</code> blue</td><td>yes</td><td>red</td><td><code>{4, 5} &#x21A6; {6, 7}</code></td></tr>
+    <tr><td><code>{6}</code></td><td><code>{7}</code></td><td><code>6 &rarr; 6</code> red, <code>6 &rarr; 7</code> blue</td><td>yes</td><td>blue</td><td><code>{6} &#x21A6; {7}</code></td></tr>
+  </table>
+
+  <p>
+    <b>Grey edges count in <code>P &#x25B7; P &cup; Q</code>.</b> From
+    <code>2</code> the edges are <code>2 &rarr; 2</code> red,
+    <code>2 &rarr; 1</code> blue and <code>2 &rarr; 7</code> grey. So
+    <code>{2} &#x25B7;<sup>blue</sup> {1}</code>, but not
+    <code>{2} &#x25B7; {1, 2}</code>, because of the grey edge. And indeed
+    <code>{2} &#x21A6; {1}</code> is false: a fair path may take the grey
+    edge to <code>7</code> and then stay in <code>{6, 7}</code> for ever.
+  </p>
+
+<h2>5. Transitivity</h2>
+
+  <div class="thm">
+    <span class="lead-in">Transitivity</span>
+    <div class="f">P &#x21A6; Q &and; Q &#x21A6; R <span class="imp">&#x27F9;</span> P &#x21A6; R</div>
+    <p class="e">If every fair path from <code>P</code> reaches
+      <code>Q</code>, and every fair path from <code>Q</code> reaches
+      <code>R</code>, then every fair path from <code>P</code> reaches
+      <code>R</code>.</p>
+  </div>
+
+  <div class="proof">
+    <span class="lead-in">Proof</span>
+    <div class="calc">P &sube; A<sub>f</sub>F Q &sube; A<sub>f</sub>F A<sub>f</sub>F R = A<sub>f</sub>F R</div>
+    <p>
+      The first step is the first assumption. The second is monotonicity
+      (fact 2) applied to the second assumption,
+      <code>Q &sube; A<sub>f</sub>F R</code>. The third is
+      idempotence (fact 3). All the reasoning about paths is in fact 3; the
+      rule itself is set algebra.
+    </p>
+  </div>
+
+  <figure class="fig wideout">
+    <svg id="tr_g" viewBox="0 0 1240 510" role="img"
+         aria-label="A colored graph with regions P, Q and R; a token walks a fair path from P, reaches a vertex w of Q, and the rest of the path from w, drawn bold, goes on to reach R"></svg>
+    <div class="ctrls">
+      <button id="tr_play" class="primary">Play</button>
+      <button id="tr_step">Step</button>
+      <button id="tr_reset">Reset</button>
+      <span class="status" id="tr_status"></span>
+    </div>
+    <figcaption>
+      <b>Figure 10. Transitivity.</b>
+      Red edges keep a path in <code>P</code> and blue edges take it to
+      <code>Q</code>, so <code>P &sube; A<sub>f</sub>F Q</code>.
+      Blue edges keep a path in <code>Q</code> and red edges take it to
+      <code>R</code>, so <code>Q &sube; A<sub>f</sub>F R</code>.
+      <i>Play</i> walks a random fair path from the start vertex (click
+      <code>a</code> or <code>b</code> to change it). When it first reaches
+      <code>Q</code>, at the vertex marked <code>w</code>, the steps before
+      <code>w</code> fade: the rest of the path is a fair path from
+      <code>w</code>, and the counts above show both colors still being
+      used. Since <code>w &isin; A<sub>f</sub>F R</code>, it
+      reaches <code>R</code>.
+    </figcaption>
+  </figure>
+<h2>6. Disjunction</h2>
+
+  <div class="thm">
+    <span class="lead-in">Disjunction</span>
+    <div class="f">P<sub>i</sub> &#x21A6; Q for every i <span class="imp">&#x27F9;</span> (&cup;<sub>i</sub> P<sub>i</sub>) &#x21A6; Q</div>
+    <p class="e">For any family of sets <code>P<sub>i</sub></code>, finite or
+      infinite: if each leads to <code>Q</code>, so does their union.</p>
+  </div>
+
+  <div class="proof">
+    <span class="lead-in">Proof</span>
+    <p>
+      Each <code>P<sub>i</sub> &sube; A<sub>f</sub>F Q</code>, so their union is a
+      subset of <code>A<sub>f</sub>F Q</code>. This is set algebra; no paths are
+      needed.
+    </p>
+  </div>
+
+  <p>Three more laws are just as short:</p>
+  <ol class="facts">
+    <li><code>Q &#x21A6; Q</code>, because <code>Q &sube; A<sub>f</sub>F Q</code>.</li>
+    <li><code>P&prime; &sube; P &and; P &#x21A6; Q <span class="imp">&#x27F9;</span> P&prime; &#x21A6; Q</code>: a smaller set on the left.</li>
+    <li><code>P &#x21A6; Q &and; Q &sube; Q&prime; <span class="imp">&#x27F9;</span> P &#x21A6; Q&prime;</code>: a larger set on the right (monotonicity, fact 2).</li>
+  </ol>
+  <p>
+    For example, <code>{6} &#x21A6; {7}</code> (ensures, above) and
+    <code>{7} &#x21A6; {7}</code> give <code>{6, 7} &#x21A6; {7}</code>.
+  </p>
+
+  <div class="thm">
+    <span class="lead-in">Substitution</span>
+    <div class="f">P &#x21A6; Q &cup; R &and; R &#x21A6; W <span class="imp">&#x27F9;</span> P &#x21A6; Q &cup; W</div>
+    <p class="e">Every fair path from <code>P</code> reaches <code>Q</code>
+      or <code>R</code>. If it reaches <code>R</code>, it goes on to reach
+      <code>W</code>. So it reaches <code>Q</code> or <code>W</code>.</p>
+  </div>
+  <p>
+    For example, with <code>Q = {7}</code>, <code>R = {6}</code> and
+    <code>W = {7}</code>: <code>{4, 5} &#x21A6; {6, 7}</code> and
+    <code>{6} &#x21A6; {7}</code> give <code>{4, 5} &#x21A6; {7}</code>:
+    <code>{6}</code> is replaced by what it leads to. The proof is in the
+    addendum.
+  </p>
+
+  <p>
+    Transitivity and substitution prove <code>{3} &#x21A6; {7}</code> in the
+    graph of Figure 4, using the three uses of ensures in section 4:
+  </p>
+  <ol class="facts">
+    <li><code>{3} &#x21A6; {4}</code>, by ensures (blue).</li>
+    <li><code>{3} &#x21A6; {4, 5}</code>, from 1 with a larger set on the right.</li>
+    <li><code>{4, 5} &#x21A6; {6, 7}</code>, by ensures (red).</li>
+    <li><code>{3} &#x21A6; {6, 7}</code>, by transitivity from 2 and 3.</li>
+    <li><code>{6} &#x21A6; {7}</code>, by ensures (blue).</li>
+    <li><code>{3} &#x21A6; {7}</code>, by substitution from 4 and 5, with
+      <code>Q = {7}</code>, <code>R = {6}</code> and <code>W = {7}</code>:
+      <code>{3} &#x21A6; {7} &cup; {6}</code> and <code>{6} &#x21A6; {7}</code>
+      give <code>{3} &#x21A6; {7} &cup; {7} = {7}</code>.</li>
+  </ol>
+
+<h2>7. Induction on a measure</h2>
+
+  <p>
+    Progress proofs in UNITY usually go by induction. Give each vertex of
+    interest a <b>level</b>, a natural number, with the target
+    <code>Q</code> at level 0, and show that every level leads to the levels
+    below it.
+  </p>
+
+  <div class="thm">
+    <span class="lead-in">Induction</span>
+    <div class="f">L<sub>0</sub> = Q &and; (&forall;k &ge; 1 : L<sub>k</sub> &#x21A6; L<sub>0</sub> &cup; &hellip; &cup; L<sub>k&minus;1</sub>) <span class="imp">&#x27F9;</span> (&cup;<sub>k</sub> L<sub>k</sub>) &#x21A6; Q</div>
+    <p class="e">If every level leads to the lower levels, everything leads
+      to <code>Q</code>.</p>
+  </div>
+
+  <div class="proof">
+    <span class="lead-in">Proof</span>
+    <p>
+      We show <code>L<sub>k</sub> &#x21A6; Q</code> by induction on
+      <code>k</code>. <code>L<sub>0</sub> = Q &#x21A6; Q</code>. If
+      <code>L<sub>j</sub> &#x21A6; Q</code> for every <code>j &lt; k</code>,
+      then <code>L<sub>0</sub> &cup; &hellip; &cup; L<sub>k&minus;1</sub> &#x21A6; Q</code>
+      by disjunction, and <code>L<sub>k</sub> &#x21A6; Q</code> by
+      transitivity. Then disjunction over all <code>k</code> gives the
+      union. Only transitivity and disjunction are used.
+    </p>
+  </div>
+
+  <p>
+    In the graph of Figure 4, take <code>Q = {7}</code> and levels
+    <code>L<sub>1</sub> = {6}</code>, <code>L<sub>2</sub> = {4, 5}</code>,
+    <code>L<sub>3</sub> = {3}</code>. Ensures gives each step down, and the
+    rule gives <code>{3, 4, 5, 6, 7} &#x21A6; {7}</code>. That is all of
+    <code>A<sub>f</sub>F {7}</code>: vertices <code>0</code>, <code>1</code> and
+    <code>2</code> are not in it. Figure 11 goes through the proof.
+  </p>
+
+  <figure class="fig wideout">
+    <svg id="in_g" viewBox="0 0 1240 720" role="img"
+         aria-label="The colored graph of Figure 4 with levels: 7 at level 0, 6 at level 1, 4 and 5 at level 2, 3 at level 3; each step of the proof highlights the sets involved and adds a line to the proof"></svg>
+    <div class="ctrls">
+      <button id="in_play" class="primary">Play</button>
+      <button id="in_step">Step</button>
+      <button id="in_reset">Reset</button>
+      <span class="status" id="in_status"></span>
+    </div>
+    <figcaption>
+      <b>Figure 11. Induction on a measure.</b>
+      Each vertex of <code>{3, 4, 5, 6, 7}</code> is labelled with its level.
+      Each step of the proof is one rule: ensures, disjunction or
+      transitivity. The left side of the current step is shaded orange, the
+      right side has a thick green outline, and for ensures the edges of the
+      fair color that takes <code>P</code> into <code>Q</code> are drawn
+      thick. The lines of the proof collect below the graph.
+    </figcaption>
+  </figure>
+
+
+
+
+<h2>8. LTL, for completeness</h2>
+
+  <p>
+    The course uses UNITY, with operators defined in terms of CTL. This
+    section describes LTL and compares LTL and CTL.
+  </p>
+  <div class="defn">
+    <span class="lead-in">Formulas and their sets</span>
+    <div class="f">&#x27E6;&phi;&#x27E7; = {v | &phi; holds at v} &nbsp;&nbsp; I &#x22A8; &phi; &equiv; I &sube; &#x27E6;&phi;&#x27E7;</div>
+    <p class="e">In this section <code>AG Z</code> is a formula and <code>&#x27E6;AG Z&#x27E7;</code> is its set; the rest of the page writes <code>AG Z</code> for this set. A graph with initial vertices <code>I</code> <b>satisfies</b> <code>&phi;</code>, written <code>I &#x22A8; &phi;</code>, when every initial vertex is in <code>&#x27E6;&phi;&#x27E7;</code>. A set <code>Z</code> of vertices is also a formula, with <code>&#x27E6;Z&#x27E7; = Z</code>.</p>
+  </div>
+
+<h3>8.1 Properties of a path</h3>
+
+  <p>
+    Part 1 and the sections above defined each operator as a set of vertices. Inside each
+    definition is a statement about paths. For example,
+    <code>&#x27E6;AF Z&#x27E7;</code> is the set of vertices <code>v</code> such that every
+    infinite path from <code>v</code> has the property &ldquo;visits
+    <code>Z</code>&rdquo;. This section looks at that property of a single
+    path on its own. Doing so leads to the temporal logic <b>LTL</b>.
+  </p>
+
+  <div class="defn">
+    <span class="lead-in">Path and suffix</span>
+    <div class="f">&pi; = v<sub>0</sub> &rarr; v<sub>1</sub> &rarr; v<sub>2</sub> &rarr; &hellip; &nbsp;&nbsp; &pi;<sup>i</sup> = v<sub>i</sub> &rarr; v<sub>i+1</sub> &rarr; &hellip;</div>
+    <p class="e">&pi; is an infinite path. Its <b>suffix</b> &pi;<sup>i</sup> is the path that starts at position <code>i</code>: drop the first <code>i</code> vertices. &pi;<sup>0</sup> = &pi;.</p>
+  </div>
+
+  <p>
+    A <b>path property</b> holds or fails on each infinite path. We write
+    <code>&pi; &#x22A8; &phi;</code> for &ldquo;the path property
+    <code>&phi;</code> holds on <code>&pi;</code>&rdquo;. The simplest path
+    property is a set <code>Z</code> of vertices, which holds on a path
+    when the path <i>starts</i> in <code>Z</code>:
+  </p>
+  <div class="calc">&pi; &#x22A8; Z &equiv; v<sub>0</sub> &isin; Z</div>
+
+<h3>8.2 X, F, G and U on a path</h3>
+
+  <p>
+    Each letter makes a new path property from old ones, by looking at
+    the suffixes of the path.
+  </p>
+
+  <div class="defn">
+    <span class="lead-in">X: next</span>
+    <div class="f">&pi; &#x22A8; X &phi; &equiv; &pi;<sup>1</sup> &#x22A8; &phi;</div>
+    <p class="e"><code>X &phi;</code> holds on a path when <code>&phi;</code> holds on the path from its second vertex. For a set <code>Z</code>: <code>&pi; &#x22A8; X Z &equiv; v<sub>1</sub> &isin; Z</code>.</p>
+  </div>
+  <div class="defn">
+    <span class="lead-in">F: eventually</span>
+    <div class="f">&pi; &#x22A8; F &phi; &equiv; &pi;<sup>i</sup> &#x22A8; &phi; for some i &ge; 0</div>
+    <p class="e"><code>F &phi;</code> holds when <code>&phi;</code> holds on some suffix. For a set <code>Z</code>: some vertex of the path is in <code>Z</code>.</p>
+  </div>
+  <div class="defn">
+    <span class="lead-in">G: always</span>
+    <div class="f">&pi; &#x22A8; G &phi; &equiv; &pi;<sup>i</sup> &#x22A8; &phi; for every i &ge; 0</div>
+    <p class="e"><code>G &phi;</code> holds when <code>&phi;</code> holds on every suffix. For a set <code>Z</code>: every vertex of the path is in <code>Z</code>.</p>
+  </div>
+  <div class="defn">
+    <span class="lead-in">U: until</span>
+    <div class="f">&pi; &#x22A8; &phi; U &psi; &equiv; for some k &ge; 0: &pi;<sup>k</sup> &#x22A8; &psi;, and &pi;<sup>i</sup> &#x22A8; &phi; for every i &lt; k</div>
+    <p class="e">For sets <code>Y</code> and <code>Z</code>: the path reaches <code>Z</code>, and every vertex before that is in <code>Y</code>.</p>
+  </div>
+
+  <p>
+    On one path there is no &ldquo;all paths&rdquo; or &ldquo;some
+    path&rdquo;: there is only the path. So F and G are duals through plain
+    negation: a path does not visit <code>Z</code> exactly when it stays in
+    <code>&not;Z</code>.
+  </p>
+  <div class="calc">&pi; &#x22A8; F Z &equiv; &not;(&pi; &#x22A8; G &not;Z)</div>
+
+<h4>Letters can be nested</h4>
+
+  <p>
+    Because <code>F</code> and <code>G</code> take any path property, they
+    can be applied to each other:
+  </p>
+  <ul>
+    <li><b>G F Z</b>: from every position, the path visits <code>Z</code>
+      later. That is, the path visits <code>Z</code> <b>infinitely
+      often</b>.</li>
+    <li><b>F G Z</b>: from some position on, every vertex is in
+      <code>Z</code>. The path <b>eventually stays</b> in
+      <code>Z</code>.</li>
+  </ul>
+  <p>
+    A path in a finite graph that we can draw is a <b>lasso</b>: a prefix,
+    then a cycle repeated forever. On a lasso, every vertex after the
+    prefix is on the cycle. So <code>G F Z</code> holds exactly when some
+    vertex of the cycle is in <code>Z</code>, and <code>F G Z</code> exactly
+    when every vertex of the cycle is.
+  </p>
+
+  <figure class="fig wideout">
+    <svg id="pt_g" viewBox="0 0 1240 606" role="img"
+         aria-label="The example graph above a tape showing an infinite path position by position; a cursor scans the tape to decide X Z, F Z, G Z, G F Z or F G Z on that path"></svg>
+    <div class="ctrls">
+      <button id="pt_p1" class="primary">a b d b d &hellip;</button>
+      <button id="pt_p2">a b d f g h g &hellip;</button>
+      <button id="pt_p3">a c e j i j &hellip;</button>
+      <button id="pt_p4">g h g h &hellip;</button>
+      <button id="pt_mode">Clicks edit Z</button>
+    </div>
+    <div class="ctrls">
+      <button id="pt_X">X Z</button>
+      <button id="pt_F" class="primary">F Z</button>
+      <button id="pt_G">G Z</button>
+      <button id="pt_GF">G F Z</button>
+      <button id="pt_FG">F G Z</button>
+      <span class="status" id="pt_status"></span>
+    </div>
+    <figcaption>
+      <b>Figure 12. X, F and G on one path.</b>
+      <code>Z = {d, g, h}</code> has a thick green outline; switch the
+      clicks to edit it. Choose a path, or build one: click a start vertex,
+      then each next vertex; clicking a vertex already on the path closes
+      the cycle. The tape below the graph shows the path position by
+      position; positions in <code>Z</code> are green, and the bracket marks
+      the cycle that repeats forever. Choose a formula, and the cursor scans
+      the tape until it can decide. Compare <code>G F Z</code> and
+      <code>F G Z</code> on the first two paths.
+    </figcaption>
+  </figure>
+
+<h3>8.3 From paths back to vertices: A and E</h3>
+
+  <p>
+    A path property becomes a set of vertices by asking about all the
+    paths from a vertex, or about some path:
+  </p>
+  <div class="defn">
+    <span class="lead-in">A and E applied to a path property</span>
+    <div class="f">&#x27E6;A &phi;&#x27E7; = {v | &pi; &#x22A8; &phi; for every infinite path &pi; from v}<br>&#x27E6;E &phi;&#x27E7; = {v | &pi; &#x22A8; &phi; for some infinite path &pi; from v}</div>
+    <p class="e"><b>A</b> and <b>E</b> turn a property of paths into a set of vertices.</p>
+  </div>
+  <p>
+    Every operator of part 1 and of the sections above is one letter with <b>A</b> or
+    <b>E</b> in front of it:
+  </p>
+  <div class="calc">AX Z = A (X Z) &nbsp;&nbsp; AF Z = A (F Z) &nbsp;&nbsp; AG Z = A (G Z) &nbsp;&nbsp; A[Y U Z] = A (Y U Z)<br>EX Z = E (X Z) &nbsp;&nbsp; EF Z = E (F Z) &nbsp;&nbsp; EG Z = E (G Z) &nbsp;&nbsp; E[Y U Z] = E (Y U Z)</div>
+  <p>
+    These are identities between formulas: each CTL operator is an
+    abbreviation. So their sets are equal.
+  </p>
+
+  <p class="key">
+    <span class="lead-in">CTL and LTL</span>
+    In <b>CTL</b>, every X, F, G and U has an A or an E directly in front
+    of it, so every step gives a set of vertices. In <b>LTL</b>, the
+    letters X, F, G and U are combined freely into a path property
+    <code>&phi;</code>, and a single A is put in front of the whole
+    formula: a vertex has the LTL property <code>&phi;</code> when it is in
+    <code>&#x27E6;A &phi;&#x27E7;</code>.
+  </p>
+
+<h4>Initial states</h4>
+
+  <p>
+    Initial states play the same part as in <a href="TemporalLogic.html">part 1</a>, section 3. A graph with
+    initial vertices <code>I</code> has the LTL property
+    <code>&phi;</code> when every infinite path from an initial vertex
+    satisfies <code>&phi;</code>:
+  </p>
+  <div class="calc">I &#x22A8; A &phi; &equiv; I &sube; &#x27E6;A &phi;&#x27E7;</div>
+  <p>
+    So this says: <b>every infinite path that starts in <code>I</code> has
+    the property <code>&phi;</code></b>. In CTL, the check is
+    <code>I &sube; &#x27E6;&phi;&#x27E7;</code> for a CTL formula <code>&phi;</code>,
+    built from A and E operators; in LTL, it is
+    <code>I &sube; &#x27E6;A &phi;&#x27E7;</code>, with the A outside.
+  </p>
+
+<h4>G F: infinitely often</h4>
+
+  <p>
+    For <code>G F Z</code>, the LTL property and a CTL formula agree:
+  </p>
+  <div class="calc">&#x27E6;A (G F Z)&#x27E7; = &#x27E6;AG AF Z&#x27E7;</div>
+  <p>
+    A vertex <code>v</code> is not in <code>&#x27E6;A (G F Z)&#x27E7;</code> exactly when
+    some path from <code>v</code> eventually stays in
+    <code>&not;Z</code> forever: it reaches some vertex
+    <code>w</code> and then follows an infinite path that avoids
+    <code>Z</code>. That says <code>w &notin; &#x27E6;AF Z&#x27E7;</code> for some
+    <code>w</code> reachable from <code>v</code>, which is exactly
+    <code>v &notin; &#x27E6;AG AF Z&#x27E7;</code>.
+  </p>
+
+<h3>8.4 Branching time and linear time</h3>
+
+  <p>
+    For <code>F G Z</code> the two logics differ. LTL is a
+    <b>linear-time</b> logic: it judges one path at a time. CTL is a
+    <b>branching-time</b> logic: from a vertex the paths branch wherever a
+    vertex has more than one edge, and its operators can speak of the
+    branches still open at each step.
+  </p>
+  <p>
+    Take three vertices <code>a</code>, <code>b</code>, <code>c</code>,
+    with edges <code>a &rarr; a</code>, <code>a &rarr; b</code>,
+    <code>b &rarr; c</code> and <code>c &rarr; c</code>, and
+    <code>Z = {a, c}</code>.
+  </p>
+  <ul>
+    <li><b>LTL, A (F G Z)</b>: every infinite path from <code>a</code>
+      either stays at <code>a</code> forever or goes
+      <code>a &rarr; &hellip; &rarr; a &rarr; b &rarr; c &rarr; c &rarr; &hellip;</code>.
+      Either way it ends up staying in <code>Z</code>, so
+      <code>a &isin; &#x27E6;A (F G Z)&#x27E7;</code>.</li>
+    <li><b>CTL, AF AG Z</b>: <code>&#x27E6;AG Z&#x27E7; = {c}</code>, because from
+      <code>a</code> the edge <code>a &rarr; b</code> leaves
+      <code>Z</code>. The path <code>a &rarr; a &rarr; a &rarr; &hellip;</code>
+      never reaches <code>c</code>, so <code>&#x27E6;AF AG Z&#x27E7; = {b, c}</code>, and
+      <code>a</code> is not in it.</li>
+  </ul>
+  <p>
+    The <b>computation tree</b> from a vertex shows every path from it at
+    once: the root is the vertex, and each node has a child for each edge
+    out of its vertex. Every infinite path from the root is a branch of
+    the tree.
+  </p>
+
+  <figure class="fig wideout">
+    <svg id="ct_g" viewBox="0 0 1240 520" role="img"
+         aria-label="The computation tree from a in the graph with edges a to a, a to b, b to c, c to c; one branch stays at a forever and the others leave a for b and then stay at c; each branch eventually stays in Z, but the branch a a a never reaches a node whose whole subtree is in Z"></svg>
+    <div class="ctrls">
+      <button id="ct_ltl" class="primary">LTL: F G Z on each branch</button>
+      <button id="ct_ctl">CTL: AF AG Z at the root</button>
+      <span class="status" id="ct_status"></span>
+    </div>
+    <figcaption>
+      <b>Figure 13. The computation tree from a.</b>
+      The <code>a</code> nodes run down the diagonal: they form the branch
+      that stays at <code>a</code> forever. Each row is a branch that leaves
+      <code>a</code> at a different step, goes to <code>b</code>, and then
+      stays at <code>c</code>. Nodes in
+      <code>Z = {a, c}</code> have a thick green outline.
+      <i>LTL</i> walks the branches one at a time: each one, from some step
+      on, stays in <code>Z</code>. <i>CTL</i> first shades the nodes in
+      <code>&#x27E6;AG Z&#x27E7;</code>, the nodes whose whole subtree is in
+      <code>Z</code>; they are the <code>c</code> nodes. Then it walks the
+      diagonal branch, which never reaches a shaded node. So <code>a</code> is
+      not in <code>&#x27E6;AF AG Z&#x27E7;</code>.
+    </figcaption>
+  </figure>
+
+  <p>
+    At every visit to <code>a</code>, the future still branches: the path
+    could still go to <code>b</code>. <code>AF AG Z</code> asks every path
+    to reach a vertex from which <i>no branch</i> leaves <code>Z</code>.
+    <code>A (F G Z)</code> asks only that each path, on its own, stop
+    leaving <code>Z</code>.
+  </p>
+  <p>
+    This is more than one candidate failing: no CTL formula has the same set
+    as <code>A (F G Z)</code> on every graph. So LTL can state properties
+    that CTL cannot.
+  </p>
+  <p>
+    In the other direction, <code>AG EF Z</code> (from every reachable
+    vertex, some path still reaches <code>Z</code>) speaks of
+    <i>some</i> path in the middle of the formula, which LTL, with its one
+    A outside, cannot. The logic <b>CTL*</b> allows A and E anywhere, and
+    contains both CTL and LTL.
+  </p>
+
+
+<h2>Addendum: proofs</h2>
+
+<h3>Substitution</h3>
+
+  <div class="proof">
+    <span class="lead-in">Proof from the rules</span>
+    <ol class="facts">
+      <li><code>Q &#x21A6; Q</code> (section 6, law 1).</li>
+      <li><code>Q &#x21A6; Q &cup; W</code>, from 1 with a larger set on the right (law 3).</li>
+      <li><code>R &#x21A6; Q &cup; W</code>, from <code>R &#x21A6; W</code> with a larger set on the right.</li>
+      <li><code>Q &cup; R &#x21A6; Q &cup; W</code>, by disjunction of 2 and 3.</li>
+      <li><code>P &#x21A6; Q &cup; W</code>, by transitivity from <code>P &#x21A6; Q &cup; R</code> and 4.</li>
+    </ol>
+  </div>
+
+  <div class="proof">
+    <span class="lead-in">The same proof in sets</span>
+    <p>
+      <code>Q &sube; A<sub>f</sub>F (Q &cup; W)</code> and
+      <code>R &sube; A<sub>f</sub>F W &sube; A<sub>f</sub>F (Q &cup; W)</code>, so
+      <code>Q &cup; R &sube; A<sub>f</sub>F (Q &cup; W)</code>. Then
+    </p>
+    <div class="calc">P &sube; A<sub>f</sub>F (Q &cup; R) &sube; A<sub>f</sub>F A<sub>f</sub>F (Q &cup; W) = A<sub>f</sub>F (Q &cup; W)</div>
+    <p>by monotonicity (fact 2) and idempotence (fact 3).</p>
+  </div>
+
+<h2>Notes</h2>
+
+  <div class="aside">
+    <span class="lead-in">Note: CTL</span>
+    <p>
+      CTL (computation tree logic) is due to Clarke and Emerson. Its
+      formulas are usually written with propositions, such as
+      <code>AG &not;crash</code>, and the meaning of a formula is the set of
+      vertices, or states, at which it holds. These lectures work with those
+      sets directly: a proposition is a set of vertices, and each operator
+      maps sets to sets.
+    </p>
+  </div>
+
+  <div class="aside">
+    <span class="lead-in">Note: fixed points</span>
+    <p>
+      Every operator on these pages is the largest or the smallest set
+      <code>W</code> that satisfies a condition. Model checkers compute
+      them this way: the largest by peeling from above, the smallest by
+      growing from below.
+    </p>
+    <div class="calc">AG Z: largest W with W &sube; Z &cap; AX W<br>EG Z: largest W with W &sube; Z &cap; EX W<br>AF Z: smallest W with Z &cup; AX W &sube; W<br>EF Z: smallest W with Z &cup; EX W &sube; W</div>
+  </div>
+
+
+  <div class="aside">
+    <span class="lead-in">Note: where the logics come from</span>
+    <p>
+      Pnueli introduced temporal logic for reasoning about programs in
+      1977, in its linear-time form. Clarke and Emerson introduced CTL, and
+      with it model checking, in 1981. Emerson and Halpern defined CTL*.
+      Fairness in LTL is itself a path property, such as
+      <code>G F</code> &ldquo;the path takes an edge of color
+      <code>c</code>&rdquo;; in CTL it has to
+      be added to the logic, as <code>A<sub>f</sub>F</code> was in section 2.
+    </p>
+  </div>
+
+
+  <nav class="parts"><a href="TemporalLogic.html">Part 1: safety</a><span class="here">Part 2: progress</span></nav>
+
+</div>
+
+
+<script>
+/* TLG: the example graph shared by figures 1-4, and the code that draws
+   it. Every vertex has at least one outgoing edge. */
+window.TLG=(function(){
+  const NS='http://www.w3.org/2000/svg';
+  const C={ink:'#1a1a2e', muted:'#6f7583', line:'#cfc9bc', orange:'#d13d0e', blue:'#1a5fd0',
+           light:'#dbe7fb', teal:'#00947d', green:'#e3f3ee', red:'#e0301a', pale:'#fde9e2'};
+  const POS={a:[100,230], b:[300,125], c:[300,335], d:[520,125], e:[520,335],
+             f:[740,230], g:[940,125], h:[1140,180], i:[1140,345], j:[920,345]};
+  const V=Object.keys(POS);
+  const EDGES=[['a','b'],['a','c'],['b','d'],['d','b'],['c','e'],['d','f'],['e','f'],
+               ['e','j'],['f','g'],['g','h'],['h','g'],['j','i'],['i','j']];
+  const OUT={}; V.forEach(function(v){ OUT[v]=[]; });
+  EDGES.forEach(function(e){ OUT[e[0]].push(e[1]); });
+  function next(Z){ return new Set(V.filter(function(v){ return OUT[v].every(function(w){ return Z.has(w); }); })); }
+  function N(X){ const s=new Set(); X.forEach(function(v){ OUT[v].forEach(function(w){ s.add(w); }); }); return s; }
+  function R(X){ let s=new Set(X), fr=[...X];
+    while(fr.length){ const nx=[]; fr.forEach(function(v){ OUT[v].forEach(function(w){ if(!s.has(w)){ s.add(w); nx.push(w); } }); }); fr=nx; }
+    return s; }
+  function show(X){ return '{'+[...X].sort().join(', ')+'}'; }
+  function el(t,a,txt){ const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); if(txt!=null) e.textContent=txt; return e; }
+  function clear(n){ while(n.firstChild) n.removeChild(n.firstChild); }
+  /* text; "_f" is drawn as a subscript f, so "A_fF" reads as the fair AF */
+  function text(p,x,y,s,o){ o=o||{};
+    const t=el('text',{x:x, y:y, 'font-family':o.mono?'ui-monospace,Menlo,Consolas,monospace':'-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif',
+      'font-size':o.size||15, 'font-weight':o.w||600, fill:o.fill||C.ink, 'text-anchor':o.anchor||'middle', 'dominant-baseline':'middle'});
+    const parts=String(s).split('_f');
+    parts.forEach(function(seg,i){
+      if(i>0) t.appendChild(el('tspan',{'baseline-shift':'sub', 'font-size':(o.size||15)*0.7}, 'f'));
+      if(seg) t.appendChild(el('tspan',{}, seg));
+    });
+    p.appendChild(t); return t; }
+  function head(p,x,y,ux,uy,col){ const s=6, px=-uy, py=ux;
+    p.appendChild(el('polygon',{points:x+','+y+' '+(x-ux*s*2+px*s)+','+(y-uy*s*2+py*s)+' '+(x-ux*s*2-px*s)+','+(y-uy*s*2-py*s), fill:col})); }
+  const RV=24;
+  /* draw the graph. o.edge(u,v) gives an edge's color (or null for the
+     default), o.fill / o.stroke / o.sw / o.note map vertices to styles,
+     o.click is called with a vertex name. */
+  function draw(svg,o){
+    o=o||{};
+    const g=el('g',{}); svg.appendChild(g);
+    if(!o.noEdges) V.forEach(function(u){ OUT[u].forEach(function(v){
+      const col=(o.edge && o.edge(u,v)) || C.line, w=(o.edge && o.edge(u,v))?2.8:1.6;
+      const [x1,y1]=POS[u], [x2,y2]=POS[v];
+      if(u===v){
+        g.appendChild(el('path',{d:'M '+(x1-11)+' '+(y1-RV+3)+' C '+(x1-34)+' '+(y1-74)+' '+(x1+34)+' '+(y1-74)+' '+(x1+11)+' '+(y1-RV+3),
+          fill:'none', stroke:col, 'stroke-width':w}));
+        head(g, x1+11, y1-RV+2, -0.35, 0.94, col);
+        return;
+      }
+      const dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy), ux=dx/L, uy=dy/L;
+      const back=OUT[v].indexOf(u)>=0 && v!==u, off=back?16:0, px=-uy*off, py=ux*off;
+      const sx=x1+ux*RV+px, sy=y1+uy*RV+py, ex=x2-ux*(RV+2)+px, ey=y2-uy*(RV+2)+py;
+      g.appendChild(el('line',{x1:sx, y1:sy, x2:ex-ux*10, y2:ey-uy*10, stroke:col, 'stroke-width':w}));
+      head(g, ex, ey, ux, uy, col);
+    }); });
+    V.forEach(function(v){
+      const [x,y]=POS[v];
+      const c=el('circle',{cx:x, cy:y, r:RV, fill:(o.fill&&o.fill[v])||'#fff',
+        stroke:(o.stroke&&o.stroke[v])||C.ink, 'stroke-width':(o.sw&&o.sw[v])||1.8,
+        opacity:(o.faded&&o.faded[v])?0.35:1});
+      if(o.dash && o.dash[v]) c.setAttribute('stroke-dasharray','7 5');
+      if(o.click){ c.setAttribute('style','cursor:pointer'); c.addEventListener('click', function(){ o.click(v); }); }
+      g.appendChild(c);
+      text(g, x, y+1, v, {size:17, w:700, fill:(o.label&&o.label[v])||C.ink});
+      if(o.note && o.note[v]!=null) text(g, x+RV+8, y+RV-2, String(o.note[v]), {size:13, w:700, fill:C.blue, anchor:'start'});
+    });
+    if(o.token!=null){ const [x,y]=POS[o.token];
+      g.appendChild(el('circle',{cx:x+20, cy:y-20, r:9, fill:C.ink, stroke:'#fff', 'stroke-width':2.5})); }
+    return g;
+  }
+  function autoplay(pfx,n,gap){
+    const play=document.getElementById(pfx+'play'), step=document.getElementById(pfx+'step'), reset=document.getElementById(pfx+'reset');
+    if(!play||!step||!reset) return;
+    let timer=null, busy=false;
+    function stop(){ if(timer){ clearInterval(timer); timer=null; } }
+    reset.addEventListener('click', function(){ if(!busy) stop(); });
+    play.addEventListener('click', function(){
+      stop(); busy=true; reset.click(); busy=false;
+      let i=1; step.click();
+      timer=setInterval(function(){ if(i>=n){ stop(); return; } step.click(); i++; }, gap);
+    });
+  }
+  /* the CTL operators, as maps from sets of vertices to sets of vertices */
+  function minus(Z){ return new Set(V.filter(function(v){ return !Z.has(v); })); }
+  function EX(Z){ return new Set(V.filter(function(v){ return OUT[v].some(function(w){ return Z.has(w); }); })); }
+  function AG(Z){ return new Set(V.filter(function(v){ return [...R(new Set([v]))].every(function(w){ return Z.has(w); }); })); }
+  function EF(Z){ return new Set(V.filter(function(v){ return [...R(new Set([v]))].some(function(w){ return Z.has(w); }); })); }
+  /* grow from W = Z: add a vertex of Y with all (or some) of its edges into W */
+  function grow(Y, Z, all){
+    const W=new Set(Z), order=[];
+    for(;;){
+      const u=V.find(function(v){ return !W.has(v) && Y.has(v) &&
+        (all? OUT[v].every(function(w){ return W.has(w); }) : OUT[v].some(function(w){ return W.has(w); })); });
+      if(u==null) return {W:W, order:order};
+      W.add(u); order.push(u);
+    }
+  }
+  const ALL=new Set(V);
+  function AF(Z){ return grow(ALL, Z, true).W; }
+  function AU(Y,Z){ return grow(Y, Z, true).W; }
+  function EU(Y,Z){ return grow(Y, Z, false).W; }
+  /* peel from W = Z: remove a vertex with no edge into W */
+  function EG(Z){
+    const W=new Set(Z);
+    for(;;){ const u=[...W].find(function(v){ return !OUT[v].some(function(w){ return W.has(w); }); });
+      if(u==null) return W; W.delete(u); }
+  }
+  /* a shortest path from v to a vertex of target, every vertex before the
+     last in inner, as a list of edges; null if there is none */
+  function pathTo(inner, v, target){
+    if(target.has(v)) return [];
+    if(!inner.has(v)) return null;
+    const prev=new Map([[v,null]]), q=[v];
+    while(q.length){ const u=q.shift();
+      for(const w of OUT[u]){ if(prev.has(w)) continue; prev.set(w,u);
+        if(target.has(w)){ const p=[]; let x=w; while(x!==v){ const y=prev.get(x); p.unshift([y,x]); x=y; } return p; }
+        if(inner.has(w)) q.push(w); } }
+    return null;
+  }
+  /* an infinite path from v inside S, as a lasso {prefix, cycle}; null if none */
+  function stayIn(S, v){
+    const W=EG(S); if(!W.has(v)) return null;
+    const seen=[v]; let at=v;
+    for(;;){ const w=OUT[at].find(function(x){ return W.has(x); }), i=seen.indexOf(w);
+      if(i>=0){ const vs=seen.concat([w]), ed=[]; for(let j=0;j+1<vs.length;j++) ed.push([vs[j],vs[j+1]]);
+        return {prefix:ed.slice(0,i), cycle:ed.slice(i)}; }
+      seen.push(w); at=w; }
+  }
+  function lassoSeq(L, reps){ const s=L.prefix.slice(); for(let r=0;r<reps;r++) L.cycle.forEach(function(e){ s.push(e); }); return s; }
+  /* a random path from v that stops on reaching stop */
+  function randomPath(v, stop, max){ const p=[]; let at=v;
+    for(let i=0;i<max && !stop.has(at);i++){ const o=OUT[at], w=o[Math.floor(Math.random()*o.length)]; p.push([at,w]); at=w; }
+    return p; }
+  return {C:C, V:V, POS:POS, OUT:OUT, N:N, R:R, next:next, show:show, el:el, clear:clear, text:text, draw:draw, autoplay:autoplay,
+          AX:next, EX:EX, AG:AG, EF:EF, AF:AF, EG:EG, AU:AU, EU:EU, grow:grow, minus:minus,
+          pathTo:pathTo, stayIn:stayIn, lassoSeq:lassoSeq, randomPath:randomPath};
+})();
+</script>
+
+<script>
+/* Figure 7 — AF Z: grow W from Z by adding vertices all of whose edges end
+   in W; clicking a start vertex walks a lasso avoiding Z, or a random path */
+(function(){
+  const PFX='af_', $=function(id){return document.getElementById(PFX+id);};
+  const svg=$('g'); if(!svg) return;
+  const G=window.TLG, C=G.C;
+  let Z=new Set(['f','j']), W, added, last, mode='z', start, seq, k, msg, kind, timer=null;
+  function stop(){ if(timer){ clearInterval(timer); timer=null; } }
+  function clearPath(){ stop(); start=null; seq=[]; k=0; msg=''; kind=''; }
+  function restart(){ clearPath(); W=new Set(Z); added=[]; last=null; }
+  function addable(){ return G.V.find(function(v){ return !W.has(v) && G.OUT[v].every(function(w){ return W.has(w); }); }); }
+  function draw(){
+    G.clear(svg);
+    const fill={}, stroke={}, sw={};
+    G.V.forEach(function(v){ if(W.has(v)) fill[v]=C.green; if(Z.has(v)){ stroke[v]=C.teal; sw[v]=6; } });
+    const on={}; let at=start;
+    for(let i=0;i<k && i<seq.length;i++){ on[seq[i].join(',')]=1; at=seq[i][1]; }
+    G.draw(svg, {fill:fill, stroke:stroke, sw:sw, token:start,
+      edge:function(u,v){ return on[u+','+v]? (kind==='no'? C.red : C.blue) : (start==null && last===u? C.teal : null); },
+      click:function(v){ if(mode==='z'){ if(Z.has(v)) Z.delete(v); else Z.add(v); restart(); draw(); } else go(v); }});
+    G.text(svg, 30, 398, 'Z = '+G.show(Z)+'  ·  W = '+G.show(W)+(added.length?'  ·  added: '+added.join(', '):''),
+      {anchor:'start', mono:true, size:15, w:700});
+    const done=addable()==null;
+    if(done) G.text(svg, 30, 424, 'No vertex outside W has all its edges in W:  AF Z = '+G.show(W),
+      {anchor:'start', mono:true, size:15, w:700, fill:C.teal});
+    else if(last) G.text(svg, 30, 424, 'added '+last+': every edge from '+last+' ends in W',
+      {anchor:'start', mono:true, size:15, w:700, fill:C.teal});
+    if(msg) G.text(svg, 30, 450, msg, {anchor:'start', size:15, w:700, fill:kind==='no'?C.red:C.blue});
+    $('status').innerHTML=start!=null? 'from <b>'+start+'</b>' : (done? '<b>AF Z</b> found' : (added.length? 'added <b>'+added.length+'</b>' : 'press Step'));
+  }
+  function go(v){
+    restart(); const g=G.grow(new Set(G.V), Z, true); W=g.W; added=g.order; start=v;
+    if(W.has(v)){
+      seq=G.randomPath(v, Z, 30); kind='yes';
+      msg=Z.has(v)? v+' is in Z: every path visits Z at its first vertex'
+                  : v+' ∈ AF Z: this path reaches Z, and so does every path from '+v+'. Click '+v+' again for another.';
+    } else {
+      seq=G.lassoSeq(G.stayIn(G.minus(Z), v), 3); kind='no';
+      msg=v+' ∉ AF Z: this infinite path never visits Z. It reaches a cycle outside Z and goes round it forever.';
+    }
+    draw();
+    timer=setInterval(function(){ if(k<seq.length){ k++; draw(); } else stop(); }, 550);
+  }
+  $('step').onclick=function(){ if(start!=null) restart(); const u=addable(); if(u!=null){ W.add(u); added.push(u); last=u; } draw(); };
+  $('reset').onclick=function(){ restart(); draw(); };
+  $('mode').onclick=function(){
+    mode=(mode==='z')?'start':'z';
+    $('mode').textContent=(mode==='z')?'Clicks edit Z':'Clicks choose a start vertex';
+    draw();
+  };
+  G.autoplay(PFX, 10, 1000);
+  restart(); draw();
+})();
+</script>
+
+<script>
+/* Figure 9 — the six operators AX, EX, AG, EF, AF, EG, with witnesses and
+   counterexamples, and each set computed again from its dual */
+(function(){
+  const PFX='ex_', $=function(id){return document.getElementById(PFX+id);};
+  const svg=$('g'); if(!svg) return;
+  const G=window.TLG, C=G.C;
+  const OPS={AX:G.AX, EX:G.EX, AG:G.AG, EF:G.EF, AF:G.AF, EG:G.EG};
+  const DUAL={AX:'EX', EX:'AX', AG:'EF', EF:'AG', AF:'EG', EG:'AF'};
+  const SAYS={AX:'every edge ends in Z', EX:'some edge ends in Z', AG:'every path stays in Z',
+              EF:'some path reaches Z', AF:'every infinite path reaches Z', EG:'some infinite path stays in Z'};
+  let op='EF', Z=new Set(['b','d','g','h']), mode='start', start=null, seq=[], k=0, mark=null, msg='', kind='', timer=null;
+  function stop(){ if(timer){ clearInterval(timer); timer=null; } }
+  function clearPath(){ stop(); start=null; seq=[]; k=0; mark=null; msg=''; kind=''; }
+  function draw(){
+    G.clear(svg);
+    const S=OPS[op](Z), fill={}, stroke={}, sw={}, label={};
+    G.V.forEach(function(v){ if(S.has(v)){ fill[v]=C.light; } if(Z.has(v)){ stroke[v]=C.teal; sw[v]=6; } });
+    const on={}; let at=start;
+    for(let i=0;i<k && i<seq.length;i++){ on[seq[i].join(',')]=1; at=seq[i][1]; }
+    const good=(kind==='yes')? C.teal : C.red;
+    G.draw(svg, {fill:fill, stroke:stroke, sw:sw, token:start==null?null:at,
+      edge:function(u,v){ return on[u+','+v]? good : ((mark && mark.has(u))? good : null); },
+      click:function(v){ if(mode==='z'){ if(Z.has(v)) Z.delete(v); else Z.add(v); clearPath(); draw(); } else go(v); }});
+    G.text(svg, 30, 398, 'Z = '+G.show(Z)+'   ·   '+op+' Z = '+G.show(S)+'   ('+SAYS[op]+')',
+      {anchor:'start', mono:true, size:15, w:700, fill:C.blue});
+    const D=OPS[DUAL[op]](G.minus(Z)), back=G.minus(D);
+    G.text(svg, 30, 424, '('+op+' Z) = (¬'+DUAL[op]+' ¬Z) = ¬'+G.show(D)+' = '+G.show(back),
+      {anchor:'start', mono:true, size:15, w:700, fill:C.muted});
+    if(msg) G.text(svg, 30, 450, msg, {anchor:'start', size:15, w:700, fill:good});
+    $('status').innerHTML='clicks '+(mode==='z'?'edit <b>Z</b>':'choose a <b>start</b>');
+  }
+  function reach(v){ return G.R(new Set([v])); }
+  function go(v){
+    clearPath(); start=v;
+    const inS=OPS[op](Z).has(v), notZ=G.minus(Z), IN=v+' ∈ '+op+' Z: ', OUT=v+' ∉ '+op+' Z: ';
+    kind=inS? 'yes' : 'no';
+    if(op==='AX'){
+      if(inS){ mark=new Set([v]); msg=IN+'every edge from '+v+' ends in Z'; }
+      else { const w=G.OUT[v].find(function(x){ return !Z.has(x); }); seq=[[v,w]]; msg=OUT+'the edge '+v+' → '+w+' ends outside Z'; }
+    } else if(op==='EX'){
+      if(inS){ const w=G.OUT[v].find(function(x){ return Z.has(x); }); seq=[[v,w]]; msg=IN+'the edge '+v+' → '+w+' ends in Z'; }
+      else { mark=new Set([v]); msg=OUT+'no edge from '+v+' ends in Z'; }
+    } else if(op==='EF'){
+      if(inS){ seq=G.pathTo(new Set(G.V), v, Z); msg=IN+(seq.length? 'this path reaches Z' : v+' is in Z (a path of length 0)'); }
+      else { mark=reach(v); msg=OUT+'no vertex reachable from '+v+' is in Z: R({'+v+'}) = '+G.show(mark); }
+    } else if(op==='AG'){
+      if(inS){ mark=reach(v); msg=IN+'every vertex reachable from '+v+' is in Z: R({'+v+'}) = '+G.show(mark); }
+      else { seq=G.pathTo(new Set(G.V), v, notZ); const w=seq.length? seq[seq.length-1][1] : v;
+        msg=OUT+(seq.length? 'this path reaches '+w+', which is not in Z' : v+' itself is not in Z'); }
+    } else if(op==='AF'){
+      if(inS){ seq=G.randomPath(v, Z, 30); msg=IN+(seq.length? 'this path reaches Z, and so does every path. Click '+v+' again for another.' : v+' is in Z'); }
+      else { seq=G.lassoSeq(G.stayIn(notZ, v), 3); msg=OUT+'this infinite path never visits Z'; }
+    } else if(op==='EG'){
+      if(inS){ seq=G.lassoSeq(G.stayIn(Z, v), 3); msg=IN+'this infinite path stays in Z forever'; }
+      else { seq=G.randomPath(v, notZ, 30); msg=OUT+(seq.length? 'this path leaves Z, and so does every path. Click '+v+' again for another.' : v+' itself is not in Z'); }
+    }
+    draw();
+    timer=setInterval(function(){ if(k<seq.length){ k++; draw(); } else stop(); }, 550);
+  }
+  Object.keys(OPS).forEach(function(o){
+    $(o).onclick=function(){ op=o; Object.keys(OPS).forEach(function(x){ $(x).className=(x===op)?'primary':''; }); clearPath(); draw(); };
+  });
+  $('mode').onclick=function(){
+    mode=(mode==='start')?'z':'start';
+    $('mode').textContent=(mode==='start')?'Clicks choose a start vertex':'Clicks edit Z';
+    draw();
+  };
+  draw();
+})();
+</script>
+
+<script>
+/* TLC: the colored example graph of section 1, its fair-path analysis,
+   and its drawing. Every vertex has at least one edge of each color. */
+window.TLC=(function(){
+  const G=window.TLG;
+  const COL={R:'#d6301b', B:'#1a5fd0', N:'#9b978d'};   /* N: grey, unfair */
+  const POS={0:[110,280], 1:[330,160], 2:[580,160], 3:[330,410], 4:[580,410],
+             5:[830,440], 6:[1110,340], 7:[830,230]};
+  /* self-loops point away from the other edges */
+  const LOOP={0:-90, 1:-90, 2:-90, 3:180, 6:0, 7:-90};
+  const E=[[0,1,'R'],[0,3,'R'],[0,0,'B'],[1,2,'R'],[1,1,'B'],[2,2,'R'],[2,1,'B'],
+           [3,3,'R'],[3,4,'B'],[4,7,'R'],[4,5,'B'],[5,6,'R'],[5,4,'B'],
+           [6,6,'R'],[6,7,'B'],[7,6,'R'],[7,7,'B'],
+           [1,0,'N'],[2,7,'N']];
+  /* COLORS is C_fair; a fair path needs each infinitely often.
+     Grey edges (N) are unfair: a fair path may take them or not. */
+  const V=[0,1,2,3,4,5,6,7], COLORS=['R','B'];
+  function out(v){ return E.filter(function(e){ return e[0]===v; }); }
+  /* v is NOT in A_fF Z exactly when, in the graph without Z, v can
+     reach a strongly connected set that has an edge of every color inside
+     it: going round and round that set is a fair path that avoids Z. */
+  function reachIn(allowed, v){
+    const seen=new Set([v]), st=[v];
+    while(st.length){ const u=st.pop(); out(u).forEach(function(e){ if(allowed.has(e[1]) && !seen.has(e[1])){ seen.add(e[1]); st.push(e[1]); } }); }
+    return seen;
+  }
+  function fairComponent(Z, v){
+    const allowed=new Set(V.filter(function(x){ return !Z.has(x); }));
+    if(!allowed.has(v)) return null;
+    const fromV=reachIn(allowed, v);
+    for(const u of fromV){
+      const fromU=reachIn(allowed, u);
+      const scc=[...fromU].filter(function(w){ return reachIn(allowed, w).has(u); });
+      const S=new Set(scc);
+      const inside=E.filter(function(e){ return S.has(e[0]) && S.has(e[1]); });
+      if(COLORS.every(function(c){ return inside.some(function(e){ return e[2]===c; }); })) return {u:u, S:S, inside:inside, allowed:allowed};
+    }
+    return null;
+  }
+  function eventually(Z){ return new Set(V.filter(function(v){ return !fairComponent(Z, v); })); }
+  function next(Z){ return new Set(V.filter(function(v){ return out(v).every(function(e){ return Z.has(e[1]); }); })); }
+  function always(Z){ const all=new Set(V); return new Set(V.filter(function(v){ return [...reachIn(all, v)].every(function(w){ return Z.has(w); }); })); }
+  /* a shortest walk inside `allowed`, as a list of edges */
+  function walk(allowed, a, b){
+    if(a===b) return [];
+    const prev=new Map([[a,null]]), q=[a];
+    while(q.length){ const u=q.shift(); for(const e of out(u)){ if(allowed.has(e[1]) && !prev.has(e[1])){ prev.set(e[1], e); q.push(e[1]); } } }
+    const path=[]; let x=b; while(x!==a){ const e=prev.get(x); path.unshift(e); x=e[0]; } return path;
+  }
+  /* the adversary's lasso: a prefix to u, then a cycle through an edge of
+     every color, back to u */
+  function lasso(Z, v){
+    const fc=fairComponent(Z, v); if(!fc) return null;
+    const prefix=walk(fc.allowed, v, fc.u), cycle=[]; let at=fc.u;
+    COLORS.forEach(function(c){
+      const e=fc.inside.filter(function(x){ return x[2]===c; })[0];
+      walk(fc.S, at, e[0]).forEach(function(x){ cycle.push(x); });
+      cycle.push(e); at=e[1];
+    });
+    walk(fc.S, at, fc.u).forEach(function(x){ cycle.push(x); });
+    return {prefix:prefix, cycle:cycle};
+  }
+  /* draw; o.hl maps "u,v,c" to a highlight, o.fill / o.stroke / o.sw style
+     vertices, o.token is the token's vertex, o.click(v) handles clicks */
+  function draw(svg,o){
+    o=o||{};
+    const g=G.el('g',{}); svg.appendChild(g);
+    function headAt(x,y,ux,uy,col,op){ const s=6.5, px=-uy, py=ux;
+      g.appendChild(G.el('polygon',{points:x+','+y+' '+(x-ux*s*2+px*s)+','+(y-uy*s*2+py*s)+' '+(x-ux*s*2-px*s)+','+(y-uy*s*2-py*s), fill:col, opacity:op==null? 1 : op})); }
+    E.forEach(function(e){
+      const [u,v,c]=e, key=u+','+v+','+c, hi=o.hl && o.hl[key];
+      const col=COL[c], w=hi?5:2.4, op=(o.dim && !hi)?0.35:1;
+      const [x1,y1]=POS[u], [x2,y2]=POS[v];
+      if(u===v){
+        const a=(LOOP[u]||-90)*Math.PI/180, r=27;
+        const bx=x1+Math.cos(a)*r, by=y1+Math.sin(a)*r;
+        const nx=Math.cos(a), ny=Math.sin(a), tx=-ny, ty=nx;
+        const p1=[bx+tx*11, by+ty*11], p2=[bx-tx*11, by-ty*11];
+        const c1=[p1[0]+nx*52+tx*26, p1[1]+ny*52+ty*26], c2=[p2[0]+nx*52-tx*26, p2[1]+ny*52-ty*26];
+        g.appendChild(G.el('path',{d:'M '+p1[0]+' '+p1[1]+' C '+c1[0]+' '+c1[1]+' '+c2[0]+' '+c2[1]+' '+p2[0]+' '+p2[1],
+          fill:'none', stroke:col, 'stroke-width':w, opacity:op}));
+        const dx=p2[0]-c2[0], dy=p2[1]-c2[1], L=Math.hypot(dx,dy);
+        headAt(p2[0], p2[1], dx/L, dy/L, col, op);
+        G.text(g, bx+nx*58, by+ny*58, c, {size:13, w:700, fill:col});
+        return;
+      }
+      const dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy), ux=dx/L, uy=dy/L;
+      const back=E.some(function(f){ return f[0]===v && f[1]===u; }), off=back?14:0, px=-uy*off, py=ux*off;
+      const sx=x1+ux*27+px, sy=y1+uy*27+py, ex=x2-ux*29+px, ey=y2-uy*29+py;
+      g.appendChild(G.el('line',{x1:sx, y1:sy, x2:ex-ux*11, y2:ey-uy*11, stroke:col, 'stroke-width':w, opacity:op,
+        'stroke-dasharray':c==='N'? '9 6' : 'none'}));
+      headAt(ex, ey, ux, uy, col, op);
+      const lo=back?1.6:0, nx2=-uy*13, ny2=ux*13;
+      if(c!=='N') G.text(g, (sx+ex)/2+(back?px*lo:nx2), (sy+ey)/2+(back?py*lo:ny2), c, {size:13, w:700, fill:col});
+    });
+    V.forEach(function(v){
+      const [x,y]=POS[v];
+      const cir=G.el('circle',{cx:x, cy:y, r:26, fill:(o.fill&&o.fill[v])||'#fff',
+        stroke:(o.stroke&&o.stroke[v])||'#1a1a2e', 'stroke-width':(o.sw&&o.sw[v])||1.8});
+      if(o.click){ cir.setAttribute('style','cursor:pointer'); cir.addEventListener('click', function(){ o.click(v); }); }
+      g.appendChild(cir);
+      G.text(g, x, y+1, String(v), {size:18, w:700});
+    });
+    if(o.token!=null){
+      const [x,y]=POS[o.token];
+      g.appendChild(G.el('circle',{cx:x+20, cy:y-20, r:10, fill:'#1a1a2e', stroke:'#fff', 'stroke-width':2.5}));
+    }
+    return g;
+  }
+  return {V:V, E:E, COL:COL, out:out, eventually:eventually, next:next, always:always, lasso:lasso, draw:draw};
+})();
+</script>
+
+<script>
+/* Figure 1 — fair and unfair paths, walked by a token */
+(function(){
+  const PFX='fp_', $=function(id){return document.getElementById(PFX+id);};
+  const svg=$('g'); if(!svg) return;
+  const G=window.TLG, T=window.TLC;
+  const RUNS={
+    a:{start:6, Z:[7], prefix:[], cycle:[[6,6,'R']], note:'red only: never reaches 7, and not fair, because blue never appears'},
+    b:{start:6, Z:[7], prefix:[[6,6,'R'],[6,6,'R'],[6,7,'B']], cycle:[[7,6,'R'],[6,7,'B']], note:'fair: blue must come, and blue goes to 7'},
+    c:{start:4, Z:[5], prefix:[[4,7,'R']], cycle:[[7,6,'R'],[6,7,'B']], note:'fair, both colors forever, and it never visits 5'},
+    d:{start:2, Z:[7], prefix:[], cycle:[[2,1,'B'],[1,2,'R']], note:'fair: red and blue forever; the grey edge 2 → 7 is never taken, so 7 is never reached'},
+    e:{start:0, Z:[2,3], prefix:[], cycle:[[0,1,'R'],[1,0,'N'],[0,0,'B']], note:'fair: red and blue forever, and grey forever too; it never visits 2 or 3'}};
+  let run='a', k=0, timer=null, visited=false;
+  function edgeAt(r,i){ return i<r.prefix.length? r.prefix[i] : r.cycle[(i-r.prefix.length)%r.cycle.length]; }
+  function draw(){
+    G.clear(svg);
+    const r=RUNS[run], Z=new Set(r.Z);
+    let at=r.start, nR=0, nB=0, nN=0; const hl={}; visited=Z.has(at);
+    for(let i=0;i<k;i++){ const e=edgeAt(r,i); hl[e.join(',')]=1; if(e[2]==='R') nR++; else if(e[2]==='B') nB++; else nN++; at=e[1]; if(Z.has(at)) visited=true; }
+    const stroke={}, sw={}; Z.forEach(function(z){ stroke[z]='#00947d'; sw[z]=5; });
+    T.draw(svg, {hl:hl, stroke:stroke, sw:sw, token:at, fill:{[r.start]:'#fff4e8'}});
+    G.text(svg, 30, 30, 'start '+r.start+'   ·   Z = {'+r.Z.join(', ')+'}   ·   steps '+k+'   ·   red '+nR+'   ·   blue '+nB+'   ·   grey '+nN,
+      {anchor:'start', size:15, w:700});
+    G.text(svg, 30, 492, r.note+(visited?'   ·   visited Z ✓':''), {anchor:'start', size:15, w:700,
+      fill:visited?'#00947d':(run==='a'?'#d6301b':'#1a1a2e')});
+    $('status').innerHTML='step <b>'+k+'</b>';
+  }
+  function start(which){
+    run=which; k=0; if(timer) clearInterval(timer);
+    ['a','b','c','d','e'].forEach(function(x){ $(x).className=(x===which)?'primary':''; });
+    draw();
+    timer=setInterval(function(){ k++; draw(); if(k>=12){ clearInterval(timer); timer=null; } }, 650);
+  }
+  $('a').onclick=function(){ start('a'); };
+  $('b').onclick=function(){ start('b'); };
+  $('c').onclick=function(){ start('c'); };
+  $('d').onclick=function(){ start('d'); };
+  $('e').onclick=function(){ start('e'); };
+  draw();
+})();
+</script>
+
+<script>
+/* Figure 2 — exploring fair AF Z: the adversary's fair path avoiding
+   Z, or random fair paths that all reach Z */
+(function(){
+  const PFX='ev_', $=function(id){return document.getElementById(PFX+id);};
+  const svg=$('g'); if(!svg) return;
+  const G=window.TLG, T=window.TLC;
+  let Z=new Set([7]), mode='start', start=null, seq=[], k=0, timer=null, msg='', kind='';
+  function stop(){ if(timer){ clearInterval(timer); timer=null; } }
+  /* a random path that is fair in practice: a fair color not used for 3
+     steps is forced; a grey edge, where there is one, is sometimes taken */
+  function randomFair(v){
+    const s=[]; let at=v, since={R:0, B:0};
+    for(let i=0;i<40 && !Z.has(at);i++){
+      const grey=T.out(at).filter(function(e){ return e[2]==='N'; });
+      if(grey.length && Math.random()<0.25){ const e=grey[0]; s.push(e); at=e[1]; since={R:since.R+1, B:since.B+1}; continue; }
+      let c=since.R>=3?'R':(since.B>=3?'B':(Math.random()<0.5?'R':'B'));
+      const opts=T.out(at).filter(function(e){ return e[2]===c; });
+      const e=opts[Math.floor(Math.random()*opts.length)];
+      s.push(e); at=e[1]; since={R:since.R+1, B:since.B+1}; since[c]=0;
+    }
+    return s;
+  }
+  function draw(){
+    G.clear(svg);
+    const ev=T.eventually(Z), fill={}, stroke={}, sw={};
+    T.V.forEach(function(v){ if(ev.has(v)) fill[v]='#dff2ea'; if(Z.has(v)){ stroke[v]='#00947d'; sw[v]=5; } });
+    let at=start; const hl={};
+    for(let i=0;i<k && i<seq.length;i++){ hl[seq[i].join(',')]=1; at=seq[i][1]; }
+    T.draw(svg, {fill:fill, stroke:stroke, sw:sw, hl:hl, token:start==null?null:at,
+      click:function(v){
+        if(mode==='z'){ if(Z.has(v)) Z.delete(v); else Z.add(v); stop(); start=null; seq=[]; k=0; msg=''; draw(); }
+        else go(v);
+      }});
+    G.text(svg, 30, 30, 'Z = {'+[...Z].sort().join(', ')+'}   ·   A_fF Z = {'+[...ev].sort().join(', ')+'}',
+      {anchor:'start', size:16, w:700, fill:'#00947d'});
+    if(msg) G.text(svg, 30, 492, msg, {anchor:'start', size:15, w:700, fill:kind==='no'?'#d6301b':'#00947d'});
+    $('status').innerHTML='clicks '+(mode==='z'?'edit <b>Z</b>':'choose a <b>start</b>');
+  }
+  function go(v){
+    stop(); start=v; k=0;
+    const ev=T.eventually(Z);
+    if(!ev.has(v)){
+      const L=T.lasso(Z, v); seq=L.prefix.slice();
+      for(let r=0;r<4;r++) L.cycle.forEach(function(e){ seq.push(e); });
+      kind='no';
+      msg=v+' is not in A_fF Z: this fair path never visits Z. It goes to a cycle that avoids Z and uses both fair colors, and repeats it forever.';
+    } else {
+      seq=randomFair(v); kind='yes';
+      msg=v+' is in A_fF Z: every fair path from '+v+' reaches Z. Click '+v+' again for another random fair path.';
+    }
+    draw();
+    timer=setInterval(function(){ if(k<seq.length){ k++; draw(); } else stop(); }, 550);
+  }
+  function preset(z){ stop(); Z=new Set(z); start=null; seq=[]; k=0; msg=''; draw(); }
+  $('z7').onclick=function(){ preset([7]); };
+  $('z12').onclick=function(){ preset([1,2]); };
+  $('z17').onclick=function(){ preset([1,2,3,4,5,6,7]); };
+  $('z5').onclick=function(){ preset([5]); };
+  $('z23').onclick=function(){ preset([2,3]); };
+  $('mode').onclick=function(){
+    mode=(mode==='start')?'z':'start';
+    $('mode').textContent=(mode==='start')?'Clicks choose a start vertex':'Clicks edit Z';
+    draw();
+  };
+  draw();
+})();
+</script>
+
+<script>
+/* Figure 5 — AG A_fF {a} differs from A_fF AG {a}; the set is called Y in the text */
+(function(){
+  const PFX='ae_', $=function(id){return document.getElementById(PFX+id);};
+  const svg=$('g'); if(!svg) return;
+  const G=window.TLG, RED='#d6301b', BLUE='#1a5fd0', TEAL='#00947d';
+  const A=[260,200], Bv=[580,200];
+  const PATH=['R','B'];         /* the fair path a ->R b ->B a ... */
+  let k=0;
+  function arrowHead(x,y,ux,uy,col){ const s=7, px=-uy, py=ux;
+    svg.appendChild(G.el('polygon',{points:x+','+y+' '+(x-ux*s*2+px*s)+','+(y-uy*s*2+py*s)+' '+(x-ux*s*2-px*s)+','+(y-uy*s*2-py*s), fill:col})); }
+  function curve(p,q,bend,col,w,label){
+    const mx=(p[0]+q[0])/2, my=(p[1]+q[1])/2+bend;
+    const sx=p[0]+34*Math.sign(q[0]-p[0]), ex=q[0]-34*Math.sign(q[0]-p[0]);
+    const sy=p[1]+bend*0.25, ey=q[1]+bend*0.25;
+    svg.appendChild(G.el('path',{d:'M '+sx+' '+sy+' Q '+mx+' '+my+' '+ex+' '+ey, fill:'none', stroke:col, 'stroke-width':w}));
+    const dx=ex-mx, dy=ey-my, L=Math.hypot(dx,dy); arrowHead(ex, ey, dx/L, dy/L, col);
+    G.text(svg, mx, my+(bend<0?-14:16), label, {size:15, w:700, fill:col});
+  }
+  function loop(p,dir,col,w,label){
+    const x=p[0]+dir*34, y=p[1];
+    svg.appendChild(G.el('path',{d:'M '+x+' '+(y-12)+' C '+(x+dir*70)+' '+(y-60)+' '+(x+dir*70)+' '+(y+60)+' '+x+' '+(y+12),
+      fill:'none', stroke:col, 'stroke-width':w}));
+    arrowHead(x, y+12, -dir*0.82, -0.57, col);
+    G.text(svg, x+dir*78, y, label, {size:15, w:700, fill:col});
+  }
+  function draw(){
+    G.clear(svg);
+    const last=k? PATH[(k-1)%2] : null, at=(k%2===0)?'a':'b';
+    let visits=1; for(let i=1;i<=k;i++) if(i%2===0) visits++;
+    curve(A, Bv, -70, RED, last==='R'?5:2.6, 'R: a → b');
+    curve(Bv, A, 70, BLUE, last==='B'?5:2.6, 'B: b → a');
+    loop(A, -1, BLUE, 2.6, 'B');
+    loop(Bv, 1, RED, 2.6, 'R');
+    [['a',A],['b',Bv]].forEach(function(p){
+      svg.appendChild(G.el('circle',{cx:p[1][0], cy:p[1][1], r:32, fill:p[0]==='a'?'#dff2ea':'#fff',
+        stroke:p[0]==='a'?TEAL:'#1a1a2e', 'stroke-width':p[0]==='a'?5:2}));
+      G.text(svg, p[1][0], p[1][1]+1, p[0], {size:22, w:700});
+    });
+    const T=(at==='a')?A:Bv;
+    svg.appendChild(G.el('circle',{cx:T[0]+24, cy:T[1]-26, r:11, fill:'#1a1a2e', stroke:'#fff', 'stroke-width':2.5}));
+    G.text(svg, 30, 30, 'Y = {a}  ·  steps '+k+'  ·  visits to a: '+visits+'  ·  steps spent staying at a: 0',
+      {anchor:'start', size:15, w:700});
+    G.text(svg, 30, 352, 'AG A_fF Y = {a, b}: the path returns to a forever',
+      {anchor:'start', size:15, w:700, fill:TEAL});
+    G.text(svg, 30, 378, 'A_fF AG Y = ∅: red always leads away from a',
+      {anchor:'start', size:15, w:700, fill:RED});
+    $('status').innerHTML='at <b>'+at+'</b>';
+  }
+  $('step').onclick=function(){ k++; draw(); };
+  $('reset').onclick=function(){ k=0; draw(); };
+  G.autoplay(PFX, 12, 800);
+  draw();
+})();
+</script>
+
+<script>
+/* Figure 6 — composing AX, AG and A_fF on the colored graph */
+(function(){
+  const PFX='cp_', $=function(id){return document.getElementById(PFX+id);};
+  const svg=$('g'); if(!svg) return;
+  const G=window.TLG, T=window.TLC;
+  let X=new Set([7]), ops=[], demo=0;
+  const OPS={'AX':T.next, 'AG':T.always, 'A_fF':T.eventually};
+  const show=function(S){ return '{'+[...S].sort().join(', ')+'}'; };
+  function stages(){
+    const st=[{expr:'Y', set:new Set(X)}];
+    ops.forEach(function(op){ const prev=st[st.length-1]; st.push({expr:op+' '+prev.expr, set:OPS[op](prev.set)}); });
+    return st;
+  }
+  function draw(){
+    G.clear(svg);
+    const st=stages(), cur=st[st.length-1].set, fill={}, stroke={}, sw={};
+    T.V.forEach(function(v){ if(cur.has(v)) fill[v]='#dff2ea'; if(X.has(v)){ stroke[v]='#d13d0e'; sw[v]=5; } });
+    T.draw(svg, {fill:fill, stroke:stroke, sw:sw, click:function(v){
+      if(X.has(v)) X.delete(v); else X.add(v); ops=[]; demo=0; draw(); }});
+    st.forEach(function(s,i){
+      G.text(svg, 30, 470+i*24-(st.length>4?(st.length-4)*24:0), s.expr+' = '+show(s.set),
+        {anchor:'start', mono:true, size:15, w:700, fill:i===st.length-1?'#00947d':'#1a1a2e'});
+    });
+    $('status').innerHTML=ops.length? ('<b>'+st[st.length-1].expr.replace(/_f/g,'<sub>f</sub>')+'</b>') : 'Y = '+show(X);
+  }
+  function apply(op){ if(ops.length<4){ ops.push(op); draw(); } }
+  $('next').onclick=function(){ apply('AX'); };
+  $('always').onclick=function(){ apply('AG'); };
+  $('eventually').onclick=function(){ apply('A_fF'); };
+  $('reset').onclick=function(){ ops=[]; demo=0; draw(); };
+  $('step').onclick=function(){
+    const seq=['A_fF','AG','AX'];
+    if(demo===0){ X=new Set([7]); ops=[]; }
+    if(demo<seq.length){ ops.push(seq[demo]); demo++; }
+    draw();
+  };
+  G.autoplay(PFX, 4, 1300);
+  draw();
+})();
+</script>
+
+<script>
+/* UG: drawing colored graphs, and a fair chooser of colors */
+window.UG=(function(){
+  const NS='http://www.w3.org/2000/svg';
+  const C={ink:'#1a1a2e', muted:'#6f7583', line:'#cfc9bc', orange:'#d13d0e', teal:'#00947d',
+           red:'#d6301b', blue:'#1a5fd0', green:'#2f9e44', purple:'#7b3fa0',
+           pFill:'#fff4e8', pStroke:'#d13d0e', qFill:'#e3f3ee', qStroke:'#00947d', rFill:'#efe7f6', rStroke:'#7b3fa0'};
+  function el(t,a,txt){ const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); if(txt!=null) e.textContent=txt; return e; }
+  function clear(n){ while(n.firstChild) n.removeChild(n.firstChild); }
+  /* text; "_f" is drawn as a subscript f, so "A_fF" reads as the fair AF */
+  function text(p,x,y,s,o){ o=o||{};
+    const t=el('text',{x:x, y:y, 'font-family':o.mono?'ui-monospace,Menlo,Consolas,monospace':'-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif',
+      'font-size':o.size||15, 'font-weight':o.w||600, fill:o.fill||C.ink, 'text-anchor':o.anchor||'middle', 'dominant-baseline':'middle'});
+    if(o.opacity!=null) t.setAttribute('opacity', o.opacity);
+    String(s).split('_f').forEach(function(seg,i){
+      if(i>0) t.appendChild(el('tspan',{'baseline-shift':'sub', 'font-size':(o.size||15)*0.7}, 'f'));
+      if(seg) t.appendChild(el('tspan',{}, seg));
+    });
+    p.appendChild(t); return t; }
+  function headAt(g,x,y,ux,uy,col,op){ const s=6.5, px=-uy, py=ux;
+    g.appendChild(el('polygon',{points:x+','+y+' '+(x-ux*s*2+px*s)+','+(y-uy*s*2+py*s)+' '+(x-ux*s*2-px*s)+','+(y-uy*s*2-py*s), fill:col, opacity:op})); }
+  /* G = {POS, E:[[u,v,color]], COL, loop(u,c) -> angle in degrees}.
+     o.regions, o.hl[key] = 'on' | 'strong' | 'old', o.dim, o.ecol, o.edash,
+     o.fill / o.stroke / o.sw by vertex, o.marks, o.token, o.click(v) */
+  function draw(svg,G,o){
+    o=o||{}; const g=el('g',{}); svg.appendChild(g);
+    (o.regions||[]).forEach(function(r){
+      g.appendChild(el('ellipse',{cx:r.cx, cy:r.cy, rx:r.rx, ry:r.ry, fill:r.fill, stroke:r.stroke, 'stroke-width':2}));
+      text(g, r.lx, r.ly, r.label, {size:26, w:800, fill:r.stroke});
+    });
+    G.E.forEach(function(e){
+      const u=e[0], v=e[1], c=e[2], key=u+','+v+','+c, st=o.hl? o.hl[key] : null;
+      const col=(o.ecol && o.ecol[key]) || G.COL[c];
+      let w=2.3, op=(o.dim && !st)? 0.3 : 1;
+      if(st==='on') w=5; else if(st==='strong') w=7.5; else if(st==='old'){ w=4; op=0.4; }
+      const dash=(o.edash && o.edash[key])? '10 7' : 'none';
+      const P1=G.POS[u], P2=G.POS[v];
+      if(u===v){
+        const a=G.loop(u,c)*Math.PI/180, r=27, bx=P1[0]+Math.cos(a)*r, by=P1[1]+Math.sin(a)*r;
+        const nx=Math.cos(a), ny=Math.sin(a), tx=-ny, ty=nx;
+        const p1=[bx+tx*10, by+ty*10], p2=[bx-tx*10, by-ty*10];
+        const c1=[p1[0]+nx*48+tx*22, p1[1]+ny*48+ty*22], c2=[p2[0]+nx*48-tx*22, p2[1]+ny*48-ty*22];
+        g.appendChild(el('path',{d:'M '+p1[0]+' '+p1[1]+' C '+c1[0]+' '+c1[1]+' '+c2[0]+' '+c2[1]+' '+p2[0]+' '+p2[1],
+          fill:'none', stroke:col, 'stroke-width':w, opacity:op, 'stroke-dasharray':dash}));
+        const dx=p2[0]-c2[0], dy=p2[1]-c2[1], L=Math.hypot(dx,dy);
+        headAt(g, p2[0], p2[1], dx/L, dy/L, col, op);
+        text(g, bx+nx*56, by+ny*56, c, {size:13, w:700, fill:col, opacity:op});
+        return;
+      }
+      const dx=P2[0]-P1[0], dy=P2[1]-P1[1], L=Math.hypot(dx,dy), ux=dx/L, uy=dy/L;
+      const back=G.E.some(function(f){ return f[0]===v && f[1]===u; }), off=back?13:0, px=-uy*off, py=ux*off;
+      const sx=P1[0]+ux*27+px, sy=P1[1]+uy*27+py, ex=P2[0]-ux*29+px, ey=P2[1]-uy*29+py;
+      g.appendChild(el('line',{x1:sx, y1:sy, x2:ex-ux*11, y2:ey-uy*11, stroke:col, 'stroke-width':w, opacity:op, 'stroke-dasharray':dash}));
+      headAt(g, ex, ey, ux, uy, col, op);
+      const lx=(sx+ex)/2+(back? px*1.1 : -uy*14), ly=(sy+ey)/2+(back? py*1.1 : ux*14);
+      text(g, lx, ly, c, {size:13, w:700, fill:col, opacity:op});
+    });
+    Object.keys(G.POS).forEach(function(v){
+      const x=G.POS[v][0], y=G.POS[v][1];
+      const cir=el('circle',{cx:x, cy:y, r:26, fill:(o.fill&&o.fill[v])||'#fff',
+        stroke:(o.stroke&&o.stroke[v])||C.ink, 'stroke-width':(o.sw&&o.sw[v])||1.8});
+      if(o.click){ cir.setAttribute('style','cursor:pointer'); cir.addEventListener('click', function(){ o.click(v); }); }
+      g.appendChild(cir);
+      text(g, x, y+1, String(v), {size:18, w:700});
+      if(o.marks && o.marks[v]) text(g, x-34, y-30, o.marks[v], {size:18, w:800, fill:C.purple, mono:true});
+    });
+    if(o.token!=null){ const x=G.POS[o.token][0], y=G.POS[o.token][1];
+      g.appendChild(el('circle',{cx:x+20, cy:y-21, r:10, fill:C.ink, stroke:'#fff', 'stroke-width':2.5})); }
+    return g;
+  }
+  function out(G,u,c){ const e=G.E.find(function(x){ return x[0]===u && x[2]===c; }); return e; }
+  /* chooses a color each step; a color unused for K steps is forced */
+  function fairPicker(colors,K){
+    const since={}; colors.forEach(function(c){ since[c]=0; });
+    return {since:since, pick:function(pref){
+      const over=colors.filter(function(c){ return since[c]>=K; });
+      const c=over.length? over[0] : (pref? pref() : colors[Math.floor(Math.random()*colors.length)]);
+      colors.forEach(function(x){ since[x]++; }); since[c]=0; return c; }};
+  }
+  /* Play / Step / Reset; step() returns false when there is nothing more to do */
+  function player(pfx, step, reset, gap){
+    const $=function(id){ return document.getElementById(pfx+id); };
+    let timer=null;
+    function stop(){ if(timer){ clearInterval(timer); timer=null; } }
+    $('play').addEventListener('click', function(){ stop(); reset(); timer=setInterval(function(){ if(!step()) stop(); }, gap); });
+    $('step').addEventListener('click', function(){ stop(); step(); });
+    $('reset').addEventListener('click', function(){ stop(); reset(); });
+    return {stop:stop};
+  }
+  return {C:C, el:el, clear:clear, text:text, draw:draw, out:out, fairPicker:fairPicker, player:player};
+})();
+
+/* Figure 7 — the basis rule */
+(function(){
+  const PFX='ba_', $=function(id){ return document.getElementById(PFX+id); };
+  const svg=$('g'); if(!svg) return;
+  const U=window.UG, C=U.C;
+  const POS={a:[380,260], b:[170,150], c:[170,370], d:[680,140], e:[680,380], f:[960,140], g:[960,380]};
+  const LOOPS={'e,R':90, 'f,B':-90, 'g,B':90};
+  const BASE=[['a','b','R'],['b','c','R'],['c','a','R'],['a','d','B'],['b','d','B'],['c','e','B'],
+              ['d','f','R'],['d','e','B'],['e','e','R'],['e','g','B'],['f','g','R'],['f','f','B'],['g','f','R'],['g','g','B']];
+  const P=new Set(['a','b','c']), Q=new Set(['d','e']);
+  const REGIONS=[{cx:265, cy:260, rx:175, ry:175, fill:C.pFill, stroke:C.pStroke, label:'P', lx:250, ly:262},
+                 {cx:680, cy:260, rx:80, ry:175, fill:C.qFill, stroke:C.qStroke, label:'Q', lx:735, ly:262}];
+  let mode='fair', start='a', path=[], at='a', exitAt=-1, picker=null;
+  function graph(){ return {POS:POS, COL:{R:C.red, B:C.blue}, loop:function(u,c){ return LOOPS[u+','+c]||-90; },
+    E:BASE.map(function(e){ return (mode==='broken' && e[0]==='a' && e[2]==='B')? ['a','f','B'] : e; })}; }
+  function cond1(G){ return G.E.every(function(e){ return !P.has(e[0]) || P.has(e[1]) || Q.has(e[1]); }); }
+  function reset(){ path=[]; at=start; exitAt=-1; picker=U.fairPicker(['R','B'],3); draw(); }
+  function step(){
+    const G=graph();
+    const limit=(mode==='red')? 9 : (exitAt>=0? exitAt+(mode==='broken'? 7 : 3) : 40);
+    if(path.length>=limit) return false;
+    let c;
+    if(mode==='red') c='R';
+    else if(mode==='broken') c=(exitAt<0)? (at==='a'? 'B' : 'R') : ['R','R','B'][(path.length-exitAt-1)%3];
+    else c=picker.pick(P.has(at)? function(){ return Math.random()<0.65? 'R' : 'B'; } : null);
+    const e=U.out(G, at, c);
+    path.push(e);
+    if(exitAt<0 && P.has(e[0]) && !P.has(e[1])) exitAt=path.length-1;
+    at=e[1]; draw(); return true;
+  }
+  function draw(){
+    U.clear(svg);
+    const G=graph(), hl={}, ecol={}, edash={};
+    path.forEach(function(e,i){ hl[e.join(',')]=(i===exitAt)? 'strong' : (hl[e.join(',')]||'on'); });
+    if(mode==='broken'){ ecol['a,f,B']=C.orange; edash['a,f,B']=1; }
+    U.draw(svg, G, {regions:REGIONS, hl:hl, dim:path.length>0, ecol:ecol, edash:edash, token:at,
+      stroke:{[start]:C.ink}, sw:{[start]:3.5},
+      click:function(v){ if(P.has(v)){ start=v; pl.stop(); reset(); } }});
+    const nR=path.filter(function(e){ return e[2]==='R'; }).length, nB=path.length-nR;
+    U.text(svg, 30, 28, 'start '+start+'   ·   steps '+path.length+'   ·   red '+nR+'   ·   blue '+nB, {anchor:'start', size:15, w:700});
+    const ok=cond1(G);
+    U.text(svg, 1210, 28, 'P ▷ P ∪ Q: '+(ok? 'yes' : 'no (a → f)')+'   ·   P ↦ ¬P: yes', {anchor:'end', size:14, w:700, fill:ok? C.teal : C.orange});
+    let msg='', col=C.ink;
+    if(!path.length){
+      msg=(mode==='fair')? 'Press Play: a random fair path from '+start+'. Each color is taken at least once in every 4 steps.'
+        : (mode==='red')? 'Press Play: red forever from '+start+'.'
+        : 'a’s blue edge now goes to f, outside P ∪ Q. Press Play.';
+    } else if(mode==='red'){
+      msg='Red forever stays in P, but blue never appears. Not a fair path, so it does not count.'; col=C.red;
+    } else if(mode==='broken'){
+      if(exitAt<0) msg='The path goes to a, then takes a’s blue edge to f.';
+      else { msg='A fair path that never reaches Q: from f, red and blue for ever inside {f, g}. So P ⊆ A_fF Q fails.'; col=C.orange; }
+    } else if(exitAt<0){
+      msg='In P at '+at+': red stays in P, blue leaves it. A fair path must take blue.';
+    } else {
+      const e=path[exitAt];
+      msg='Left P at step '+(exitAt+1)+': '+e[0]+' → '+e[1]+'. '+e[1]+' ∉ P, and every edge from P ends in P ∪ Q, so '+e[1]+' ∈ Q.'; col=C.teal;
+    }
+    U.text(svg, 30, 492, msg, {anchor:'start', size:15, w:700, fill:col});
+    $('status').innerHTML='step <b>'+path.length+'</b>';
+  }
+  function setMode(m){ mode=m; ['fair','red','broken'].forEach(function(x){ $(x).className=(x===m)? 'on' : ''; }); pl.stop(); reset(); }
+  const pl=U.player(PFX, step, reset, 800);
+  $('fair').addEventListener('click', function(){ setMode('fair'); });
+  $('red').addEventListener('click', function(){ setMode('red'); });
+  $('broken').addEventListener('click', function(){ setMode('broken'); });
+  reset();
+})();
+
+/* Figure 8 — transitivity */
+(function(){
+  const PFX='tr_', $=function(id){ return document.getElementById(PFX+id); };
+  const svg=$('g'); if(!svg) return;
+  const U=window.UG, C=U.C;
+  const G={POS:{a:[170,160], b:[170,380], c:[560,160], d:[560,380], e:[900,270], f:[1130,270]},
+    COL:{R:C.red, B:C.blue}, loop:function(){ return -90; },
+    E:[['a','b','R'],['b','a','R'],['a','c','B'],['b','d','B'],['c','d','B'],['d','c','B'],
+       ['c','e','R'],['d','e','R'],['e','f','R'],['e','e','B'],['f','e','R'],['f','f','B']]};
+  const P=new Set(['a','b']), Q=new Set(['c','d']), R=new Set(['e']);
+  const REGIONS=[{cx:170, cy:270, rx:95, ry:170, fill:C.pFill, stroke:C.pStroke, label:'P', lx:110, ly:272},
+                 {cx:560, cy:270, rx:95, ry:170, fill:C.qFill, stroke:C.qStroke, label:'Q', lx:620, ly:272},
+                 {cx:900, cy:280, rx:80, ry:90, fill:C.rFill, stroke:C.rStroke, label:'R', lx:900, ly:338}];
+  let start='a', path=[], at='a', w=-1, r=-1, picker=null;
+  /* w: index in the vertex sequence of the first vertex in Q; r: of the first in R */
+  function reset(){ path=[]; at=start; w=-1; r=-1; picker=U.fairPicker(['R','B'],3); draw(); }
+  function step(){
+    if(path.length>=(r>=0? r+5 : 40)) return false;
+    const stay=P.has(at)? 'R' : (Q.has(at)? 'B' : null);
+    const c=picker.pick(stay? function(){ return Math.random()<0.6? stay : (stay==='R'? 'B' : 'R'); } : null);
+    const e=U.out(G, at, c); path.push(e); at=e[1];
+    if(w<0 && Q.has(at)) w=path.length;
+    if(w>=0 && r<0 && R.has(at)) r=path.length;
+    draw(); return true;
+  }
+  function vertexAt(i){ return i===0? start : path[i-1][1]; }
+  function draw(){
+    U.clear(svg);
+    const hl={};
+    path.forEach(function(e,i){ const k=e.join(','); hl[k]=(w>=0 && i>=w)? 'on' : (hl[k]==='on'? 'on' : 'old'); });
+    const marks={}; if(w>=0) marks[vertexAt(w)]='w';
+    U.draw(svg, G, {regions:REGIONS, hl:hl, dim:path.length>0, token:at, marks:marks,
+      stroke:{[start]:C.ink}, sw:{[start]:3.5},
+      click:function(v){ if(P.has(v)){ start=v; pl.stop(); reset(); } }});
+    let head='start '+start+'   ·   steps '+path.length;
+    if(w>=0){ const suf=path.slice(w), nR=suf.filter(function(e){ return e[2]==='R'; }).length;
+      head+='   ·   the path from w: red '+nR+', blue '+(suf.length-nR); }
+    U.text(svg, 30, 28, head, {anchor:'start', size:15, w:700});
+    let msg='', col=C.ink;
+    if(!path.length) msg='Press Play: a random fair path from '+start+'.';
+    else if(w<0) msg='In P: red stays in P, blue goes to Q. Every fair path from P reaches Q.';
+    else if(r<0) msg='Reached w = '+vertexAt(w)+' ∈ Q. The rest of the path (bold) is a fair path from w, and w ∈ Q ⊆ A_fF R.';
+    else { msg='Reached '+vertexAt(r)+' ∈ R. From P to w ∈ Q, and from w to R: '+start+' ∈ A_fF R.'; col=C.teal; }
+    U.text(svg, 30, 492, msg, {anchor:'start', size:15, w:700, fill:col});
+    $('status').innerHTML='step <b>'+path.length+'</b>';
+  }
+  const pl=U.player(PFX, step, reset, 800);
+  reset();
+})();
+
+/* Figures 3 and 4 — a proof rule for P leads-to Q: one fair color leaves P */
+function ltFigure(PFX, KEYS){
+  const $=function(id){ return document.getElementById(PFX+id); };
+  const svg=$('g'); if(!svg) return;
+  const U=window.UG, C=U.C, T=window.TLC;
+  const SYN={POS:{p:[230,150], q:[230,370], r:[470,260], s:[860,150], t:[860,370]},
+    COL:{R:C.red, B:C.blue, G:C.green},
+    loop:function(u,c){ return {'s,B':-90, 's,G':0, 't,B':90, 't,G':0}[u+','+c]; },
+    E:[['p','q','B'],['q','r','B'],['r','p','B'],['p','r','G'],['r','q','G'],['q','p','G'],
+       ['p','s','R'],['q','t','R'],['r','s','R'],['s','t','R'],['t','s','R'],
+       ['s','s','B'],['s','s','G'],['t','t','B'],['t','t','G']]};
+  const MODES={syn:{P:['p','q','r'], c:'R', start:'p', fair:['R','B','G']},
+               '3':{P:[3], Q:[4], c:'B', start:3, fair:['R','B']},
+               '45':{P:[4,5], Q:[6,7], c:'R', start:4, fair:['R','B']},
+               '6':{P:[6], Q:[7], c:'B', start:6, fair:['R','B']}};
+  const NAME={R:'red', B:'blue', G:'green'};
+  let mode=KEYS[0], path=[], at=null, exitAt=-1, picker=null;
+  function M(){ return MODES[mode]; }
+  function edges(){ return mode==='syn'? SYN.E : T.E; }
+  function inP(v){ return M().P.indexOf(v)>=0; }
+  function reset(){ path=[]; at=M().start; exitAt=-1; picker=U.fairPicker(M().fair, M().fair.length); draw(); }
+  function step(){
+    if(path.length>=(exitAt>=0? exitAt+1 : 40)) return false;
+    const m=M(), stay=m.fair.filter(function(c){ return c!==m.c; });
+    const c=picker.pick(inP(at)? function(){ return Math.random()<0.75? stay[Math.floor(Math.random()*stay.length)] : m.c; } : null);
+    const opts=edges().filter(function(e){ return e[0]===at && e[2]===c; });
+    const e=opts[Math.floor(Math.random()*opts.length)];
+    path.push(e);
+    if(exitAt<0 && inP(e[0]) && !inP(e[1])) exitAt=path.length-1;
+    at=e[1]; draw(); return true;
+  }
+  function show(P){ return '{'+P.join(', ')+'}'; }
+  function draw(){
+    U.clear(svg);
+    const m=M(), hl={};
+    edges().forEach(function(e){ if(e[2]===m.c && inP(e[0])) hl[e.join(',')]=(mode==='syn')? 'on' : 1; });
+    path.forEach(function(e){ hl[e.join(',')]=(mode==='syn')? 'strong' : 1; });
+    if(mode==='syn'){
+      U.draw(svg, SYN, {regions:[{cx:330, cy:260, rx:190, ry:175, fill:C.pFill, stroke:C.pStroke, label:'P', lx:320, ly:262}],
+        hl:hl, dim:path.length>0, token:at, stroke:{[m.start]:C.ink}, sw:{[m.start]:3.5}});
+    } else {
+      const fill={}, stroke={}, sw={};
+      m.P.forEach(function(v){ fill[v]=C.pFill; stroke[v]=C.pStroke; sw[v]=4; });
+      (m.Q||[]).forEach(function(v){ stroke[v]=C.teal; sw[v]=6; });
+      T.draw(svg, {hl:hl, dim:true, fill:fill, stroke:stroke, sw:sw, token:at});
+    }
+    const cnt={}; m.fair.forEach(function(c){ cnt[c]=0; }); path.forEach(function(e){ if(cnt[e[2]]!=null) cnt[e[2]]++; });
+    U.text(svg, 30, 28, 'P = '+show(m.P)+'   ·   every '+NAME[m.c]+' edge from P leaves P   ·   steps '+path.length+'   ·   '+
+      m.fair.map(function(c){ return NAME[c]+' '+cnt[c]; }).join(', '), {anchor:'start', size:15, w:700});
+    let msg='', col=C.ink;
+    if(!path.length) msg=(mode==='syn')? 'Blue and green edges stay in P; every red edge from P leaves P. Press Play: a random fair path from p.'
+      : 'Every '+NAME[m.c]+' edge from P leaves P; the other edges from P stay in P. Press Play.';
+    else if(exitAt<0) msg='In P at '+at+'. A fair path must take '+NAME[m.c]+' at some step, and a '+NAME[m.c]+' edge from P leaves P.';
+    else { const e=path[exitAt]; msg='Left P at step '+(exitAt+1)+' on a '+NAME[e[2]]+' edge, '+e[0]+' → '+e[1]+'. '+(m.Q? e[1]+' ∈ Q = '+show(m.Q)+', so '+show(m.P)+' ↦ '+show(m.Q)+'.' : 'So P ↦ ¬P.'); col=C.teal; }
+    U.text(svg, 30, 500, msg, {anchor:'start', size:15, w:700, fill:col});
+    $('status').innerHTML='step <b>'+path.length+'</b>';
+  }
+  function setMode(k){ mode=k; KEYS.forEach(function(x){ if($(x)) $(x).className=(x===k)? 'on' : ''; }); pl.stop(); reset(); }
+  const pl=U.player(PFX, step, reset, 800);
+  KEYS.forEach(function(k){ if($(k)) $(k).addEventListener('click', function(){ setMode(k); }); });
+  reset();
+}
+ltFigure('lt_', ['syn']);
+ltFigure('lf_', ['3', '45', '6']);
+
+/* Figure 9 — induction on a measure, on the colored graph of Figure 2 */
+(function(){
+  const PFX='in_', $=function(id){ return document.getElementById(PFX+id); };
+  const svg=$('g'); if(!svg) return;
+  const U=window.UG, C=U.C, T=window.TLC;
+  const POS={3:[330,410], 4:[580,410], 5:[830,440], 6:[1110,340], 7:[830,230]};
+  const LEVEL={7:0, 6:1, 4:2, 5:2, 3:3};
+  const OFF={3:[0,48], 4:[0,48], 5:[0,48], 6:[0,50], 7:[-74,2]};
+  const STEPS=[
+    {P:[7], Q:[7], hl:[], line:'Level 0:  {7} ↦ {7}, because Q ⊆ A_fF Q.'},
+    {P:[6], Q:[7], hl:['6,7,B'], line:'Level 1:  {6} ↦ {7} by ensures: {6} ▷ {6, 7}, and blue takes 6 to 7.'},
+    {P:[4,5], Q:[6,7], hl:['4,7,R','5,6,R'], line:'Level 2:  {4, 5} ↦ {6, 7} by ensures: {4, 5} ▷ {4, 5, 6, 7}, and red takes {4, 5} into {6, 7}.'},
+    {P:[6,7], Q:[7], hl:[], line:'Disjunction of levels 0 and 1:  {6, 7} ↦ {7}.'},
+    {P:[4,5], Q:[7], hl:[], line:'Transitivity:  {4, 5} ↦ {6, 7} ↦ {7}, so {4, 5} ↦ {7}.'},
+    {P:[3], Q:[4,5,6,7], hl:['3,4,B'], line:'Level 3:  {3} ↦ {4} by ensures (blue), so {3} ↦ {4, 5, 6, 7}  (a larger right side).'},
+    {P:[4,5,6,7], Q:[7], hl:[], line:'Disjunction of levels 0, 1 and 2:  {4, 5, 6, 7} ↦ {7}.'},
+    {P:[3], Q:[7], hl:[], line:'Transitivity:  {3} ↦ {4, 5, 6, 7} ↦ {7}, so {3} ↦ {7}.'},
+    {P:[3,4,5,6,7], Q:[7], hl:[], line:'Disjunction of all levels:  {3, 4, 5, 6, 7} ↦ {7}. This is all of A_fF {7}.'}];
+  let k=-1;
+  function reset(){ k=-1; draw(); }
+  function step(){ if(k>=STEPS.length-1) return false; k++; draw(); return true; }
+  function draw(){
+    U.clear(svg);
+    const cur=k>=0? STEPS[k] : null, fill={}, stroke={}, sw={}, hl={};
+    if(cur){
+      cur.P.forEach(function(v){ fill[v]=C.pFill; });
+      cur.Q.forEach(function(v){ stroke[v]=C.teal; sw[v]=6; });
+      cur.hl.forEach(function(e){ hl[e]=1; });
+    }
+    T.draw(svg, {hl:hl, dim:!!(cur && cur.hl.length), fill:fill, stroke:stroke, sw:sw});
+    Object.keys(LEVEL).forEach(function(v){
+      const x=POS[v][0]+OFF[v][0], y=POS[v][1]+OFF[v][1];
+      U.text(svg, x, y, 'level '+LEVEL[v], {size:13, w:800, fill:C.purple});
+    });
+    U.text(svg, 30, 28, 'Q = {7}   ·   levels: {6} = 1, {4, 5} = 2, {3} = 3   ·   step '+(k+1)+' of '+STEPS.length, {anchor:'start', size:15, w:700});
+    U.text(svg, 30, 530, k<0? 'Press Play or Step.' : 'The proof so far:', {anchor:'start', size:14, w:700, fill:C.muted});
+    for(let i=0;i<=k;i++){
+      U.text(svg, 30, 556+i*19, (i+1)+'.  '+STEPS[i].line, {anchor:'start', size:13.5, w:i===k? 700 : 500, fill:i===k? C.ink : C.muted});
+    }
+    $('status').innerHTML='step <b>'+(k+1)+'</b>';
+  }
+  U.player(PFX, step, reset, 1600);
+  reset();
+})();
+</script>
+
+<script>
+/* Figure 3 — X, F, G, G F and F G on one path: a tape of positions, scanned
+   by a cursor until the formula is decided */
+(function(){
+  const PFX='pt_', $=function(id){return document.getElementById(PFX+id);};
+  const svg=$('g'); if(!svg) return;
+  const G=window.TLG, C=G.C;
+  const PRESETS={p1:{path:['a','b','d'], loop:1}, p2:{path:['a','b','d','f','g','h'], loop:4},
+                 p3:{path:['a','c','e','j','i'], loop:3}, p4:{path:['g','h'], loop:0}};
+  const FORMS=['X','F','G','GF','FG'], NAME={X:'X Z', F:'F Z', G:'G Z', GF:'G F Z', FG:'F G Z'};
+  const N=18, BX=30, BW=52, STEP=62, TY=440;
+  let Z=new Set(['d','g','h']), path=['a','b','d'], loop=1, form='F', mode='z',
+      scan=[], c=0, ok=null, msg='', note='', timer=null;
+  function stop(){ if(timer){ clearInterval(timer); timer=null; } }
+  function done(){ return loop!=null; }
+  function pre(){ return path.slice(0, loop); }
+  function cyc(){ return path.slice(loop); }
+  function at(i){ const p=pre(), q=cyc(); return i<p.length? p[i] : q[(i-p.length)%q.length]; }
+  /* the positions the cursor visits, and the verdict */
+  function plan(){
+    const n=loop, m=path.length-loop, inZ=function(i){ return Z.has(at(i)); };
+    const s=[]; let r=null, t='';
+    if(form==='X'){ s.push(1); r=inZ(1);
+      t=r? 'v1 = '+at(1)+' is in Z, so X Z holds' : 'v1 = '+at(1)+' is not in Z, so X Z fails'; }
+    else if(form==='F' || form==='G'){
+      const want=(form==='F');
+      for(let i=0;i<n+m;i++){ s.push(i); if(inZ(i)===want){ r=want; break; } }
+      if(r===null){ r=!want;
+        t=want? 'no vertex of the prefix or the cycle is in Z, and later positions repeat the cycle: F Z fails'
+              : 'every vertex of the prefix and the cycle is in Z, and later positions repeat the cycle: G Z holds'; }
+      else { const i=s[s.length-1];
+        t=want? 'position '+i+': '+at(i)+' ∈ Z, so F Z holds' : 'position '+i+': '+at(i)+' ∉ Z, so G Z fails'; }
+    } else {
+      const want=(form==='GF');
+      for(let i=n;i<n+m;i++){ s.push(i); if(inZ(i)===want){ r=want; break; } }
+      if(r===null){ r=!want;
+        t=want? 'no vertex of the cycle is in Z: after position '+(n+m-1)+' the path never visits Z again, so G F Z fails'
+              : 'every vertex of the cycle is in Z: from position '+n+' on, the path stays in Z, so F G Z holds'; }
+      else { const i=s[s.length-1];
+        t=want? at(i)+' is on the cycle and in Z: the path visits Z in every round of the cycle, so G F Z holds'
+              : at(i)+' is on the cycle and not in Z: the path leaves Z in every round of the cycle, so F G Z fails'; }
+    }
+    return {s:s, ok:r, msg:t};
+  }
+  function run(){
+    stop(); c=0; ok=null; msg=''; scan=[];
+    if(!done()){ draw(); return; }
+    const P=plan(); scan=P.s; draw();
+    timer=setInterval(function(){
+      if(c<scan.length){ c++; if(c===scan.length){ ok=P.ok; msg=P.msg; } draw(); } else stop();
+    }, 650);
+  }
+  function draw(){
+    G.clear(svg);
+    const stroke={}, sw={}, onPath={};
+    G.V.forEach(function(v){ if(Z.has(v)){ stroke[v]=C.teal; sw[v]=6; } });
+    for(let i=0;i+1<path.length;i++) onPath[path[i]+','+path[i+1]]=1;
+    if(done()) onPath[path[path.length-1]+','+path[loop]]=1;
+    const cur=(c>0)? scan[c-1] : null;
+    G.draw(svg, {stroke:stroke, sw:sw, fill:path.length? {[path[0]]:'#fff4e8'} : {},
+      token:cur!=null? at(cur) : null,
+      edge:function(u,v){ return onPath[u+','+v]? C.blue : null; },
+      click:function(v){
+        if(mode==='z'){ if(Z.has(v)) Z.delete(v); else Z.add(v); run(); return; }
+        if(done() || !path.length){ path=[v]; loop=null; note='click the next vertex'; stop(); scan=[]; c=0; msg=''; draw(); return; }
+        const last=path[path.length-1];
+        if(G.OUT[last].indexOf(v)<0){ note='there is no edge '+last+' → '+v; draw(); return; }
+        if(path.indexOf(v)>=0){ loop=path.indexOf(v); note=''; run(); return; }
+        path.push(v); note='click the next vertex, or one already on the path to close the cycle'; draw();
+      }});
+    /* the tape */
+    const len=done()? N : path.length;
+    for(let i=0;i<len;i++){
+      const v=done()? at(i) : path[i], x=BX+i*STEP, inZ=Z.has(v);
+      const scanned=scan.slice(0,c).indexOf(i)>=0, isCur=(i===cur);
+      const later=done() && i>=path.length;
+      svg.appendChild(G.el('rect',{x:x, y:TY, width:BW, height:BW, rx:7,
+        fill:inZ? C.green : '#fff', stroke:isCur? C.ink : (scanned? C.blue : (inZ? C.teal : C.line)),
+        'stroke-width':isCur? 4 : (scanned? 3 : 1.6), opacity:later? 0.55 : 1}));
+      G.text(svg, x+BW/2, TY+BW/2+1, v, {size:20, w:700, fill:inZ? C.ink : C.muted});
+      G.text(svg, x+BW/2, TY-14, String(i), {size:12, w:600, fill:C.muted});
+    }
+    if(done()){
+      G.text(svg, BX+N*STEP-2, TY+BW/2, '…', {size:22, w:700, anchor:'start', fill:C.muted});
+      const a=BX+loop*STEP, b=BX+(path.length-1)*STEP+BW;
+      svg.appendChild(G.el('path',{d:'M '+a+' '+(TY+BW+8)+' v 10 H '+b+' v -10', fill:'none', stroke:C.blue, 'stroke-width':2}));
+      G.text(svg, (a+b)/2, TY+BW+34, 'cycle, repeated forever', {size:13, w:700, fill:C.blue});
+    }
+    G.text(svg, 30, 380, 'Z = '+G.show(Z)+(done()? '   ·   path: '+(loop? pre().join(' ')+', then ' : '')+cyc().join(' ')+' repeated forever' : ''),
+      {anchor:'start', mono:true, size:15, w:700});
+    if(done()) G.text(svg, 30, 556, NAME[form]+(ok===null? '   — scanning…' : (ok? '   holds on this path ✓' : '   fails on this path ✗')),
+      {anchor:'start', mono:true, size:16, w:700, fill:ok===null? C.ink : (ok? C.teal : C.red)});
+    if(msg) G.text(svg, 30, 586, msg, {anchor:'start', size:15, w:700, fill:ok? C.teal : C.red});
+    else if(note) G.text(svg, 30, 586, note, {anchor:'start', size:15, w:700, fill:C.muted});
+    $('status').innerHTML='clicks '+(mode==='z'? 'edit <b>Z</b>' : 'build a <b>path</b>');
+  }
+  Object.keys(PRESETS).forEach(function(k){
+    $(k).onclick=function(){ path=PRESETS[k].path.slice(); loop=PRESETS[k].loop; note='';
+      Object.keys(PRESETS).forEach(function(x){ $(x).className=(x===k)?'primary':''; }); run(); };
+  });
+  FORMS.forEach(function(f){
+    $(f).onclick=function(){ form=f; FORMS.forEach(function(x){ $(x).className=(x===f)?'primary':''; }); run(); };
+  });
+  $('mode').onclick=function(){
+    mode=(mode==='z')? 'build' : 'z';
+    $('mode').textContent=(mode==='z')? 'Clicks edit Z' : 'Clicks build a path';
+    if(mode==='build'){ Object.keys(PRESETS).forEach(function(x){ $(x).className=''; }); note='click a start vertex'; }
+    draw();
+  };
+  run();
+})();
+</script>
+
+<script>
+/* Figure 4 — the computation tree from a in the graph a -> a, a -> b,
+   b -> c, c -> c, with Z = {a, c}: every branch satisfies F G Z, but the
+   branch a a a … never reaches AG Z */
+(function(){
+  const PFX='ct_', $=function(id){return document.getElementById(PFX+id);};
+  const svg=$('g'); if(!svg) return;
+  const G=window.TLG, C=G.C;
+  const D=9, ROWS=9, X=function(d){ return 70+d*122; }, Y=function(r){ return 50+r*46; };
+  const Z={a:1, c:1};
+  /* the a nodes run down the diagonal: a at depth r is in row r. Row r is
+     the branch that leaves a at depth r: b at depth r+1, then c forever */
+  function node(r,d){ if(d<r) return null; return d===r? 'a' : (d===r+1? 'b' : 'c'); }
+  let mode='ltl', branch=-1, shade=false, tok=-1, msg='', ok=null, timer=null;
+  function stop(){ if(timer){ clearInterval(timer); timer=null; } }
+  function head(x,y,ux,uy,col){ const s=5, px=-uy, py=ux;
+    svg.appendChild(G.el('polygon',{points:x+','+y+' '+(x-ux*s*2+px*s)+','+(y-uy*s*2+py*s)+' '+(x-ux*s*2-px*s)+','+(y-uy*s*2-py*s), fill:col})); }
+  function line(x1,y1,x2,y2,col,w){
+    const dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy), ux=dx/L, uy=dy/L, R=19;
+    svg.appendChild(G.el('line',{x1:x1+ux*R, y1:y1+uy*R, x2:x2-ux*(R+9), y2:y2-uy*(R+9), stroke:col, 'stroke-width':w}));
+    head(x2-ux*R, y2-uy*R, ux, uy, col);
+  }
+  /* branch 0 stays at a (the diagonal); branch k >= 1 leaves a at depth k-1,
+     along row k-1 */
+  function onBranch(r,d){ if(branch<0) return false; if(branch===0) return d===r;
+    return (d===r && r<=branch-1) || (r===branch-1 && d>=r); }
+  function draw(){
+    G.clear(svg);
+    for(let r=0;r<ROWS;r++) for(let d=0;d<=D;d++){
+      const v=node(r,d); if(!v) continue;
+      if(d<D){ const hot=onBranch(r,d)&&onBranch(r,d+1);
+        line(X(d),Y(r),X(d+1),Y(r), hot? C.blue : C.line, hot? 4 : 1.8); }
+      if(d===r && r+1<ROWS){ const hot=onBranch(r,d)&&onBranch(r+1,d+1);
+        line(X(d),Y(r),X(d+1),Y(r+1), hot? C.blue : C.line, hot? 4 : 1.8); }
+    }
+    for(let r=0;r<ROWS;r++){
+      G.text(svg, X(D)+30, Y(r), '…', {size:18, w:700, fill:C.muted, anchor:'start'});
+      for(let d=0;d<=D;d++){
+        const v=node(r,d); if(!v) continue;
+        const ag=shade && v==='c';
+        svg.appendChild(G.el('circle',{cx:X(d), cy:Y(r), r:19, fill:ag? C.green : (onBranch(r,d)? '#e8f0fd' : '#fff'),
+          stroke:Z[v]? C.teal : C.ink, 'stroke-width':Z[v]? 4.5 : 1.8}));
+        G.text(svg, X(d), Y(r)+1, v, {size:16, w:700});
+      }
+    }
+    G.text(svg, X(ROWS-1)+26, Y(ROWS-1)+30, '⋱', {size:20, w:700, fill:C.muted});
+    if(tok>=0) svg.appendChild(G.el('circle',{cx:X(tok)+15, cy:Y(tok)-17, r:8, fill:C.ink, stroke:'#fff', 'stroke-width':2.5}));
+    G.text(svg, 30, Y(ROWS-1)+40, 'Z = {a, c}   ·   ⟦AG Z⟧ = {c}   ·   ⟦AF AG Z⟧ = {b, c}', {size:14, w:700, anchor:'start', fill:C.ink});
+    if(msg) G.text(svg, 30, 505, msg, {anchor:'start', size:15, w:700, fill:ok===false? C.red : (ok? C.teal : C.ink)});
+    $('status').innerHTML=mode==='ltl'? (branch>=0? 'branch <b>'+(branch+1)+'</b>' : '') : 'CTL';
+  }
+  function ltl(){
+    stop(); mode='ltl'; shade=false; tok=-1; branch=0; ok=null;
+    $('ltl').className='primary'; $('ctl').className='';
+    function say(){ msg=branch===0? 'the branch a a a … (the diagonal): every node is in Z, from step 0 on   ✓'
+      : 'the branch that leaves a at step '+(branch-1)+': from step '+(branch+1)+' on, every node is c, in Z   ✓'; }
+    say(); draw();
+    timer=setInterval(function(){
+      if(branch<ROWS-1){ branch++; say(); draw(); }
+      else { stop(); ok=true; msg='every branch ends up staying in Z, so a ∈ A (F G Z)   ✓'; draw(); }
+    }, 1100);
+  }
+  function ctl(){
+    stop(); mode='ctl'; branch=-1; shade=true; tok=-1; ok=null;
+    $('ctl').className='primary'; $('ltl').className='';
+    msg='⟦AG Z⟧ = {c}: only a c node has its whole subtree in Z (shaded). Every a node has b below it.'; draw();
+    let k=-1;
+    timer=setInterval(function(){
+      k++;
+      if(k<ROWS){ tok=k; branch=0; msg='the branch a a a …, step '+k+': a, not in ⟦AG Z⟧'; draw(); }
+      else { stop(); ok=false; msg='the branch a a a … never reaches a shaded node, so a ∉ ⟦AF AG Z⟧   ✗'; draw(); }
+    }, 750);
+  }
+  $('ltl').onclick=ltl;
+  $('ctl').onclick=ctl;
+  branch=-1; msg='Choose LTL or CTL.'; draw();
+})();
+</script>
+</body>
+</html>
