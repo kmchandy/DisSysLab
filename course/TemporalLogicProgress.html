@@ -246,7 +246,7 @@
     <a class="course-back" href="index.html#class-7">Back to course</a>
     <div class="kicker">DisSysLab &middot; Temporal logic, part 2: progress</div>
     <h1>Proving Progress</h1>
-    <h2>Something good eventually happens: fairness, leads-to, and a note on LTL</h2>
+    <h2>Something good eventually happens: fairness, AF, and a note on LTL</h2>
     <p>
       <a href="TemporalLogic.html">Part 1</a> showed how to prove
       <b>safety</b>, that nothing bad ever happens:
@@ -265,7 +265,7 @@
       and compares it with CTL.
     </p>
     <p>
-      <b>Notation.</b> Sections 1&ndash;6 use a colored example graph
+      <b>Notation.</b> Sections 1&ndash;6 use an example graph
       with vertices <code>0</code> to <code>7</code> (Figure 1); section 7
       uses the graph of part 1, Figure 2, with vertices <code>a</code> to
       <code>j</code>. As in the interactive figures, sets of vertices are written <code>Y</code>,
@@ -282,10 +282,9 @@
 <h2>1. Fairness</h2>
 
   <p>
-    As in part 1, every edge is labeled with an action, and we draw each
-    action as a color; so we also call the actions <b>colors</b>, and
-    write <code>C</code> for the set of them. Some of the actions are
-    <b>fair</b>.
+    As in part 1, every edge is an edge of an action. We write
+    <code>C</code> for the set of actions; in the figures each action is
+    drawn in its own color. Some of the actions are <b>fair</b>.
   </p>
   <div class="defn">
     <span class="lead-in">Fair and unfair actions</span>
@@ -293,31 +292,30 @@
     <p class="e">A <b>fair</b> action is executed infinitely often: at any point in a computation, there is a later point at which the action is executed. An <b>unfair</b> action, one not in <code>C<sub>fair</sub></code>, may or may not be executed: infinitely often, a few times, or never.</p>
   </div>
   <p>
-    A fair action can be executed at every point, so it is a total
-    relation, as every action was in part 1: for every vertex
-    <code>v</code> and every fair color <code>c</code>, there is at least
-    one edge of color <code>c</code> from <code>v</code>, possibly from
-    <code>v</code> to itself. An unfair action need not be total: a vertex
-    may have no edge of that color.
+    As in part 1, every action, fair or unfair, is a total relation: for
+    every vertex <code>v</code> and every action <code>c</code>, there is at
+    least one edge of action <code>c</code> from <code>v</code>, possibly
+    from <code>v</code> to itself. An action that has nothing to do in a
+    state is an edge from the state back to itself.
   </p>
   <p>
-    In our examples the fair colors are red (R) and blue (B). Edges whose
+    In our examples the fair actions are red (R) and blue (B). Edges whose
     color is not in <code>C<sub>fair</sub></code> are drawn <b>grey</b>
-    and dashed. When we describe a colored graph, a vertex that has no edge
-    of a fair color <code>c</code> listed has a self-loop of color
-    <code>c</code>.
+    and dashed. When we describe a graph, a vertex that has no edge
+    of an action <code>c</code> listed has a self-loop of action
+    <code>c</code>. Grey self-loops are not drawn.
   </p>
 
   <div class="defn">
-    <span class="lead-in">Infinite path, with colors</span>
+    <span class="lead-in">Infinite path, with actions</span>
     <div class="f">(v<sub>0</sub>, c<sub>0</sub>, v<sub>1</sub>, c<sub>1</sub>, v<sub>2</sub>, c<sub>2</sub>, &hellip;)</div>
-    <p class="e">An <b>infinite path</b> from a vertex <code>v</code> is a sequence in which <code>v<sub>0</sub> = v</code> and, for each <code>i</code>, there is an edge from <code>v<sub>i</sub></code> to <code>v<sub>i+1</sub></code> with color <code>c<sub>i</sub> &isin; C</code>.</p>
+    <p class="e">An <b>infinite path</b> from a vertex <code>v</code> is a sequence in which <code>v<sub>0</sub> = v</code> and, for each <code>i</code>, there is an edge from <code>v<sub>i</sub></code> to <code>v<sub>i+1</sub></code> with action <code>c<sub>i</sub> &isin; C</code>.</p>
   </div>
 
   <div class="defn">
     <span class="lead-in">Fair path</span>
-    <div class="f">every color in C<sub>fair</sub> appears infinitely often among c<sub>0</sub>, c<sub>1</sub>, c<sub>2</sub>, &hellip;</div>
-    <p class="e">A <b>fair path</b> is an infinite path in which every fair action is executed infinitely often: every fair color appears infinitely often. So, in a fair path, after any number of steps along the path, for every fair color <code>c</code>, there is a later edge in the path that has color <code>c</code>. Edges whose color is not fair, grey in our examples, may appear infinitely often, a few times, or never.</p>
+    <div class="f">every action in C<sub>fair</sub> appears infinitely often among c<sub>0</sub>, c<sub>1</sub>, c<sub>2</sub>, &hellip;</div>
+    <p class="e">A <b>fair path</b> is an infinite path in which every fair action is executed infinitely often. So, in a fair path, after any number of steps along the path, for every fair action <code>c</code>, there is a later edge in the path of action <code>c</code>. Edges whose action is not fair, grey in our examples, may appear infinitely often, a few times, or never.</p>
   </div>
 
   <figure class="fig wideout">
@@ -326,72 +324,74 @@
     <div class="ctrls">
       <button id="fp_a" class="primary">From 6, red only</button>
       <button id="fp_b">From 6, a fair path</button>
-      <button id="fp_c">From 4, a fair path avoiding 5</button>
+      <button id="fp_c">Example of a fair path from 4</button>
       <button id="fp_d">From 2, grey not forced</button>
       <button id="fp_e">From 0, grey forever</button>
       <span class="status" id="fp_status"></span>
     </div>
     <figcaption>
       <b>Figure 1. Fair and unfair paths.</b>
-      The example graph has vertices 0 to 7 and two fair colors, red (R)
+      The example graph has vertices 0 to 7 and two fair actions, red (R)
       and blue (B). Its edges are 0 &rarr; 1 (R), 0 &rarr; 3 (R),
       1 &rarr; 2 (R), 2 &rarr; 1 (B), 3 &rarr; 4 (B), 4 &rarr; 5 (B),
       4 &rarr; 7 (R), 5 &rarr; 4 (B), 5 &rarr; 6 (R), 6 &rarr; 7 (B),
-      7 &rarr; 6 (R), and a self-loop of every color a vertex lacks. It
-      also has two grey edges, whose color is not fair: 1 &rarr; 0 and
-      2 &rarr; 7, drawn dashed.
+      7 &rarr; 6 (R), and a self-loop of every action a vertex lacks. It
+      also has two grey edges, whose action is not fair: 1 &rarr; 0 and
+      2 &rarr; 7, drawn dashed, and a grey self-loop, not drawn, at every
+      other vertex.
       Each button walks one path and counts its red, blue and grey edges.
       <i>From 6, red only</i> takes the red self-loop forever: it never
       reaches 7, but it is not fair, because blue never appears.
       <i>From 6, a fair path</i> must take blue at some point, and blue
-      goes to 7. <i>From 4, a fair path avoiding 5</i> goes to 7 and then
-      cycles 7 &rarr; 6 &rarr; 7 using both colors: a fair path that never
+      goes to 7. <i>Example of a fair path from 4</i> goes to 7 and then
+      cycles 7 &rarr; 6 &rarr; 7 using both actions: a fair path that never
       visits 5. <i>From 2, grey not forced</i> goes back and forth between
-      2 and 1 using both fair colors, and never takes the grey edge to 7.
+      2 and 1 using both fair actions, and never takes the grey edge to 7.
       <i>From 0, grey forever</i> takes the grey edge 1 &rarr; 0 in every
       round, and is still fair.
     </figcaption>
   </figure>
 
   <div class="defn">
-    <span class="lead-in">A<sub>f</sub>F: on all fair paths, eventually</span>
-    <div class="f">A<sub>f</sub>F Z = {v | for every fair path (v<sub>0</sub>, c<sub>0</sub>, v<sub>1</sub>, c<sub>1</sub>, &hellip;) with v<sub>0</sub> = v, exists k where v<sub>k</sub> &isin; Z}</div>
-    <p class="e">For a set <code>Z</code> of vertices, <b>A<sub>f</sub>F Z</b> is the set of vertices <code>v</code> such that every fair path from <code>v</code> reaches a vertex in <code>Z</code>. The first vertex of the path counts, so a vertex in <code>Z</code> is in <code>A<sub>f</sub>F Z</code>.</p>
+    <span class="lead-in">AF: on all fair paths, eventually</span>
+    <div class="f">AF Z = {v | for every fair path (v<sub>0</sub>, c<sub>0</sub>, v<sub>1</sub>, c<sub>1</sub>, &hellip;) with v<sub>0</sub> = v, exists k where v<sub>k</sub> &isin; Z}</div>
+    <p class="e">For a set <code>Z</code> of vertices, <b>AF Z</b> is the set of vertices <code>v</code> such that every fair path from <code>v</code> reaches a vertex in <code>Z</code>. The first vertex of the path counts, so a vertex in <code>Z</code> is in <code>AF Z</code>. We treat <b>AF</b> as one operator, not as an <b>A</b> and an <b>F</b>: on this page it always means &ldquo;on all fair paths, eventually&rdquo;.</p>
   </div>
 
   <p>
-    To show that <code>v</code> is <b>not</b> in <code>A<sub>f</sub>F Z</code>,
+    To show that <code>v</code> is <b>not</b> in <code>AF Z</code>,
     it is enough to give one fair path from <code>v</code> that never
     visits <code>Z</code>. From 6, the path that takes the red self-loop
     forever never reaches 7, but it is not fair, so it does not count, and
-    <code>6 &isin; A<sub>f</sub>F {7}</code>.
+    <code>6 &isin; AF {7}</code>.
   </p>
   <p>
     <b>Grey edges.</b> A grey edge into <code>Z</code> does not help. The
     grey edge <code>2 &rarr; 7</code> goes straight to 7, but the fair path
     <code>2 &rarr; 1 &rarr; 2 &rarr; 1 &rarr; &hellip;</code> never takes
-    it, so <code>2 &notin; A<sub>f</sub>F {7}</code>. And a grey edge may be
+    it, so <code>2 &notin; AF {7}</code>. And a grey edge may be
     taken forever. The path
     <code>0 &rarr; 1 &rarr; 0 &rarr; 0 &rarr; 1 &rarr; 0 &rarr; 0 &rarr; &hellip;</code>
     takes red <code>0 &rarr; 1</code>, grey <code>1 &rarr; 0</code> and
-    blue <code>0 &rarr; 0</code> in every round. It uses both fair colors
+    blue <code>0 &rarr; 0</code> in every round. It uses both fair actions
     infinitely often, so it is fair, and it never visits
-    <code>{2, 3}</code>. So <code>0 &notin; A<sub>f</sub>F {2, 3}</code>.
+    <code>{2, 3}</code>. So <code>0 &notin; AF {2, 3}</code>.
     Without the grey edge <code>1 &rarr; 0</code>, every fair path from 0
     would reach <code>{2, 3}</code>.
   </p>
 
   <p><b>Observations.</b></p>
   <ol>
-    <li><code>Z &sube; A<sub>f</sub>F Z</code></li>
-    <li><code>(Y &sube; Z) <span class="imp">&#x27F9;</span> (A<sub>f</sub>F Y &sube; A<sub>f</sub>F Z)</code></li>
-    <li><code>A<sub>f</sub>F Y &cup; A<sub>f</sub>F Z &sube; A<sub>f</sub>F (Y &cup; Z)</code>,
-      and the two sides can differ. In figure 2, 0 is not in
-      <code>A<sub>f</sub>F {1, 2}</code>, because of the fair path that goes
+    <li><code>Z &sube; AF Z</code></li>
+    <li><code>(Y &sube; Z) <span class="imp">&#x27F9;</span> (AF Y &sube; AF Z)</code></li>
+    <li>It is possible that
+      <code>AF Y &cup; AF Z &sub; AF (Y &cup; Z)</code>; note the strict
+      subset. In figure 2, 0 is not in
+      <code>AF {1, 2}</code>, because of the fair path that goes
       0 &rarr; 3 and then cycles between 6 and 7; and 0 is not in
-      <code>A<sub>f</sub>F {3, 4, 5, 6, 7}</code>, because of the fair path
+      <code>AF {3, 4, 5, 6, 7}</code>, because of the fair path
       that goes 0 &rarr; 1 and then cycles between 1 and 2. But 0 is in
-      <code>A<sub>f</sub>F {1, 2, 3, 4, 5, 6, 7}</code>: a fair path must
+      <code>AF {1, 2, 3, 4, 5, 6, 7}</code>: a fair path must
       take red from 0, and both red edges leave 0.</li>
   </ol>
 
@@ -408,101 +408,50 @@
       <span class="status" id="ev_status"></span>
     </div>
     <figcaption>
-      <b>Figure 2. Exploring A<sub>f</sub>F Z.</b>
+      <b>Figure 2. Exploring AF Z.</b>
       <code>Z</code> has a thick outline; the vertices of
-      <code>A<sub>f</sub>F Z</code> are shaded green. Choose <code>Z</code>
+      <code>AF Z</code> are shaded green. Choose <code>Z</code>
       with a preset button, or switch the clicks to editing <code>Z</code>.
       Then click a start vertex. If it is <b>not</b> in
-      <code>A<sub>f</sub>F Z</code>, the figure shows an adversary&rsquo;s
+      <code>AF Z</code>, the figure shows an adversary&rsquo;s
       fair path that never visits <code>Z</code>: a path to a cycle that
-      avoids <code>Z</code> and uses both fair colors, repeated forever. If it
-      <b>is</b> in <code>A<sub>f</sub>F Z</code>, the figure walks random fair
+      avoids <code>Z</code> and uses both fair actions, repeated forever. If it
+      <b>is</b> in <code>AF Z</code>, the figure walks random fair
       paths from it, and every one of them reaches <code>Z</code>.
     </figcaption>
   </figure>
 
-<h3>Steps into, and leads-to</h3>
+<h3>Proof rules for AF</h3>
 
   <p>
-    Three relations between sets of vertices describe everything that
-    follows. The first two are about single edges; the third is about fair
-    paths. The names, and the rules for proving leads-to in this part, come
-    from UNITY, a notation for programs and their proofs.
-  </p>
-
-  <div class="defn">
-    <span class="lead-in">Steps into, and leads-to</span>
-    <div class="f">P &#x25B7; Q &nbsp;&nbsp; P &#x25B7;<sup>c</sup> Q &nbsp;&nbsp; P &#x21A6; Q</div>
-    <p class="e"><code>P &#x25B7; Q</code>, read &ldquo;<code>P</code> steps
-      into <code>Q</code>&rdquo;: every edge from a vertex of <code>P</code>,
-      of every color, fair or grey, ends in <code>Q</code>.
-      <code>P &#x25B7;<sup>c</sup> Q</code>: every edge of color <code>c</code> from
-      a vertex of <code>P</code> ends in <code>Q</code>.
-      <code>P &#x21A6; Q</code>, read &ldquo;<code>P</code> leads to
-      <code>Q</code>&rdquo;: every fair path from a vertex of <code>P</code>
-      reaches <code>Q</code>.</p>
-  </div>
-
-  <p>In terms of the operators:</p>
-  <div class="calc">P &#x25B7; Q &equiv; P &sube; AX Q &nbsp;&nbsp;&nbsp; P &#x25B7;<sup>c</sup> Q &equiv; P &sube; AX<sub>c</sub> Q &nbsp;&nbsp;&nbsp; P &#x21A6; Q &equiv; P &sube; A<sub>f</sub>F Q</div>
-  <p>
-    where <code>AX<sub>c</sub> Q</code> is the set of vertices all of whose
-    edges of color <code>c</code> end in <code>Q</code>. Note the quantifier.
-    <code>v &rarr; w</code> says that there is an edge from <code>v</code> to
-    <code>w</code>; <code>P &#x25B7; Q</code> says that every edge from
-    <code>P</code> ends in <code>Q</code>.
-  </p>
-  <p>
-    Safety properties are statements about <code>&#x25B7;</code>:
-  </p>
-  <table class="cmp">
-    <tr><th>Property</th><th>Definition</th><th>Meaning</th></tr>
-    <tr><td><code>stable P</code></td><td><code>P &#x25B7; P</code></td><td>no edge leaves <code>P</code> (<a href="TemporalLogic.html">part 1</a>)</td></tr>
-    <tr><td><code>P unless Q</code></td><td><code>P &cap; &not;Q &#x25B7; P &cup; Q</code></td><td>a path in <code>P</code> stays in <code>P</code> until it reaches <code>Q</code>, if it ever does</td></tr>
-    <tr><td><code>invariant P</code></td><td><code>I &sube; P &and; P &#x25B7; P</code></td><td>with initial vertices <code>I</code> (<a href="TemporalLogic.html">part 1</a>)</td></tr>
-  </table>
-
-  <p>Laws of <code>&#x25B7;</code>, each read straight off the definition:</p>
-  <ol class="facts">
-    <li><code>P &#x25B7; Q &and; Q &sube; Q&prime; <span class="imp">&#x27F9;</span> P &#x25B7; Q&prime;</code>: an edge that ends in <code>Q</code> ends in <code>Q&prime;</code>.</li>
-    <li><code>P &#x25B7; Q &and; P &#x25B7; R <span class="imp">&#x27F9;</span> P &#x25B7; Q &cap; R</code>: an edge that ends in both ends in the intersection.</li>
-    <li><code>P<sub>i</sub> &#x25B7; Q</code> for every <code>i</code> <span class="imp">&#x27F9;</span> <code>(&cup;<sub>i</sub> P<sub>i</sub>) &#x25B7; Q</code>, for any family of sets: an edge from the union starts in some <code>P<sub>i</sub></code>.</li>
-    <li><code>P &#x25B7; Q <span class="imp">&#x27F9;</span> P &#x25B7;<sup>c</sup> Q</code> for every color <code>c</code>: an edge of color <code>c</code> is an edge.</li>
-  </ol>
-  <p>Laws 1&ndash;3 hold for <code>&#x25B7;<sup>c</sup></code> too.</p>
-
-  <p>
-    The basic way to prove <code>P &#x21A6; Q</code> uses one fair color.
+    Recall from <a href="TemporalLogic.html">part 1</a> that
+    <code>N(P)</code> is the set of vertices reached from <code>P</code>
+    by one edge, and <code>N<sub>c</sub>(P)</code> the set reached by one
+    edge of action <code>c</code>. So <code>N(P) &sube; Q</code> says that
+    every edge from <code>P</code>, of every action, fair or grey, ends in
+    <code>Q</code>, and <code>N<sub>c</sub>(P) &sube; Q</code>, the Hoare
+    triple <code>{P} c {Q}</code>, says the same for the edges of action
+    <code>c</code>. The first rule uses one fair action.
   </p>
 
   <div class="thm">
-    <span class="lead-in">A proof rule for P &#x21A6; Q</span>
-    <div class="f">(&exist; fair color c : P &#x25B7;<sup>c</sup> &not;P) &and; P &#x25B7; P &cup; Q <span class="imp">&#x27F9;</span> P &#x21A6; Q</div>
-    <p class="e">If every edge from <code>P</code> ends in <code>P</code> or
-      <code>Q</code>, and every edge of one fair color <code>c</code> from
+    <span class="lead-in">A proof rule that all fair paths visit &not;P</span>
+    <div class="f">(&exist; fair action c : N<sub>c</sub>(P) &sube; &not;P) <span class="imp">&#x27F9;</span> P &sube; AF &not;P</div>
+    <p class="e">If every edge of one fair action <code>c</code> from
       <code>P</code> leaves <code>P</code>, then every fair path from
-      <code>P</code> reaches <code>Q</code>.</p>
+      <code>P</code> visits <code>&not;P</code>.</p>
   </div>
 
   <div class="proof">
     <span class="lead-in">Proof</span>
     <p>
-      Take a fair path from a vertex of <code>P</code>. It takes an edge of
-      color <code>c</code> at some step, because <code>c</code> is fair. If
+      Take a fair path from a vertex of <code>P</code>. It executes action
+      <code>c</code> at some step, because <code>c</code> is fair. If
       every vertex of the path up to that step is in <code>P</code>, that
-      edge starts in <code>P</code>, so it leaves <code>P</code>. Either way
-      the path leaves <code>P</code>. Its first vertex outside
-      <code>P</code> is reached by an edge from <code>P</code>, and every
-      edge from <code>P</code> ends in <code>P &cup; Q</code>, so that vertex
-      is in <code>Q</code>.
+      edge starts in <code>P</code>, so it ends in <code>&not;P</code>.
+      Either way the path visits <code>&not;P</code>.
     </p>
   </div>
-
-  <p>
-    With <code>Q = &not;P</code> the second part always holds, and the rule
-    says that one fair color leaving <code>P</code> is enough for every fair
-    path to leave <code>P</code>.
-  </p>
 
   <figure class="fig wideout">
     <svg id="lt_g" viewBox="0 0 1240 520" role="img"
@@ -514,8 +463,8 @@
       <span class="status" id="lt_status"></span>
     </div>
     <figcaption>
-      <b>Figure 3. One fair color leaves P.</b>
-      <code>P = {p, q, r}</code>, and all three colors are fair. Blue and
+      <b>Figure 3. One fair action leaves P.</b>
+      <code>P = {p, q, r}</code>, and all three actions are fair. Blue and
       green edges stay inside <code>P</code>; every red edge from
       <code>P</code> leaves it, and these edges are drawn thick from the
       start. <i>Play</i> walks a random fair path from <code>p</code>: it may
@@ -524,20 +473,43 @@
     </figcaption>
   </figure>
 
+  <div class="thm">
+    <span class="lead-in">A proof rule for P &sube; AF Q</span>
+    <div class="f">(P &sube; AF &not;P) &and; (P &sube; AG (P &cup; Q)) <span class="imp">&#x27F9;</span> P &sube; AF Q</div>
+    <p class="e">If every fair path from <code>P</code> visits
+      <code>&not;P</code>, and every path from <code>P</code> stays in
+      <code>P &cup; Q</code> forever, then every fair path from
+      <code>P</code> reaches <code>Q</code>.</p>
+  </div>
+
+  <div class="proof">
+    <span class="lead-in">Proof</span>
+    <p>
+      Take a fair path from a vertex of <code>P</code>. Since
+      <code>P &sube; AF &not;P</code>, it visits <code>&not;P</code>. Since
+      <code>P &sube; AG (P &cup; Q)</code>, every vertex of the path is in
+      <code>P &cup; Q</code>. So its first vertex outside <code>P</code> is
+      in <code>Q</code>.
+    </p>
+  </div>
+
   <p>
-    The color must be fair: a fair path need not take a grey edge at all.
-    In the graph of Figure 2: <code>{3} &#x25B7; {3, 4}</code> and
-    <code>{3} &#x25B7;<sup>blue</sup> &not;{3}</code>, so
-    <code>{3} &#x21A6; {4}</code>; <code>{4, 5} &#x25B7; {4, 5, 6, 7}</code>
-    and <code>{4, 5} &#x25B7;<sup>red</sup> &not;{4, 5}</code>, so
-    <code>{4, 5} &#x21A6; {6, 7}</code>; and <code>{6} &#x25B7; {6, 7}</code>
-    and <code>{6} &#x25B7;<sup>blue</sup> &not;{6}</code>, so
-    <code>{6} &#x21A6; {7}</code>. Figure 4 shows each of them.
+    The action must be fair: a fair path need not take a grey edge at all.
+    In the graph of Figure 2, <code>N<sub>blue</sub>({3}) &sube; &not;{3}</code>,
+    so <code>{3} &sube; AF &not;{3}</code> by the first rule; and
+    <code>N({3}) &sube; {3, 4}</code>, so <code>{3} &sube; AF {4}</code> by
+    the basis rule of section 3. In the same way,
+    <code>N<sub>red</sub>({4, 5}) &sube; &not;{4, 5}</code> and
+    <code>N({4, 5}) &sube; {4, 5, 6, 7}</code> give
+    <code>{4, 5} &sube; AF {6, 7}</code>; and
+    <code>N<sub>blue</sub>({6}) &sube; &not;{6}</code> and
+    <code>N({6}) &sube; {6, 7}</code> give <code>{6} &sube; AF {7}</code>.
+    Figure 4 shows each of them.
   </p>
 
   <figure class="fig wideout">
     <svg id="lf_g" viewBox="0 0 1240 520" role="img"
-         aria-label="The colored graph of Figure 2 with a set P shaded: {3}, {4, 5} or {6}; the edges of the color that leaves P are thick, and a token walks a fair path from P until it leaves"></svg>
+         aria-label="The graph of Figure 2 with a set P shaded: {3}, {4, 5} or {6}; the edges of the action that leaves P are thick, and a token walks a fair path from P until it leaves"></svg>
     <div class="ctrls">
       <button id="lf_play" class="primary">Play</button>
       <button id="lf_step">Step</button>
@@ -549,15 +521,15 @@
       <span class="status" id="lf_status"></span>
     </div>
     <figcaption>
-      <b>Figure 4. One fair color, in the graph of Figure 2.</b>
+      <b>Figure 4. One fair action, in the graph of Figure 2.</b>
       The vertices of <code>P</code> are shaded, the vertices of
-      <code>Q</code> have a thick green outline, and the edges of the color
+      <code>Q</code> have a thick green outline, and the edges of the action
       that leaves <code>P</code> are drawn thick.
-      <code>{3} &#x21A6; {4}</code>: every edge from 3 ends in
+      <code>{3} &sube; AF {4}</code>: every edge from 3 ends in
       <code>{3, 4}</code>, and the blue edge goes to 4.
-      <code>{4, 5} &#x21A6; {6, 7}</code>: every edge from 4 and 5 ends in
+      <code>{4, 5} &sube; AF {6, 7}</code>: every edge from 4 and 5 ends in
       <code>{4, 5, 6, 7}</code>, and the red edges go to 7 and 6.
-      <code>{6} &#x21A6; {7}</code>: every edge from 6 ends in
+      <code>{6} &sube; AF {7}</code>: every edge from 6 ends in
       <code>{6, 7}</code>, and the blue edge goes to 7. <i>Play</i> walks a
       random fair path from <code>P</code> until it leaves; it always
       arrives in <code>Q</code>.
@@ -567,22 +539,22 @@
   <p class="key">
     <code>AX</code> and <code>AG</code> are independent of fairness, because
     every finite path can be continued to a fair path: from its last vertex,
-    take the fair colors in turn.
+    take the fair actions in turn.
   </p>
   <p>
-    The dual of <code>A<sub>f</sub>F</code> is
-    <code>(E<sub>f</sub>G Z) = (&not;A<sub>f</sub>F &not;Z)</code>: the set of
-    vertices from which <b>some fair path</b> stays in <code>Z</code>
+    The dual of <code>AF</code> is
+    <code>(EG Z) = (&not;AF &not;Z)</code>: the set of
+    vertices from which <b>some fair path</b> stays in <code>Z</code> (on this page <code>EG</code>, like <code>AF</code>, is about fair paths)
     forever. Figure 2 shows such a path whenever it shows a vertex outside
-    <code>A<sub>f</sub>F Z</code>.
+    <code>AF Z</code>.
   </p>
 
-<h3>AG A<sub>f</sub>F Y and A<sub>f</sub>F AG Y</h3>
+<h3>AG AF Y and AF AG Y</h3>
 
   <p>
     The two operators can be combined, and the order matters. Here is the
     smallest example: two vertices, <code>a</code> and <code>b</code>, and
-    two fair colors.
+    two fair actions.
   </p>
 
   <table class="cmp">
@@ -595,11 +567,11 @@
   <ul>
     <li><code>AG Y = &empty;</code>, because the edge
       <code>a &rarr; b</code> leaves <code>{a}</code>. So
-      <code>A<sub>f</sub>F AG Y = &empty;</code>.</li>
-    <li><code>A<sub>f</sub>F Y = {a, b}</code>: a fair path from
+      <code>AF AG Y = &empty;</code>.</li>
+    <li><code>AF Y = {a, b}</code>: a fair path from
       <code>b</code> must take blue at some point, and blue goes to
       <code>a</code>. No edge leaves <code>{a, b}</code>, so
-      <code>AG A<sub>f</sub>F Y = {a, b}</code>.</li>
+      <code>AG AF Y = {a, b}</code>.</li>
   </ul>
 
   <figure class="fig">
@@ -614,31 +586,31 @@
     <figcaption>
       <b>Figure 5. Visiting Y forever, without staying in Y.</b>
       The fair path <code>a &rarr;R b &rarr;B a &rarr;R b &rarr;B &hellip;</code>
-      uses both colors forever. It returns to <code>a</code> again and
-      again, so every vertex is in <code>AG A<sub>f</sub>F {a}</code>.
+      uses both actions forever. It returns to <code>a</code> again and
+      again, so every vertex is in <code>AG AF {a}</code>.
       But it can never stay at <code>a</code>, because red always leads
-      away, so no vertex is in <code>A<sub>f</sub>F AG {a}</code>.
+      away, so no vertex is in <code>AF AG {a}</code>.
     </figcaption>
   </figure>
 
   <ul>
-    <li><b>AG A<sub>f</sub>F Y</b> is the set of vertices from which
+    <li><b>AG AF Y</b> is the set of vertices from which
       every fair path visits <code>Y</code> <b>infinitely often</b>:
       wherever the path is, it will reach <code>Y</code> again.</li>
-    <li><b>A<sub>f</sub>F AG Y</b> is the set of vertices from which
+    <li><b>AF AG Y</b> is the set of vertices from which
       every fair path reaches a vertex from which no path ever leaves
       <code>Y</code>.</li>
   </ul>
 
   <p>
     <b>Observation.</b>
-    <code>A<sub>f</sub>F AG Y &sube; AG A<sub>f</sub>F Y</code>, and
+    <code>AF AG Y &sube; AG AF Y</code>, and
     figure 5 shows that the two sides can differ.
   </p>
   <div class="proof">
     <span class="lead-in">Proof</span>
     <p>
-      Let <code>v &isin; A<sub>f</sub>F AG Y</code>, let
+      Let <code>v &isin; AF AG Y</code>, let
       <code>v &rarr;<sup>*</sup> w</code>, and let <code>P</code> be a fair
       path from <code>w</code>. Putting the path from <code>v</code> to
       <code>w</code> in front of <code>P</code> gives a fair path from
@@ -649,42 +621,42 @@
       <code>u &rarr;<sup>*</sup> w</code>, so <code>w &isin; Y</code>. If not,
       <code>u</code> is on <code>P</code>, and <code>u &isin; Y</code>,
       because <code>AG Y &sube; Y</code>. Either way <code>P</code>
-      reaches <code>Y</code>, so <code>w &isin; A<sub>f</sub>F Y</code>. This
+      reaches <code>Y</code>, so <code>w &isin; AF Y</code>. This
       holds for every <code>w</code> with <code>v &rarr;<sup>*</sup> w</code>,
-      so <code>v &isin; AG A<sub>f</sub>F Y</code>.
+      so <code>v &isin; AG AF Y</code>.
     </p>
   </div>
 
 <h3>Composing the operators</h3>
 
   <p>
-    <code>AX</code>, <code>AG</code> and <code>A<sub>f</sub>F</code> each take a set
+    <code>AX</code>, <code>AG</code> and <code>AF</code> each take a set
     of vertices and give a set of vertices, so they can be composed. Read a
     composition from the right:
-    <code>AX AG A<sub>f</sub>F Y</code> first computes
-    <code>A<sub>f</sub>F Y</code>, then <code>AG</code> of that, then
-    <code>AX</code> of that. The examples use the colored graph of figures
+    <code>AX AG AF Y</code> first computes
+    <code>AF Y</code>, then <code>AG</code> of that, then
+    <code>AX</code> of that. The examples use the graph of figures
     1 and 2.
   </p>
 
   <table class="cmp">
     <tr><th>Y = {7}</th><th>Set</th><th>Meaning</th></tr>
-    <tr><td><code>A<sub>f</sub>F Y</code></td><td><code>{3, 4, 5, 6, 7}</code></td>
+    <tr><td><code>AF Y</code></td><td><code>{3, 4, 5, 6, 7}</code></td>
         <td>every fair path reaches 7</td></tr>
-    <tr><td><code>AG A<sub>f</sub>F Y</code></td><td><code>{3, 4, 5, 6, 7}</code></td>
+    <tr><td><code>AG AF Y</code></td><td><code>{3, 4, 5, 6, 7}</code></td>
         <td>no edge leaves <code>{3, &hellip;, 7}</code>, so every fair path
         reaches 7 again and again</td></tr>
-    <tr><td><code>AX AG A<sub>f</sub>F Y</code></td><td><code>{3, 4, 5, 6, 7}</code></td>
+    <tr><td><code>AX AG AF Y</code></td><td><code>{3, 4, 5, 6, 7}</code></td>
         <td>every edge leads to a vertex of the line above</td></tr>
   </table>
 
   <table class="cmp">
     <tr><th>Y = {4}</th><th>Set</th><th>Meaning</th></tr>
-    <tr><td><code>A<sub>f</sub>F Y</code></td><td><code>{3, 4}</code></td>
+    <tr><td><code>AF Y</code></td><td><code>{3, 4}</code></td>
         <td>from 3, a fair path must take blue, to 4</td></tr>
-    <tr><td><code>AG A<sub>f</sub>F Y</code></td><td><code>&empty;</code></td>
+    <tr><td><code>AG AF Y</code></td><td><code>&empty;</code></td>
         <td>from 4, the edges to 5 and 7 leave <code>{3, 4}</code></td></tr>
-    <tr><td><code>AX AG A<sub>f</sub>F Y</code></td><td><code>&empty;</code></td>
+    <tr><td><code>AX AG AF Y</code></td><td><code>&empty;</code></td>
         <td><code>AX &empty; = &empty;</code>, because every vertex has an edge</td></tr>
   </table>
 
@@ -693,35 +665,35 @@
   </p>
   <p class="key">
     <span class="lead-in">Observation</span>
-    <code>AX AG A<sub>f</sub>F Y = AG A<sub>f</sub>F Y</code>, for
+    <code>AX AG AF Y = AG AF Y</code>, for
     every <code>Y</code>. Visiting <code>Y</code> infinitely often can be
     neither gained nor lost in one step.
   </p>
   <div class="proof">
     <span class="lead-in">Proof</span>
     <p>
-      Let <code>W = AG A<sub>f</sub>F Y</code>. <code>W</code> is stable,
+      Let <code>W = AG AF Y</code>. <code>W</code> is stable,
       so <code>W &sube; AX W</code>.
     </p>
     <p>
       Conversely, let <code>v &isin; AX W</code>. Every fair path from
-      <code>v</code> is in <code>W &sube; A<sub>f</sub>F Y</code> after one
+      <code>v</code> is in <code>W &sube; AF Y</code> after one
       step, and the rest of the path is still fair, so it reaches
-      <code>Y</code>: <code>v &isin; A<sub>f</sub>F Y</code>. Every other vertex
+      <code>Y</code>: <code>v &isin; AF Y</code>. Every other vertex
       reachable from <code>v</code> is reachable from a vertex of
-      <code>W</code>, so it is in <code>A<sub>f</sub>F Y</code> too. So
-      <code>v &isin; AG A<sub>f</sub>F Y = W</code>.
+      <code>W</code>, so it is in <code>AF Y</code> too. So
+      <code>v &isin; AG AF Y = W</code>.
     </p>
   </div>
 
   <p>
     <b>The order matters.</b> Take <code>Y = {6}</code>. No vertex has all
     its edges going to 6, so <code>AX {6} = &empty;</code> and
-    <code>A<sub>f</sub>F AX {6} = &empty;</code>. But
-    <code>A<sub>f</sub>F {6} = {3, 4, 5, 6, 7}</code>, and no edge leaves that
-    set, so <code>AX A<sub>f</sub>F {6} = {3, 4, 5, 6, 7}</code>. And with
-    <code>Y = {4}</code>, <code>AX A<sub>f</sub>F {4} = {3}</code>: vertex 4
-    is in <code>A<sub>f</sub>F {4}</code>, but its edges go to 5 and 7.
+    <code>AF AX {6} = &empty;</code>. But
+    <code>AF {6} = {3, 4, 5, 6, 7}</code>, and no edge leaves that
+    set, so <code>AX AF {6} = {3, 4, 5, 6, 7}</code>. And with
+    <code>Y = {4}</code>, <code>AX AF {4} = {3}</code>: vertex 4
+    is in <code>AF {4}</code>, but its edges go to 5 and 7.
   </p>
 
   <figure class="fig wideout">
@@ -730,20 +702,20 @@
     <div class="ctrls">
       <button id="cp_next">Apply AX</button>
       <button id="cp_always">Apply AG</button>
-      <button id="cp_eventually">Apply A<sub>f</sub>F</button>
+      <button id="cp_eventually">Apply AF</button>
       <button id="cp_play" class="primary">Example: Y = {7}</button>
       <button id="cp_step" style="display:none">Step</button>
       <button id="cp_reset">Reset</button>
       <span class="status" id="cp_status"></span>
     </div>
     <figcaption>
-      <b>Figure 6. Composing AX, AG and A<sub>f</sub>F.</b>
+      <b>Figure 6. Composing AX, AG and AF.</b>
       Click vertices to choose <code>Y</code> (thick outline). Each button
       applies one operator to the current set; the new set is shaded green,
       and its line is added to the list. The list reads the composition
       from the inside out. <i>Example</i> builds
-      <code>AX AG A<sub>f</sub>F {7}</code> one step at a time. Try
-      <code>Y = {6}</code> with AX then A<sub>f</sub>F, and then with A<sub>f</sub>F then
+      <code>AX AG AF {7}</code> one step at a time. Try
+      <code>Y = {6}</code> with AX then AF, and then with AF then
       AX.
     </figcaption>
   </figure>
@@ -763,22 +735,22 @@
     <li><b>A suffix of a fair path is fair.</b> Drop the first
       <code>k</code> vertices of a fair path from <code>v</code>: what is
       left is a fair path from <code>v<sub>k</sub></code>, because finitely
-      many steps do not change which colors appear infinitely often.</li>
+      many steps do not change which actions appear infinitely often.</li>
     <li><b>Monotonicity:</b>
-      <code>Y &sube; Z <span class="imp">&#x27F9;</span> A<sub>f</sub>F Y &sube; A<sub>f</sub>F Z</code>.</li>
+      <code>Y &sube; Z <span class="imp">&#x27F9;</span> AF Y &sube; AF Z</code>.</li>
     <li><b>Idempotence:</b>
-      <code>A<sub>f</sub>F A<sub>f</sub>F R = A<sub>f</sub>F R</code>.
+      <code>AF AF R = AF R</code>.
       Reaching a vertex from which every fair path reaches <code>R</code> is
       as good as reaching <code>R</code>.
-      <i>Proof.</i> <code>&supe;</code>: <code>Z &sube; A<sub>f</sub>F Z</code>
-      for every set <code>Z</code>; take <code>Z = A<sub>f</sub>F R</code>.
+      <i>Proof.</i> <code>&supe;</code>: <code>Z &sube; AF Z</code>
+      for every set <code>Z</code>; take <code>Z = AF R</code>.
       <code>&sube;</code>: a fair path from a vertex of
-      <code>A<sub>f</sub>F A<sub>f</sub>F R</code> reaches some
-      <code>w &isin; A<sub>f</sub>F R</code>. The rest of the
+      <code>AF AF R</code> reaches some
+      <code>w &isin; AF R</code>. The rest of the
       path, from <code>w</code> on, is a fair path from <code>w</code>
       (fact 1), so it reaches <code>R</code>.</li>
     <li><b>Basis:</b>
-      <code>P &#x25B7; P &cup; Q &and; P &#x21A6; &not;P <span class="imp">&#x27F9;</span> P &#x21A6; Q</code>.
+      <code>N(P) &sube; P &cup; Q &and; P &sube; AF &not;P <span class="imp">&#x27F9;</span> P &sube; AF Q</code>.
       Proved in section 3.</li>
   </ol>
 
@@ -786,28 +758,28 @@
 
   <div class="thm">
     <span class="lead-in">Basis rule (fact 4)</span>
-    <div class="f">P &#x25B7; P &cup; Q &and; P &#x21A6; &not;P <span class="imp">&#x27F9;</span> P &#x21A6; Q</div>
+    <div class="f">N(P) &sube; P &cup; Q &and; P &sube; AF &not;P <span class="imp">&#x27F9;</span> P &sube; AF Q</div>
     <p class="e">If every edge from <code>P</code> ends in <code>P</code> or
       <code>Q</code>, and no fair path stays in <code>P</code> for ever, then
       every fair path from <code>P</code> reaches <code>Q</code>.</p>
   </div>
 
   <p>
-    The second part, <code>P &#x21A6; &not;P</code>, is
-    <code>P &sube; A<sub>f</sub>F &not;P = &not;E<sub>f</sub>G P</code>: no fair path
+    The second part, <code>P &sube; AF &not;P</code>, says
+    <code>P &sube; &not;EG P</code>: no fair path
     from <code>P</code> stays in <code>P</code> for ever. A path from outside
     <code>P</code> does not stay in <code>P</code> either, so it is the same
-    as <code>E<sub>f</sub>G P = &empty;</code>.
+    as <code>EG P = &empty;</code>.
   </p>
 
   <div class="proof">
     <span class="lead-in">Proof</span>
     <p>
       Let <code>v &isin; P</code>, and take a fair path from <code>v</code>.
-      Since <code>P &#x21A6; &not;P</code>, the path reaches
+      Since <code>P &sube; AF &not;P</code>, the path reaches
       <code>&not;P</code>. Let <code>w</code> be its first vertex outside
       <code>P</code>, and <code>u</code> the vertex before <code>w</code>.
-      Then <code>u &isin; P</code> and <code>P &#x25B7; P &cup; Q</code>, so
+      Then <code>u &isin; P</code> and <code>N(P) &sube; P &cup; Q</code>, so
       <code>w &isin; P &cup; Q</code>. Since <code>w &notin; P</code>,
       <code>w &isin; Q</code>. So every fair path from <code>v</code> reaches
       <code>Q</code>.
@@ -824,7 +796,7 @@
 
   <figure class="fig wideout">
     <svg id="ba_g" viewBox="0 0 1240 510" role="img"
-         aria-label="A colored graph with a region P of three vertices joined by a red cycle, and a region Q of two vertices; every blue edge from P goes to Q; a token walks a fair path from P and leaves P into Q"></svg>
+         aria-label="A graph with a region P of three vertices joined by a red cycle, and a region Q of two vertices; every blue edge from P goes to Q; a token walks a fair path from P and leaves P into Q"></svg>
     <div class="ctrls">
       <button id="ba_play" class="primary">Play</button>
       <button id="ba_step">Step</button>
@@ -855,31 +827,31 @@
 
   <p>
     The rule of section 1 is the basis rule with the second part proved by
-    one fair color: <code>P &#x25B7;<sup>c</sup> &not;P</code> gives
-    <code>P &#x21A6; &not;P</code>. It is the case used most. In UNITY its
-    condition, <code>P &#x25B7; P &cup; Q</code> and
-    <code>P &#x25B7;<sup>c</sup> &not;P</code> for a fair color <code>c</code>, is
-    written <code>P ensures Q</code>. Given <code>P &#x25B7; P &cup; Q</code>,
-    <code>P &#x25B7;<sup>c</sup> &not;P</code> is the same as
-    <code>P &#x25B7;<sup>c</sup> Q</code>: the <code>c</code>-edges from
+    one fair action: <code>N<sub>c</sub>(P) &sube; &not;P</code> gives
+    <code>P &sube; AF &not;P</code>. It is the case used most. In UNITY its
+    condition, <code>N(P) &sube; P &cup; Q</code> and
+    <code>N<sub>c</sub>(P) &sube; &not;P</code> for a fair action <code>c</code>, is
+    written <code>P ensures Q</code>. Given <code>N(P) &sube; P &cup; Q</code>,
+    <code>N<sub>c</sub>(P) &sube; &not;P</code> is the same as
+    <code>N<sub>c</sub>(P) &sube; Q</code>: the <code>c</code>-edges from
     <code>P</code> end in <code>(P &cup; Q) &cap; &not;P &sube; Q</code>.
   </p>
 
   <p>Three uses of ensures in the graph of Figure 2:</p>
   <table class="cmp">
-    <tr><th>P</th><th>Q</th><th>Edges from P</th><th>P &#x25B7; P &cup; Q</th><th>c with P &#x25B7;<sup>c</sup> &not;P</th><th>Conclusion</th></tr>
-    <tr><td><code>{3}</code></td><td><code>{4}</code></td><td><code>3 &rarr; 3</code> red, <code>3 &rarr; 4</code> blue</td><td>yes</td><td>blue</td><td><code>{3} &#x21A6; {4}</code></td></tr>
-    <tr><td><code>{4, 5}</code></td><td><code>{6, 7}</code></td><td><code>4 &rarr; 7</code>, <code>5 &rarr; 6</code> red; <code>4 &rarr; 5</code>, <code>5 &rarr; 4</code> blue</td><td>yes</td><td>red</td><td><code>{4, 5} &#x21A6; {6, 7}</code></td></tr>
-    <tr><td><code>{6}</code></td><td><code>{7}</code></td><td><code>6 &rarr; 6</code> red, <code>6 &rarr; 7</code> blue</td><td>yes</td><td>blue</td><td><code>{6} &#x21A6; {7}</code></td></tr>
+    <tr><th>P</th><th>Q</th><th>Edges from P</th><th>N(P) &sube; P &cup; Q</th><th>c with N<sub>c</sub>(P) &sube; &not;P</th><th>Conclusion</th></tr>
+    <tr><td><code>{3}</code></td><td><code>{4}</code></td><td><code>3 &rarr; 3</code> red, <code>3 &rarr; 4</code> blue</td><td>yes</td><td>blue</td><td><code>{3} &sube; AF {4}</code></td></tr>
+    <tr><td><code>{4, 5}</code></td><td><code>{6, 7}</code></td><td><code>4 &rarr; 7</code>, <code>5 &rarr; 6</code> red; <code>4 &rarr; 5</code>, <code>5 &rarr; 4</code> blue</td><td>yes</td><td>red</td><td><code>{4, 5} &sube; AF {6, 7}</code></td></tr>
+    <tr><td><code>{6}</code></td><td><code>{7}</code></td><td><code>6 &rarr; 6</code> red, <code>6 &rarr; 7</code> blue</td><td>yes</td><td>blue</td><td><code>{6} &sube; AF {7}</code></td></tr>
   </table>
 
   <p>
-    <b>Grey edges count in <code>P &#x25B7; P &cup; Q</code>.</b> From
+    <b>Grey edges count in <code>N(P) &sube; P &cup; Q</code>.</b> From
     <code>2</code> the edges are <code>2 &rarr; 2</code> red,
     <code>2 &rarr; 1</code> blue and <code>2 &rarr; 7</code> grey. So
-    <code>{2} &#x25B7;<sup>blue</sup> {1}</code>, but not
-    <code>{2} &#x25B7; {1, 2}</code>, because of the grey edge. And indeed
-    <code>{2} &#x21A6; {1}</code> is false: a fair path may take the grey
+    <code>N<sub>blue</sub>({2}) &sube; {1}</code>, but not
+    <code>N({2}) &sube; {1, 2}</code>, because of the grey edge. And indeed
+    <code>{2} &sube; AF {1}</code> is false: a fair path may take the grey
     edge to <code>7</code> and then stay in <code>{6, 7}</code> for ever.
   </p>
 
@@ -887,7 +859,7 @@
 
   <div class="thm">
     <span class="lead-in">Transitivity</span>
-    <div class="f">P &#x21A6; Q &and; Q &#x21A6; R <span class="imp">&#x27F9;</span> P &#x21A6; R</div>
+    <div class="f">P &sube; AF Q &and; Q &sube; AF R <span class="imp">&#x27F9;</span> P &sube; AF R</div>
     <p class="e">If every fair path from <code>P</code> reaches
       <code>Q</code>, and every fair path from <code>Q</code> reaches
       <code>R</code>, then every fair path from <code>P</code> reaches
@@ -896,11 +868,11 @@
 
   <div class="proof">
     <span class="lead-in">Proof</span>
-    <div class="calc">P &sube; A<sub>f</sub>F Q &sube; A<sub>f</sub>F A<sub>f</sub>F R = A<sub>f</sub>F R</div>
+    <div class="calc">P &sube; AF Q &sube; AF AF R = AF R</div>
     <p>
       The first step is the first assumption. The second is monotonicity
       (fact 2) applied to the second assumption,
-      <code>Q &sube; A<sub>f</sub>F R</code>. The third is
+      <code>Q &sube; AF R</code>. The third is
       idempotence (fact 3). All the reasoning about paths is in fact 3; the
       rule itself is set algebra.
     </p>
@@ -908,7 +880,7 @@
 
   <figure class="fig wideout">
     <svg id="tr_g" viewBox="0 0 1240 510" role="img"
-         aria-label="A colored graph with regions P, Q and R; a token walks a fair path from P, reaches a vertex w of Q, and the rest of the path from w, drawn bold, goes on to reach R"></svg>
+         aria-label="A graph with regions P, Q and R; a token walks a fair path from P, reaches a vertex w of Q, and the rest of the path from w, drawn bold, goes on to reach R"></svg>
     <div class="ctrls">
       <button id="tr_play" class="primary">Play</button>
       <button id="tr_step">Step</button>
@@ -918,15 +890,15 @@
     <figcaption>
       <b>Figure 8. Transitivity.</b>
       Red edges keep a path in <code>P</code> and blue edges take it to
-      <code>Q</code>, so <code>P &sube; A<sub>f</sub>F Q</code>.
+      <code>Q</code>, so <code>P &sube; AF Q</code>.
       Blue edges keep a path in <code>Q</code> and red edges take it to
-      <code>R</code>, so <code>Q &sube; A<sub>f</sub>F R</code>.
+      <code>R</code>, so <code>Q &sube; AF R</code>.
       <i>Play</i> walks a random fair path from the start vertex (click
       <code>a</code> or <code>b</code> to change it). When it first reaches
       <code>Q</code>, at the vertex marked <code>w</code>, the steps before
       <code>w</code> fade: the rest of the path is a fair path from
-      <code>w</code>, and the counts above show both colors still being
-      used. Since <code>w &isin; A<sub>f</sub>F R</code>, it
+      <code>w</code>, and the counts above show both actions still being
+      used. Since <code>w &isin; AF R</code>, it
       reaches <code>R</code>.
     </figcaption>
   </figure>
@@ -934,60 +906,60 @@
 
   <div class="thm">
     <span class="lead-in">Disjunction</span>
-    <div class="f">P<sub>i</sub> &#x21A6; Q for every i <span class="imp">&#x27F9;</span> (&cup;<sub>i</sub> P<sub>i</sub>) &#x21A6; Q</div>
+    <div class="f">P<sub>i</sub> &sube; AF Q for every i <span class="imp">&#x27F9;</span> (&cup;<sub>i</sub> P<sub>i</sub>) &sube; AF Q</div>
     <p class="e">For any family of sets <code>P<sub>i</sub></code>, finite or
-      infinite: if each leads to <code>Q</code>, so does their union.</p>
+      infinite: if each is a subset of <code>AF Q</code>, so is their union.</p>
   </div>
 
   <div class="proof">
     <span class="lead-in">Proof</span>
     <p>
-      Each <code>P<sub>i</sub> &sube; A<sub>f</sub>F Q</code>, so their union is a
-      subset of <code>A<sub>f</sub>F Q</code>. This is set algebra; no paths are
+      Each <code>P<sub>i</sub> &sube; AF Q</code>, so their union is a
+      subset of <code>AF Q</code>. This is set algebra; no paths are
       needed.
     </p>
   </div>
 
   <p>Three more laws are just as short:</p>
   <ol class="facts">
-    <li><code>Q &#x21A6; Q</code>, because <code>Q &sube; A<sub>f</sub>F Q</code>.</li>
-    <li><code>P&prime; &sube; P &and; P &#x21A6; Q <span class="imp">&#x27F9;</span> P&prime; &#x21A6; Q</code>: a smaller set on the left.</li>
-    <li><code>P &#x21A6; Q &and; Q &sube; Q&prime; <span class="imp">&#x27F9;</span> P &#x21A6; Q&prime;</code>: a larger set on the right (monotonicity, fact 2).</li>
+    <li><code>Q &sube; AF Q</code>: observation 1 of section 1.</li>
+    <li><code>P&prime; &sube; P &and; P &sube; AF Q <span class="imp">&#x27F9;</span> P&prime; &sube; AF Q</code>: a smaller set on the left.</li>
+    <li><code>P &sube; AF Q &and; Q &sube; Q&prime; <span class="imp">&#x27F9;</span> P &sube; AF Q&prime;</code>: a larger set on the right (monotonicity, fact 2).</li>
   </ol>
   <p>
-    For example, <code>{6} &#x21A6; {7}</code> (ensures, above) and
-    <code>{7} &#x21A6; {7}</code> give <code>{6, 7} &#x21A6; {7}</code>.
+    For example, <code>{6} &sube; AF {7}</code> (ensures, above) and
+    <code>{7} &sube; AF {7}</code> give <code>{6, 7} &sube; AF {7}</code>.
   </p>
 
   <div class="thm">
     <span class="lead-in">Substitution</span>
-    <div class="f">P &#x21A6; Q &cup; R &and; R &#x21A6; W <span class="imp">&#x27F9;</span> P &#x21A6; Q &cup; W</div>
+    <div class="f">P &sube; AF (Q &cup; R) &and; R &sube; AF W <span class="imp">&#x27F9;</span> P &sube; AF (Q &cup; W)</div>
     <p class="e">Every fair path from <code>P</code> reaches <code>Q</code>
       or <code>R</code>. If it reaches <code>R</code>, it goes on to reach
       <code>W</code>. So it reaches <code>Q</code> or <code>W</code>.</p>
   </div>
   <p>
     For example, with <code>Q = {7}</code>, <code>R = {6}</code> and
-    <code>W = {7}</code>: <code>{4, 5} &#x21A6; {6, 7}</code> and
-    <code>{6} &#x21A6; {7}</code> give <code>{4, 5} &#x21A6; {7}</code>:
-    <code>{6}</code> is replaced by what it leads to. The proof is in the
+    <code>W = {7}</code>: <code>{4, 5} &sube; AF {6, 7}</code> and
+    <code>{6} &sube; AF {7}</code> give <code>{4, 5} &sube; AF {7}</code>:
+    <code>{6}</code> is replaced by <code>{7}</code>, which every fair path from 6 reaches. The proof is in the
     addendum.
   </p>
 
   <p>
-    Transitivity and substitution prove <code>{3} &#x21A6; {7}</code> in the
+    Transitivity and substitution prove <code>{3} &sube; AF {7}</code> in the
     graph of Figure 2, using the three uses of ensures in section 3:
   </p>
   <ol class="facts">
-    <li><code>{3} &#x21A6; {4}</code>, by ensures (blue).</li>
-    <li><code>{3} &#x21A6; {4, 5}</code>, from 1 with a larger set on the right.</li>
-    <li><code>{4, 5} &#x21A6; {6, 7}</code>, by ensures (red).</li>
-    <li><code>{3} &#x21A6; {6, 7}</code>, by transitivity from 2 and 3.</li>
-    <li><code>{6} &#x21A6; {7}</code>, by ensures (blue).</li>
-    <li><code>{3} &#x21A6; {7}</code>, by substitution from 4 and 5, with
+    <li><code>{3} &sube; AF {4}</code>, by ensures (blue).</li>
+    <li><code>{3} &sube; AF {4, 5}</code>, from 1 with a larger set on the right.</li>
+    <li><code>{4, 5} &sube; AF {6, 7}</code>, by ensures (red).</li>
+    <li><code>{3} &sube; AF {6, 7}</code>, by transitivity from 2 and 3.</li>
+    <li><code>{6} &sube; AF {7}</code>, by ensures (blue).</li>
+    <li><code>{3} &sube; AF {7}</code>, by substitution from 4 and 5, with
       <code>Q = {7}</code>, <code>R = {6}</code> and <code>W = {7}</code>:
-      <code>{3} &#x21A6; {7} &cup; {6}</code> and <code>{6} &#x21A6; {7}</code>
-      give <code>{3} &#x21A6; {7} &cup; {7} = {7}</code>.</li>
+      <code>{3} &sube; AF ({7} &cup; {6})</code> and <code>{6} &sube; AF {7}</code>
+      give <code>{3} &sube; AF ({7} &cup; {7}) = AF {7}</code>.</li>
   </ol>
 
 <h2>6. Induction on a measure</h2>
@@ -995,25 +967,25 @@
   <p>
     Progress proofs in UNITY usually go by induction. Give each vertex of
     interest a <b>level</b>, a natural number, with the target
-    <code>Q</code> at level 0, and show that every level leads to the levels
-    below it.
+    <code>Q</code> at level 0, and show that every fair path from each
+    level reaches the levels below it.
   </p>
 
   <div class="thm">
     <span class="lead-in">Induction</span>
-    <div class="f">L<sub>0</sub> = Q &and; (&forall;k &ge; 1 : L<sub>k</sub> &#x21A6; L<sub>0</sub> &cup; &hellip; &cup; L<sub>k&minus;1</sub>) <span class="imp">&#x27F9;</span> (&cup;<sub>k</sub> L<sub>k</sub>) &#x21A6; Q</div>
-    <p class="e">If every level leads to the lower levels, everything leads
-      to <code>Q</code>.</p>
+    <div class="f">L<sub>0</sub> = Q &and; (&forall;k &ge; 1 : L<sub>k</sub> &sube; AF (L<sub>0</sub> &cup; &hellip; &cup; L<sub>k&minus;1</sub>)) <span class="imp">&#x27F9;</span> (&cup;<sub>k</sub> L<sub>k</sub>) &sube; AF Q</div>
+    <p class="e">If every fair path from each level reaches the lower
+      levels, every fair path from every level reaches <code>Q</code>.</p>
   </div>
 
   <div class="proof">
     <span class="lead-in">Proof</span>
     <p>
-      We show <code>L<sub>k</sub> &#x21A6; Q</code> by induction on
-      <code>k</code>. <code>L<sub>0</sub> = Q &#x21A6; Q</code>. If
-      <code>L<sub>j</sub> &#x21A6; Q</code> for every <code>j &lt; k</code>,
-      then <code>L<sub>0</sub> &cup; &hellip; &cup; L<sub>k&minus;1</sub> &#x21A6; Q</code>
-      by disjunction, and <code>L<sub>k</sub> &#x21A6; Q</code> by
+      We show <code>L<sub>k</sub> &sube; AF Q</code> by induction on
+      <code>k</code>. <code>L<sub>0</sub> = Q &sube; AF Q</code>. If
+      <code>L<sub>j</sub> &sube; AF Q</code> for every <code>j &lt; k</code>,
+      then <code>L<sub>0</sub> &cup; &hellip; &cup; L<sub>k&minus;1</sub> &sube; AF Q</code>
+      by disjunction, and <code>L<sub>k</sub> &sube; AF Q</code> by
       transitivity. Then disjunction over all <code>k</code> gives the
       union. Only transitivity and disjunction are used.
     </p>
@@ -1023,14 +995,14 @@
     In the graph of Figure 2, take <code>Q = {7}</code> and levels
     <code>L<sub>1</sub> = {6}</code>, <code>L<sub>2</sub> = {4, 5}</code>,
     <code>L<sub>3</sub> = {3}</code>. Ensures gives each step down, and the
-    rule gives <code>{3, 4, 5, 6, 7} &#x21A6; {7}</code>. That is all of
-    <code>A<sub>f</sub>F {7}</code>: vertices <code>0</code>, <code>1</code> and
+    rule gives <code>{3, 4, 5, 6, 7} &sube; AF {7}</code>. That is all of
+    <code>AF {7}</code>: vertices <code>0</code>, <code>1</code> and
     <code>2</code> are not in it. Figure 9 goes through the proof.
   </p>
 
   <figure class="fig wideout">
     <svg id="in_g" viewBox="0 0 1240 720" role="img"
-         aria-label="The colored graph of Figure 2 with levels: 7 at level 0, 6 at level 1, 4 and 5 at level 2, 3 at level 3; each step of the proof highlights the sets involved and adds a line to the proof"></svg>
+         aria-label="The graph of Figure 2 with levels: 7 at level 0, 6 at level 1, 4 and 5 at level 2, 3 at level 3; each step of the proof highlights the sets involved and adds a line to the proof"></svg>
     <div class="ctrls">
       <button id="in_play" class="primary">Play</button>
       <button id="in_step">Step</button>
@@ -1039,11 +1011,11 @@
     </div>
     <figcaption>
       <b>Figure 9. Induction on a measure.</b>
-      Each vertex of <code>{3, 4, 5, 6, 7}</code> is labelled with its level.
+      Each vertex of <code>{3, 4, 5, 6, 7}</code> is marked with its level.
       Each step of the proof is one rule: ensures, disjunction or
       transitivity. The left side of the current step is shaded orange, the
       right side has a thick green outline, and for ensures the edges of the
-      fair color that takes <code>P</code> into <code>Q</code> are drawn
+      fair action that takes <code>P</code> into <code>Q</code> are drawn
       thick. The lines of the proof collect below the graph.
     </figcaption>
   </figure>
@@ -1056,6 +1028,11 @@
   <p>
     The course uses UNITY, with operators defined in terms of CTL. This
     section describes LTL and compares LTL and CTL.
+  </p>
+  <p>
+    The graphs in this section have no fair actions, so every infinite
+    path is fair, and <code>AF Z</code> is the set of vertices from which
+    every infinite path reaches <code>Z</code>.
   </p>
   <div class="defn">
     <span class="lead-in">Formulas and their sets</span>
@@ -1328,22 +1305,22 @@
   <div class="proof">
     <span class="lead-in">Proof from the rules</span>
     <ol class="facts">
-      <li><code>Q &#x21A6; Q</code> (section 5, law 1).</li>
-      <li><code>Q &#x21A6; Q &cup; W</code>, from 1 with a larger set on the right (law 3).</li>
-      <li><code>R &#x21A6; Q &cup; W</code>, from <code>R &#x21A6; W</code> with a larger set on the right.</li>
-      <li><code>Q &cup; R &#x21A6; Q &cup; W</code>, by disjunction of 2 and 3.</li>
-      <li><code>P &#x21A6; Q &cup; W</code>, by transitivity from <code>P &#x21A6; Q &cup; R</code> and 4.</li>
+      <li><code>Q &sube; AF Q</code> (section 5, law 1).</li>
+      <li><code>Q &sube; AF (Q &cup; W)</code>, from 1 with a larger set on the right (law 3).</li>
+      <li><code>R &sube; AF (Q &cup; W)</code>, from <code>R &sube; AF W</code> with a larger set on the right.</li>
+      <li><code>Q &cup; R &sube; AF (Q &cup; W)</code>, by disjunction of 2 and 3.</li>
+      <li><code>P &sube; AF (Q &cup; W)</code>, by transitivity from <code>P &sube; AF (Q &cup; R)</code> and 4.</li>
     </ol>
   </div>
 
   <div class="proof">
     <span class="lead-in">The same proof in sets</span>
     <p>
-      <code>Q &sube; A<sub>f</sub>F (Q &cup; W)</code> and
-      <code>R &sube; A<sub>f</sub>F W &sube; A<sub>f</sub>F (Q &cup; W)</code>, so
-      <code>Q &cup; R &sube; A<sub>f</sub>F (Q &cup; W)</code>. Then
+      <code>Q &sube; AF (Q &cup; W)</code> and
+      <code>R &sube; AF W &sube; AF (Q &cup; W)</code>, so
+      <code>Q &cup; R &sube; AF (Q &cup; W)</code>. Then
     </p>
-    <div class="calc">P &sube; A<sub>f</sub>F (Q &cup; R) &sube; A<sub>f</sub>F A<sub>f</sub>F (Q &cup; W) = A<sub>f</sub>F (Q &cup; W)</div>
+    <div class="calc">P &sube; AF (Q &cup; R) &sube; AF AF (Q &cup; W) = AF (Q &cup; W)</div>
     <p>by monotonicity (fact 2) and idempotence (fact 3).</p>
   </div>
 
@@ -1364,7 +1341,7 @@
   <div class="aside">
     <span class="lead-in">Note: fixed points</span>
     <p>
-      Every operator on these pages is the largest or the smallest set
+      When there are no fair actions, each of these operators is the largest or the smallest set
       <code>W</code> that satisfies a condition. Model checkers compute
       them this way: the largest by peeling from above, the smallest by
       growing from below.
@@ -1380,9 +1357,9 @@
       1977, in its linear-time form. Clarke and Emerson introduced CTL, and
       with it model checking, in 1981. Emerson and Halpern defined CTL*.
       Fairness in LTL is itself a path property, such as
-      <code>G F</code> &ldquo;the path takes an edge of color
+      <code>G F</code> &ldquo;the path takes an edge of action
       <code>c</code>&rdquo;; in CTL it has to
-      be added to the logic, as <code>A<sub>f</sub>F</code> was in section 1.
+      be added to the logic, as it was in section 1, where <code>AF</code> ranges over fair paths only.
     </p>
   </div>
 
@@ -1414,7 +1391,7 @@ window.TLG=(function(){
   function show(X){ return '{'+[...X].sort().join(', ')+'}'; }
   function el(t,a,txt){ const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); if(txt!=null) e.textContent=txt; return e; }
   function clear(n){ while(n.firstChild) n.removeChild(n.firstChild); }
-  /* text; "_f" is drawn as a subscript f, so "A_fF" reads as the fair AF */
+  /* text; "_f" is drawn as a subscript f, so "AF" reads as the fair AF */
   function text(p,x,y,s,o){ o=o||{};
     const t=el('text',{x:x, y:y, 'font-family':o.mono?'ui-monospace,Menlo,Consolas,monospace':'-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif',
       'font-size':o.size||15, 'font-weight':o.w||600, fill:o.fill||C.ink, 'text-anchor':o.anchor||'middle', 'dominant-baseline':'middle'});
@@ -1550,7 +1527,7 @@ window.TLC=(function(){
      Grey edges (N) are unfair: a fair path may take them or not. */
   const V=[0,1,2,3,4,5,6,7], COLORS=['R','B'];
   function out(v){ return E.filter(function(e){ return e[0]===v; }); }
-  /* v is NOT in A_fF Z exactly when, in the graph without Z, v can
+  /* v is NOT in AF Z exactly when, in the graph without Z, v can
      reach a strongly connected set that has an edge of every color inside
      it: going round and round that set is a fair path that avoids Z. */
   function reachIn(allowed, v){
@@ -1654,7 +1631,7 @@ window.TLC=(function(){
   const RUNS={
     a:{start:6, Z:[7], prefix:[], cycle:[[6,6,'R']], note:'red only: never reaches 7, and not fair, because blue never appears'},
     b:{start:6, Z:[7], prefix:[[6,6,'R'],[6,6,'R'],[6,7,'B']], cycle:[[7,6,'R'],[6,7,'B']], note:'fair: blue must come, and blue goes to 7'},
-    c:{start:4, Z:[5], prefix:[[4,7,'R']], cycle:[[7,6,'R'],[6,7,'B']], note:'fair, both colors forever, and it never visits 5'},
+    c:{start:4, Z:[5], prefix:[[4,7,'R']], cycle:[[7,6,'R'],[6,7,'B']], note:'fair, both actions forever, and it never visits 5'},
     d:{start:2, Z:[7], prefix:[], cycle:[[2,1,'B'],[1,2,'R']], note:'fair: red and blue forever; the grey edge 2 → 7 is never taken, so 7 is never reached'},
     e:{start:0, Z:[2,3], prefix:[], cycle:[[0,1,'R'],[1,0,'N'],[0,0,'B']], note:'fair: red and blue forever, and grey forever too; it never visits 2 or 3'}};
   let run='a', k=0, timer=null, visited=false;
@@ -1721,7 +1698,7 @@ window.TLC=(function(){
         if(mode==='z'){ if(Z.has(v)) Z.delete(v); else Z.add(v); stop(); start=null; seq=[]; k=0; msg=''; draw(); }
         else go(v);
       }});
-    G.text(svg, 30, 30, 'Z = {'+[...Z].sort().join(', ')+'}   ·   A_fF Z = {'+[...ev].sort().join(', ')+'}',
+    G.text(svg, 30, 30, 'Z = {'+[...Z].sort().join(', ')+'}   ·   AF Z = {'+[...ev].sort().join(', ')+'}',
       {anchor:'start', size:16, w:700, fill:'#00947d'});
     if(msg) G.text(svg, 30, 492, msg, {anchor:'start', size:15, w:700, fill:kind==='no'?'#d6301b':'#00947d'});
     $('status').innerHTML='clicks '+(mode==='z'?'edit <b>Z</b>':'choose a <b>start</b>');
@@ -1733,10 +1710,10 @@ window.TLC=(function(){
       const L=T.lasso(Z, v); seq=L.prefix.slice();
       for(let r=0;r<4;r++) L.cycle.forEach(function(e){ seq.push(e); });
       kind='no';
-      msg=v+' is not in A_fF Z: this fair path never visits Z. It goes to a cycle that avoids Z and uses both fair colors, and repeats it forever.';
+      msg=v+' is not in AF Z: this fair path never visits Z. It goes to a cycle that avoids Z and uses both fair actions, and repeats it forever.';
     } else {
       seq=randomFair(v); kind='yes';
-      msg=v+' is in A_fF Z: every fair path from '+v+' reaches Z. Click '+v+' again for another random fair path.';
+      msg=v+' is in AF Z: every fair path from '+v+' reaches Z. Click '+v+' again for another random fair path.';
     }
     draw();
     timer=setInterval(function(){ if(k<seq.length){ k++; draw(); } else stop(); }, 550);
@@ -1757,7 +1734,7 @@ window.TLC=(function(){
 </script>
 
 <script>
-/* Figure 5 — AG A_fF {a} differs from A_fF AG {a}; the set is called Y in the text */
+/* Figure 5 — AG AF {a} differs from AF AG {a}; the set is called Y in the text */
 (function(){
   const PFX='ae_', $=function(id){return document.getElementById(PFX+id);};
   const svg=$('g'); if(!svg) return;
@@ -1799,9 +1776,9 @@ window.TLC=(function(){
     svg.appendChild(G.el('circle',{cx:T[0]+24, cy:T[1]-26, r:11, fill:'#1a1a2e', stroke:'#fff', 'stroke-width':2.5}));
     G.text(svg, 30, 30, 'Y = {a}  ·  steps '+k+'  ·  visits to a: '+visits+'  ·  steps spent staying at a: 0',
       {anchor:'start', size:15, w:700});
-    G.text(svg, 30, 352, 'AG A_fF Y = {a, b}: the path returns to a forever',
+    G.text(svg, 30, 352, 'AG AF Y = {a, b}: the path returns to a forever',
       {anchor:'start', size:15, w:700, fill:TEAL});
-    G.text(svg, 30, 378, 'A_fF AG Y = ∅: red always leads away from a',
+    G.text(svg, 30, 378, 'AF AG Y = ∅: red always leads away from a',
       {anchor:'start', size:15, w:700, fill:RED});
     $('status').innerHTML='at <b>'+at+'</b>';
   }
@@ -1813,13 +1790,13 @@ window.TLC=(function(){
 </script>
 
 <script>
-/* Figure 6 — composing AX, AG and A_fF on the colored graph */
+/* Figure 6 — composing AX, AG and AF on the colored graph */
 (function(){
   const PFX='cp_', $=function(id){return document.getElementById(PFX+id);};
   const svg=$('g'); if(!svg) return;
   const G=window.TLG, T=window.TLC;
   let X=new Set([7]), ops=[], demo=0;
-  const OPS={'AX':T.next, 'AG':T.always, 'A_fF':T.eventually};
+  const OPS={'AX':T.next, 'AG':T.always, 'AF':T.eventually};
   const show=function(S){ return '{'+[...S].sort().join(', ')+'}'; };
   function stages(){
     const st=[{expr:'Y', set:new Set(X)}];
@@ -1841,10 +1818,10 @@ window.TLC=(function(){
   function apply(op){ if(ops.length<4){ ops.push(op); draw(); } }
   $('next').onclick=function(){ apply('AX'); };
   $('always').onclick=function(){ apply('AG'); };
-  $('eventually').onclick=function(){ apply('A_fF'); };
+  $('eventually').onclick=function(){ apply('AF'); };
   $('reset').onclick=function(){ ops=[]; demo=0; draw(); };
   $('step').onclick=function(){
-    const seq=['A_fF','AG','AX'];
+    const seq=['AF','AG','AX'];
     if(demo===0){ X=new Set([7]); ops=[]; }
     if(demo<seq.length){ ops.push(seq[demo]); demo++; }
     draw();
@@ -1863,7 +1840,7 @@ window.UG=(function(){
            pFill:'#fff4e8', pStroke:'#d13d0e', qFill:'#e3f3ee', qStroke:'#00947d', rFill:'#efe7f6', rStroke:'#7b3fa0'};
   function el(t,a,txt){ const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); if(txt!=null) e.textContent=txt; return e; }
   function clear(n){ while(n.firstChild) n.removeChild(n.firstChild); }
-  /* text; "_f" is drawn as a subscript f, so "A_fF" reads as the fair AF */
+  /* text; "_f" is drawn as a subscript f, so "AF" reads as the fair AF */
   function text(p,x,y,s,o){ o=o||{};
     const t=el('text',{x:x, y:y, 'font-family':o.mono?'ui-monospace,Menlo,Consolas,monospace':'-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif',
       'font-size':o.size||15, 'font-weight':o.w||600, fill:o.fill||C.ink, 'text-anchor':o.anchor||'middle', 'dominant-baseline':'middle'});
@@ -1987,17 +1964,17 @@ window.UG=(function(){
     const nR=path.filter(function(e){ return e[2]==='R'; }).length, nB=path.length-nR;
     U.text(svg, 30, 28, 'start '+start+'   ·   steps '+path.length+'   ·   red '+nR+'   ·   blue '+nB, {anchor:'start', size:15, w:700});
     const ok=cond1(G);
-    U.text(svg, 1210, 28, 'P ▷ P ∪ Q: '+(ok? 'yes' : 'no (a → f)')+'   ·   P ↦ ¬P: yes', {anchor:'end', size:14, w:700, fill:ok? C.teal : C.orange});
+    U.text(svg, 1210, 28, 'N(P) ⊆ P ∪ Q: '+(ok? 'yes' : 'no (a → f)')+'   ·   P ⊆ AF ¬P: yes', {anchor:'end', size:14, w:700, fill:ok? C.teal : C.orange});
     let msg='', col=C.ink;
     if(!path.length){
-      msg=(mode==='fair')? 'Press Play: a random fair path from '+start+'. Each color is taken at least once in every 4 steps.'
+      msg=(mode==='fair')? 'Press Play: a random fair path from '+start+'. Each action is executed at least once in every 4 steps.'
         : (mode==='red')? 'Press Play: red forever from '+start+'.'
         : 'a’s blue edge now goes to f, outside P ∪ Q. Press Play.';
     } else if(mode==='red'){
       msg='Red forever stays in P, but blue never appears. Not a fair path, so it does not count.'; col=C.red;
     } else if(mode==='broken'){
       if(exitAt<0) msg='The path goes to a, then takes a’s blue edge to f.';
-      else { msg='A fair path that never reaches Q: from f, red and blue for ever inside {f, g}. So P ⊆ A_fF Q fails.'; col=C.orange; }
+      else { msg='A fair path that never reaches Q: from f, red and blue for ever inside {f, g}. So P ⊆ AF Q fails.'; col=C.orange; }
     } else if(exitAt<0){
       msg='In P at '+at+': red stays in P, blue leaves it. A fair path must take blue.';
     } else {
@@ -2056,8 +2033,8 @@ window.UG=(function(){
     let msg='', col=C.ink;
     if(!path.length) msg='Press Play: a random fair path from '+start+'.';
     else if(w<0) msg='In P: red stays in P, blue goes to Q. Every fair path from P reaches Q.';
-    else if(r<0) msg='Reached w = '+vertexAt(w)+' ∈ Q. The rest of the path (bold) is a fair path from w, and w ∈ Q ⊆ A_fF R.';
-    else { msg='Reached '+vertexAt(r)+' ∈ R. From P to w ∈ Q, and from w to R: '+start+' ∈ A_fF R.'; col=C.teal; }
+    else if(r<0) msg='Reached w = '+vertexAt(w)+' ∈ Q. The rest of the path (bold) is a fair path from w, and w ∈ Q ⊆ AF R.';
+    else { msg='Reached '+vertexAt(r)+' ∈ R. From P to w ∈ Q, and from w to R: '+start+' ∈ AF R.'; col=C.teal; }
     U.text(svg, 30, 492, msg, {anchor:'start', size:15, w:700, fill:col});
     $('status').innerHTML='step <b>'+path.length+'</b>';
   }
@@ -2065,7 +2042,7 @@ window.UG=(function(){
   reset();
 })();
 
-/* Figures 3 and 4 — a proof rule for P leads-to Q: one fair color leaves P */
+/* Figures 3 and 4 — a proof rule for P ⊆ AF Q: one fair color leaves P */
 function ltFigure(PFX, KEYS){
   const $=function(id){ return document.getElementById(PFX+id); };
   const svg=$('g'); if(!svg) return;
@@ -2118,7 +2095,7 @@ function ltFigure(PFX, KEYS){
     if(!path.length) msg=(mode==='syn')? 'Blue and green edges stay in P; every red edge from P leaves P. Press Play: a random fair path from p.'
       : 'Every '+NAME[m.c]+' edge from P leaves P; the other edges from P stay in P. Press Play.';
     else if(exitAt<0) msg='In P at '+at+'. A fair path must take '+NAME[m.c]+' at some step, and a '+NAME[m.c]+' edge from P leaves P.';
-    else { const e=path[exitAt]; msg='Left P at step '+(exitAt+1)+' on a '+NAME[e[2]]+' edge, '+e[0]+' → '+e[1]+'. '+(m.Q? e[1]+' ∈ Q = '+show(m.Q)+', so '+show(m.P)+' ↦ '+show(m.Q)+'.' : 'So P ↦ ¬P.'); col=C.teal; }
+    else { const e=path[exitAt]; msg='Left P at step '+(exitAt+1)+' on a '+NAME[e[2]]+' edge, '+e[0]+' → '+e[1]+'. '+(m.Q? e[1]+' ∈ Q = '+show(m.Q)+', so '+show(m.P)+' ⊆ AF '+show(m.Q)+'.' : 'So P ⊆ AF ¬P.'); col=C.teal; }
     U.text(svg, 30, 500, msg, {anchor:'start', size:15, w:700, fill:col});
     $('status').innerHTML='step <b>'+path.length+'</b>';
   }
@@ -2139,15 +2116,15 @@ ltFigure('lf_', ['3', '45', '6']);
   const LEVEL={7:0, 6:1, 4:2, 5:2, 3:3};
   const OFF={3:[0,48], 4:[0,48], 5:[0,48], 6:[0,50], 7:[-74,2]};
   const STEPS=[
-    {P:[7], Q:[7], hl:[], line:'Level 0:  {7} ↦ {7}, because Q ⊆ A_fF Q.'},
-    {P:[6], Q:[7], hl:['6,7,B'], line:'Level 1:  {6} ↦ {7} by ensures: {6} ▷ {6, 7}, and blue takes 6 to 7.'},
-    {P:[4,5], Q:[6,7], hl:['4,7,R','5,6,R'], line:'Level 2:  {4, 5} ↦ {6, 7} by ensures: {4, 5} ▷ {4, 5, 6, 7}, and red takes {4, 5} into {6, 7}.'},
-    {P:[6,7], Q:[7], hl:[], line:'Disjunction of levels 0 and 1:  {6, 7} ↦ {7}.'},
-    {P:[4,5], Q:[7], hl:[], line:'Transitivity:  {4, 5} ↦ {6, 7} ↦ {7}, so {4, 5} ↦ {7}.'},
-    {P:[3], Q:[4,5,6,7], hl:['3,4,B'], line:'Level 3:  {3} ↦ {4} by ensures (blue), so {3} ↦ {4, 5, 6, 7}  (a larger right side).'},
-    {P:[4,5,6,7], Q:[7], hl:[], line:'Disjunction of levels 0, 1 and 2:  {4, 5, 6, 7} ↦ {7}.'},
-    {P:[3], Q:[7], hl:[], line:'Transitivity:  {3} ↦ {4, 5, 6, 7} ↦ {7}, so {3} ↦ {7}.'},
-    {P:[3,4,5,6,7], Q:[7], hl:[], line:'Disjunction of all levels:  {3, 4, 5, 6, 7} ↦ {7}. This is all of A_fF {7}.'}];
+    {P:[7], Q:[7], hl:[], line:'Level 0:  {7} ⊆ AF {7}.'},
+    {P:[6], Q:[7], hl:['6,7,B'], line:'Level 1:  {6} ⊆ AF {7} by ensures: N({6}) ⊆ {6, 7}, and blue takes 6 to 7.'},
+    {P:[4,5], Q:[6,7], hl:['4,7,R','5,6,R'], line:'Level 2:  {4, 5} ⊆ AF {6, 7} by ensures: N({4, 5}) ⊆ {4, 5, 6, 7}, and red takes {4, 5} into {6, 7}.'},
+    {P:[6,7], Q:[7], hl:[], line:'Disjunction of levels 0 and 1:  {6, 7} ⊆ AF {7}.'},
+    {P:[4,5], Q:[7], hl:[], line:'Transitivity:  {4, 5} ⊆ AF {6, 7} and {6, 7} ⊆ AF {7}, so {4, 5} ⊆ AF {7}.'},
+    {P:[3], Q:[4,5,6,7], hl:['3,4,B'], line:'Level 3:  {3} ⊆ AF {4} by ensures (blue), so {3} ⊆ AF {4, 5, 6, 7}  (a larger right side).'},
+    {P:[4,5,6,7], Q:[7], hl:[], line:'Disjunction of levels 0, 1 and 2:  {4, 5, 6, 7} ⊆ AF {7}.'},
+    {P:[3], Q:[7], hl:[], line:'Transitivity:  {3} ⊆ AF {4, 5, 6, 7} and {4, 5, 6, 7} ⊆ AF {7}, so {3} ⊆ AF {7}.'},
+    {P:[3,4,5,6,7], Q:[7], hl:[], line:'Disjunction of all levels:  {3, 4, 5, 6, 7} ⊆ AF {7}. This is all of AF {7}.'}];
   let k=-1;
   function reset(){ k=-1; draw(); }
   function step(){ if(k>=STEPS.length-1) return false; k++; draw(); return true; }
