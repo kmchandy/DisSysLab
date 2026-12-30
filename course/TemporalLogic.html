@@ -126,6 +126,26 @@
   .proof .lead-in{display:block; font:700 11.5px/1 var(--sans);
     letter-spacing:.14em; text-transform:uppercase; color:var(--muted);
     margin:0 0 9px}
+  /* the one rule to remember: dark box, large formula */
+  .keyrule{margin:34px 0 16px; padding:22px 26px 20px; border-radius:14px;
+    background:var(--ink); color:#fff; box-shadow:0 6px 22px rgba(26,26,46,.18)}
+  .keyrule .lead-in{display:block; font:700 12px/1 var(--sans); letter-spacing:.16em;
+    text-transform:uppercase; color:#7fe0cc; margin-bottom:14px}
+  .keyrule .kf{font:400 clamp(20px,3.6vw,28px)/1.4 var(--mathf); text-align:center;
+    color:#fff; margin:4px 0 16px; padding:14px 10px; border-radius:10px;
+    background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.18);
+    overflow-x:auto}
+  .keyrule .kf .nw{white-space:nowrap; display:inline-block}
+  .keyrule var, .keyrule .math{color:#fff}
+  .keyrule .kwhy{color:rgba(255,255,255,.86); font-size:16.5px; margin:0 0 10px}
+  .keyrule .ksteps{list-style:none; counter-reset:ks; margin:0; padding:0;
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px}
+  .keyrule .ksteps li{counter-increment:ks; margin:0; padding:10px 12px 10px 44px;
+    position:relative; background:rgba(255,255,255,.07); border-radius:10px;
+    color:#fff; font-size:16px}
+  .keyrule .ksteps li::before{content:counter(ks); position:absolute; left:12px; top:10px;
+    width:22px; height:22px; border-radius:999px; background:#7fe0cc; color:var(--ink);
+    font:700 12.5px/22px var(--sans); text-align:center}
   .todo{margin:22px 0; padding:18px; border:2px dashed var(--line);
     border-radius:12px; color:var(--muted); font-size:14.5px; text-align:center}
   .todo-list{text-align:left}
@@ -901,15 +921,16 @@ Z[j], Z[j+1] = Z[j+1], Z[j]
       every computation.</p>
   </div>
 
-  <div class="thm">
-    <span class="lead-in">The safety proof rule</span>
-    <p><span class="math">invariant(<var>P</var>) &and; (<var>P</var> &sube; <var>Safe</var>) &ensp;&rArr;&ensp; <var>Init</var> &sube; AG <var>Safe</var></span></p>
-    <p>To prove that a system is safe, find an invariant inside the safe
-      states. In terms of the program, prove:</p>
-    <ol>
-      <li><span class="math"><var>Init</var> &sube; <var>P</var></span>;</li>
-      <li><span class="math">{<var>P</var>} <var>c</var> {<var>P</var>}</span> for every action <var>c</var>;</li>
-      <li><span class="math"><var>P</var> &sube; <var>Safe</var></span>.</li>
+  <div class="keyrule">
+    <span class="lead-in">The key idea &middot; The safety proof rule</span>
+    <div class="kf"><span class="nw">(<var>Init</var> &sube; <var>P</var>) &and;</span> <span class="nw">stable(<var>P</var>) &and;</span> <span class="nw">(<var>P</var> &sube; <var>Safe</var>)</span> <span class="nw">&ensp;&rArr;&ensp; <var>Init</var> &sube; AG <var>Safe</var></span></div>
+    <p class="kwhy">To prove that a system is safe, find an invariant inside
+      the safe states. This is what you actually do to prove safety. In
+      terms of the program, prove three things:</p>
+    <ol class="ksteps">
+      <li><span class="math"><var>Init</var> &sube; <var>P</var></span></li>
+      <li><span class="math">{<var>P</var>} <var>c</var> {<var>P</var>}</span> for every action <var>c</var></li>
+      <li><span class="math"><var>P</var> &sube; <var>Safe</var></span></li>
     </ol>
   </div>
 
