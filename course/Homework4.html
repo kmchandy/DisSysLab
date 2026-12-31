@@ -68,6 +68,8 @@
   ol.opts{list-style:upper-alpha; margin:0; padding-left:26px}
   ol.opts li{margin:0 0 5px}
   pre.prog{background:var(--panel); color:var(--ink); border:1px solid var(--line)}
+  pre.prog .cm{color:var(--muted)}
+  pre.prog .kw{color:var(--orange); font-weight:600}
   footer{margin-top:40px; font-size:14px; color:var(--muted)}
 </style>
 <link rel="stylesheet" href="homework-math.css">
@@ -79,7 +81,7 @@
 <a class="course-back" href="index.html#class-9">Back to course</a>
 <div class="kicker">DisSysLab &middot; Homework 4</div>
 <h1>UNITY proofs and sharing resources</h1>
-<p class="lead">Eighteen multiple-choice questions on classes 7 to 9. Choose
+<p class="lead">Nineteen multiple-choice questions on classes 7 to 9. Choose
 one answer for each. Everything you need is in
 <a href="UNITY.html">the UNITY model</a>,
 <a href="UNITYProofs.html">two UNITY proofs</a>,
@@ -98,7 +100,7 @@ one answer for each. Everything you need is in
       <li>It is executed infinitely often: at every point in a computation, it is executed again later.</li>
     </ol></li>
   <li class="q"><span class="qn">Question 2</span>
-    <p class="stem">An action is executed in a state where its condition is false, for example <code>if x &lt; 10 then x := x + 1</code> when <span class="math"><var>x</var> = 10</span>. What happens?</p>
+    <p class="stem">An action is executed in a state where its condition is false, for example <code>if x &lt; 10: x = x + 1</code> when <span class="math"><var>x</var> = 10</span>. What happens?</p>
     <ol class="opts">
       <li>Another action is executed instead.</li>
       <li>The program stops.</li>
@@ -108,148 +110,174 @@ one answer for each. Everything you need is in
 </ol>
 <h2>Part 2</h2>
 <p class="where">Safety</p>
-<p>Questions 3 to 7 are about this program. Both actions are fair.</p>
-<pre class="prog">initially  x = 0,  y = 0
-actions
-  a:  x := x + 1
-  b:  if y &lt; x then y := y + 1</pre>
+<p>Questions 3 to 8 are about this program, written in Python: the
+variables with their initial values, then one function for each action. All
+three actions are fair.</p>
+<pre class="prog">x, y = 0, 0                <span class="cm"># initially</span>
+
+<span class="kw">def</span> a():                    <span class="cm"># fair</span>
+    <span class="kw">global</span> x
+    x = x + 1
+
+<span class="kw">def</span> b():                    <span class="cm"># fair</span>
+    <span class="kw">global</span> y
+    <span class="kw">if</span> y &lt; x:
+        y = y + 1
+
+<span class="kw">def</span> c():                    <span class="cm"># fair</span>
+    <span class="kw">global</span> x
+    <span class="kw">if</span> x &gt; 2:
+        x = x - 1
+
+<span class="cm"># A computation calls the actions for ever, in any order in which</span>
+<span class="cm"># every action is called infinitely often. For example:</span>
+<span class="cm">#     import random</span>
+<span class="cm">#     while True: random.choice([a, b, c])()</span></pre>
 <ol class="mc" start="3">
   <li class="q"><span class="qn">Question 3</span>
     <p class="stem">Which predicate is <b>stable</b>?</p>
     <ol class="opts">
-      <li><span class="math"><var>x</var> = 0</span></li>
       <li><span class="math"><var>x</var> &ge; 5</span></li>
+      <li><span class="math"><var>x</var> &ge; 2</span></li>
+      <li><span class="math"><var>x</var> = 0</span></li>
       <li><span class="math"><var>y</var> = 0</span></li>
-      <li><span class="math"><var>x</var> &lt; 5</span></li>
     </ol></li>
   <li class="q"><span class="qn">Question 4</span>
-    <p class="stem">Which predicate is an <b>invariant</b>?</p>
+    <p class="stem">Without action <code>c</code>, <span class="math"><var>y</var> &le; <var>x</var></span> would be an invariant. With <code>c</code>, it is not. Which sequence of actions, starting from the initial state, ends in a state with <span class="math"><var>y</var> &gt; <var>x</var></span>?</p>
     <ol class="opts">
-      <li><span class="math"><var>x</var> &le; 3</span></li>
-      <li><span class="math"><var>y</var> = <var>x</var></span></li>
-      <li><span class="math"><var>y</var> &le; <var>x</var></span></li>
-      <li><span class="math"><var>y</var> &gt; 0</span></li>
+      <li><code>a a c</code></li>
+      <li><code>a b</code></li>
+      <li><code>a a a b b b c</code></li>
+      <li><code>b</code></li>
     </ol></li>
   <li class="q"><span class="qn">Question 5</span>
-    <p class="stem">To prove that <span class="math"><var>y</var> &le; <var>x</var></span> is stable, what do you check?</p>
+    <p class="stem">Which predicate is an <b>invariant</b> of this program?</p>
     <ol class="opts">
-      <li>One Hoare triple for each action: <span class="math">{<var>y</var> &le; <var>x</var>} a {<var>y</var> &le; <var>x</var>}</span> and <span class="math">{<var>y</var> &le; <var>x</var>} b {<var>y</var> &le; <var>x</var>}</span>.</li>
-      <li>Only the initial state.</li>
-      <li>Only the actions that are fair.</li>
-      <li>Every possible computation of the program.</li>
+      <li><span class="math"><var>y</var> &ge; 0</span></li>
+      <li><span class="math"><var>y</var> = <var>x</var></span></li>
+      <li><span class="math"><var>x</var> &le; 3</span></li>
+      <li><span class="math"><var>y</var> &le; <var>x</var></span></li>
     </ol></li>
   <li class="q"><span class="qn">Question 6</span>
+    <p class="stem">To prove that <span class="math"><var>x</var> &ge; 2</span> is stable, what do you check?</p>
+    <ol class="opts">
+      <li>Only actions <code>a</code> and <code>c</code>, because <code>b</code> does not change <var>x</var>.</li>
+      <li>Every possible computation of the program.</li>
+      <li>Only the initial state.</li>
+      <li>One Hoare triple for each action: <span class="math">{<var>x</var> &ge; 2} a {<var>x</var> &ge; 2}</span>, <span class="math">{<var>x</var> &ge; 2} b {<var>x</var> &ge; 2}</span> and <span class="math">{<var>x</var> &ge; 2} c {<var>x</var> &ge; 2}</span>.</li>
+    </ol></li>
+  <li class="q"><span class="qn">Question 7</span>
     <p class="stem">Recall <span class="math"><var>P</var> unless <var>Q</var> &equiv; <var>P</var> &#x25B7; (<var>P</var> &or; <var>Q</var>)</span>. Which property holds?</p>
     <ol class="opts">
       <li><span class="math">(<var>x</var> = 3) unless <i>false</i></span></li>
-      <li><span class="math">(<var>x</var> = 3) unless (<var>x</var> = 5)</span></li>
-      <li><span class="math">(<var>y</var> = 0) unless (<var>x</var> = 0)</span></li>
       <li><span class="math">(<var>x</var> = 3) unless (<var>x</var> = 4)</span></li>
+      <li><span class="math">(<var>x</var> = 3) unless (<var>x</var> = 2 &or; <var>x</var> = 4)</span></li>
+      <li><span class="math">(<var>y</var> = 0) unless (<var>x</var> = 0)</span></li>
     </ol></li>
-  <li class="q"><span class="qn">Question 7</span>
-    <p class="stem">We want to prove that <span class="math"><var>y</var> &le; <var>x</var> + 1</span> always holds, with the rule: <span class="math">invariant <var>P</var> &and; [<var>P</var> &rArr; <i>Safe</i>]</span> gives <i>Safe</i> always. Which <var>P</var> works?</p>
+  <li class="q"><span class="qn">Question 8</span>
+    <p class="stem">We want to prove that whenever <span class="math"><var>x</var> &lt; 2</span>, also <span class="math"><var>y</var> &le; <var>x</var></span>. The rule is: <span class="math">invariant <var>P</var> &and; [<var>P</var> &rArr; <i>Safe</i>]</span> gives <i>Safe</i> always. Which <var>P</var> works?</p>
     <ol class="opts">
       <li><span class="math"><i>true</i></span></li>
-      <li><span class="math"><var>y</var> = 0</span></li>
+      <li><span class="math"><var>x</var> &ge; 2 &or; <var>y</var> &le; <var>x</var></span></li>
       <li><span class="math"><var>y</var> &le; <var>x</var></span></li>
-      <li><span class="math"><var>x</var> = <var>y</var></span></li>
+      <li><span class="math"><var>y</var> = 0</span></li>
     </ol></li>
 </ol>
 <h2>Part 3</h2>
 <p class="where">Progress</p>
-<p>Questions 8 to 10 are about the same program.</p>
-<ol class="mc" start="8">
-  <li class="q"><span class="qn">Question 8</span>
+<p>Questions 9 to 11 are about the same program.</p>
+<ol class="mc" start="9">
+  <li class="q"><span class="qn">Question 9</span>
     <p class="stem">Which leads-to property holds?</p>
     <ol class="opts">
-      <li><span class="math"><var>x</var> = 1 &#x21A6; <var>x</var> = 0</span></li>
       <li><span class="math"><var>x</var> = 0 &#x21A6; <var>x</var> = 1</span></li>
-      <li><span class="math"><var>x</var> = 5 &#x21A6; <var>x</var> = 0</span></li>
+      <li><span class="math"><var>x</var> = 1 &#x21A6; <var>x</var> = 0</span></li>
       <li><span class="math"><var>y</var> = 1 &#x21A6; <var>y</var> = 0</span></li>
-    </ol></li>
-  <li class="q"><span class="qn">Question 9</span>
-    <p class="stem">Which property follows directly from <b>ensures</b>, using one fair action that takes every state of <var>P</var> out of <var>P</var>?</p>
-    <ol class="opts">
-      <li><span class="math"><var>x</var> = 2 &#x21A6; <var>x</var> &ne; 2</span>, using action <code>a</code></li>
-      <li><span class="math"><i>true</i> &#x21A6; <var>x</var> &gt; 10</span>, using action <code>a</code></li>
-      <li><span class="math"><var>x</var> = 2 &#x21A6; <var>x</var> &ne; 2</span>, using action <code>b</code></li>
-      <li><span class="math"><var>y</var> = 2 &#x21A6; <var>y</var> &ne; 2</span>, using action <code>b</code></li>
+      <li><span class="math"><var>x</var> = 5 &#x21A6; <var>x</var> = 2</span></li>
     </ol></li>
   <li class="q"><span class="qn">Question 10</span>
-    <p class="stem">From <span class="math"><var>x</var> = 1 &#x21A6; <var>x</var> = 2</span> and <span class="math"><var>x</var> = 2 &#x21A6; <var>x</var> = 3</span>, which rule gives <span class="math"><var>x</var> = 1 &#x21A6; <var>x</var> = 3</span>?</p>
+    <p class="stem">Which property follows directly from <b>ensures</b>, using one fair action that takes every state of <var>P</var> out of <var>P</var>?</p>
     <ol class="opts">
-      <li>Induction on a measure</li>
-      <li>Disjunction</li>
-      <li>Transitivity</li>
-      <li>Ensures</li>
+      <li><span class="math"><i>true</i> &#x21A6; <var>x</var> &gt; 10</span>, using action <code>a</code></li>
+      <li><span class="math"><var>y</var> = 2 &#x21A6; <var>y</var> &ne; 2</span>, using action <code>b</code></li>
+      <li><span class="math"><var>x</var> = 2 &#x21A6; <var>x</var> &ne; 2</span>, using action <code>a</code></li>
+      <li><span class="math"><var>x</var> = 2 &#x21A6; <var>x</var> &ne; 2</span>, using action <code>c</code></li>
     </ol></li>
   <li class="q"><span class="qn">Question 11</span>
+    <p class="stem">From <span class="math"><var>x</var> = 1 &#x21A6; <var>x</var> = 2</span> and <span class="math"><var>x</var> = 2 &#x21A6; <var>x</var> = 3</span>, which rule gives <span class="math"><var>x</var> = 1 &#x21A6; <var>x</var> = 3</span>?</p>
+    <ol class="opts">
+      <li>Ensures</li>
+      <li>Transitivity</li>
+      <li>Disjunction</li>
+      <li>Induction on a measure</li>
+    </ol></li>
+  <li class="q"><span class="qn">Question 12</span>
     <p class="stem">The sorting program swaps neighbouring entries of a list that are out of order. Which <b>measure</b> proves that the list eventually becomes sorted?</p>
     <ol class="opts">
-      <li>The largest entry in the list.</li>
       <li>The number of pairs of entries that are out of order.</li>
+      <li>The largest entry in the list.</li>
       <li>The length of the list.</li>
       <li>The number of actions executed so far.</li>
     </ol></li>
-  <li class="q"><span class="qn">Question 12</span>
+  <li class="q"><span class="qn">Question 13</span>
     <p class="stem">In the sorting program, suppose the action that swaps the first two entries is <b>not</b> fair. What can happen?</p>
     <ol class="opts">
-      <li>The list <code>[2, 1, 3]</code> stays unsorted for ever.</li>
-      <li>A sorted list becomes unsorted again.</li>
       <li>The list loses one of its numbers.</li>
+      <li>A sorted list becomes unsorted again.</li>
       <li>Nothing different: the list is still sorted eventually.</li>
+      <li>The list <code>[2, 1, 3]</code> stays unsorted for ever.</li>
     </ol></li>
-  <li class="q"><span class="qn">Question 13</span>
+  <li class="q"><span class="qn">Question 14</span>
     <p class="stem">Induction on a measure <var>M</var> proves <span class="math"><var>P</var> &#x21A6; <var>Q</var></span>. Which condition does it need, for every <var>k</var>?</p>
     <ol class="opts">
+      <li>From a state of <var>P</var> outside <var>Q</var> with <span class="math"><var>M</var> = <var>k</var></span>, the program eventually reaches <var>Q</var> or a state of <var>P</var> with <span class="math"><var>M</var> &lt; <var>k</var></span>.</li>
+      <li>Every action is fair.</li>
       <li><var>M</var> goes down at every step of the program.</li>
       <li><var>M</var> is 0 in the initial state.</li>
-      <li>Every action is fair.</li>
-      <li>From a state of <var>P</var> outside <var>Q</var> with <span class="math"><var>M</var> = <var>k</var></span>, the program eventually reaches <var>Q</var> or a state of <var>P</var> with <span class="math"><var>M</var> &lt; <var>k</var></span>.</li>
     </ol></li>
 </ol>
 <h2>Part 4</h2>
 <p class="where">Dining philosophers and sharing resources</p>
 <p>See the class 8 and 9 lectures.</p>
-<ol class="mc" start="14">
-  <li class="q"><span class="qn">Question 14</span>
+<ol class="mc" start="15">
+  <li class="q"><span class="qn">Question 15</span>
     <p class="stem">In the dining philosophers algorithm, which invariants together give <b>safety</b>, that neighbors never eat at the same time?</p>
     <ol class="opts">
-      <li><code>ONE</code>, one fork per edge, and <code>HOLD</code>, an eating philosopher holds all its forks.</li>
       <li>Every philosopher is hungry.</li>
-      <li><code>DIRTY</code>: thinking philosophers hold only dirty forks.</li>
       <li><code>acyclic</code>: the priority graph has no cycle.</li>
-    </ol></li>
-  <li class="q"><span class="qn">Question 15</span>
-    <p class="stem">Why does a <b>thinking</b> philosopher always give a fork when a neighbor asks for it?</p>
-    <ol class="opts">
-      <li>Every fork it holds is clean.</li>
-      <li>It holds no forks.</li>
-      <li>It has the highest priority.</li>
-      <li>Every fork it holds is dirty, and it is not eating.</li>
+      <li><code>DIRTY</code>: thinking philosophers hold only dirty forks.</li>
+      <li><code>ONE</code>, one fork per edge, and <code>HOLD</code>, an eating philosopher holds all its forks.</li>
     </ol></li>
   <li class="q"><span class="qn">Question 16</span>
-    <p class="stem">Which action of the dining philosophers program is <b>not</b> fair?</p>
+    <p class="stem">Why does a <b>thinking</b> philosopher always give a fork when a neighbor asks for it?</p>
     <ol class="opts">
-      <li>Finishing eating.</li>
-      <li>Becoming hungry.</li>
-      <li>Giving a requested dirty fork.</li>
-      <li>Delivering a message.</li>
+      <li>It has the highest priority.</li>
+      <li>Every fork it holds is dirty, and it is not eating.</li>
+      <li>It holds no forks.</li>
+      <li>Every fork it holds is clean.</li>
     </ol></li>
   <li class="q"><span class="qn">Question 17</span>
-    <p class="stem">With an order on resources, agents ask for resources highest first. Why can agents not deadlock?</p>
+    <p class="stem">Which action of the dining philosophers program is <b>not</b> fair?</p>
     <ol class="opts">
-      <li>Every agent has a clock.</li>
-      <li>An agent waits only for a resource below everything it holds, so there is no cycle of agents each waiting for the next.</li>
-      <li>Only one agent is ever thirsty at a time.</li>
-      <li>Managers take resources back from waiting agents.</li>
+      <li>Giving a requested dirty fork.</li>
+      <li>Becoming hungry.</li>
+      <li>Delivering a message.</li>
+      <li>Finishing eating.</li>
     </ol></li>
   <li class="q"><span class="qn">Question 18</span>
+    <p class="stem">With an order on resources, agents ask for resources highest first. Why can agents not deadlock?</p>
+    <ol class="opts">
+      <li>Only one agent is ever thirsty at a time.</li>
+      <li>Managers take resources back from waiting agents.</li>
+      <li>Every agent has a clock.</li>
+      <li>An agent waits only for a resource below everything it holds, so there is no cycle of agents each waiting for the next.</li>
+    </ol></li>
+  <li class="q"><span class="qn">Question 19</span>
     <p class="stem">In the progress proof for priority by stamps, why must we first wait until every clock has passed <var>T</var>, the time in agent <var>a</var>'s stamp?</p>
     <ol class="opts">
+      <li>Before then, managers do not keep queues.</li>
       <li>Before then, <var>a</var> is not thirsty.</li>
       <li>Before then, resources are not tokens.</li>
-      <li>Before then, managers do not keep queues.</li>
       <li>Before then, newly thirsty agents could get stamps earlier than <var>a</var>'s, so the number of requests ahead of <var>a</var> could grow.</li>
     </ol></li>
 </ol>
