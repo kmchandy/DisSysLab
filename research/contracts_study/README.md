@@ -1,8 +1,8 @@
 # Contracts study
 
-The experiments for
-[paper_scaffold_contracts.md](../../docs/research/paper_scaffold_contracts.md),
-following [contracts_study_plan.md](../../docs/research/contracts_study_plan.md).
+The experiments for the contracts paper. Its scaffold
+(`paper_scaffold_contracts.md`) and study plan (`contracts_study_plan.md`)
+are not in the repository yet.
 Nothing here ships to PyPI, and nothing here imports from the
 repository's working copy of `dissyslab`: the study runs on DisSysLab
 2.0.0 as released.
