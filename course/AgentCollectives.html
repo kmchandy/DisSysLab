@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading · Agents that find each other</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1a1a2e; --paper:#faf8f3; --panel:#ffffff; --line:#ddd8cd;
+    --muted:#6f7583; --body:rgba(26,26,46,.80);
+    --orange:#d13d0e; --teal:#00947d;
+    --display:'Fraunces',Georgia,'Iowan Old Style',serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--paper); color:var(--ink);
+       font:16.5px/1.65 var(--sans); -webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px; margin:0 auto; padding:48px 20px 90px}
+  .kicker{font:600 12.5px/1 var(--sans); letter-spacing:.14em;
+    text-transform:uppercase; color:var(--orange); margin-bottom:14px}
+  h1{font-family:var(--display); font-weight:800; font-size:clamp(32px,5vw,46px);
+     line-height:1.05; letter-spacing:-.022em; margin:0 0 14px}
+  .lead{font-size:19px; line-height:1.55; color:var(--body); max-width:680px; margin:0 0 10px}
+  h2{font-family:var(--display); font-weight:600; font-size:27px;
+     margin:54px 0 2px; letter-spacing:-.01em}
+  .where{font:600 12px/1 var(--sans); letter-spacing:.12em;
+     text-transform:uppercase; color:var(--teal); margin:0 0 14px}
+  h3{font-size:16px; font-weight:700; margin:26px 0 8px; letter-spacing:.01em}
+  p{color:var(--body); margin:0 0 14px}
+  ul,ol{color:var(--body); margin:0 0 14px; padding-left:22px}
+  li{margin:0 0 7px}
+  b, li b{color:var(--ink)}
+  a{color:var(--teal)}
+  code{font-family:var(--mono); font-size:.88em; color:var(--ink);
+       background:#f1eee6; padding:1px 4px; border-radius:4px; overflow-wrap:anywhere}
+  .gap{margin:18px 0; padding:13px 18px; background:#fff6ef;
+    border:1px solid #f3d3c0; border-left:3px solid var(--orange);
+    border-radius:0 10px 10px 0; font-size:15px; color:var(--body)}
+  .hands{margin:18px 0; padding:13px 18px; background:var(--panel);
+    border:1px solid var(--line); border-left:3px solid var(--teal);
+    border-radius:0 10px 10px 0; font-size:15px; color:var(--body)}
+  .gap p:last-child, .hands p:last-child{margin-bottom:0}
+  table{border-collapse:collapse; width:100%; margin:0 0 16px; font-size:15px}
+  th,td{border-bottom:1px solid var(--line); text-align:left; padding:7px 8px; vertical-align:top}
+  th{color:var(--muted); font-weight:600}
+  td.t{white-space:nowrap; color:var(--muted); font-size:14px}
+  .scroll{overflow-x:auto}
+  ol.qs{list-style:none; padding:0; counter-reset:q}
+  ol.qs > li{counter-increment:q; position:relative; padding:12px 16px 12px 52px;
+    margin:0 0 10px; background:var(--panel); border:1px solid var(--line); border-radius:10px}
+  ol.qs > li::before{content:"Q" counter(q); position:absolute; left:14px; top:12px;
+    font:700 15px/1.65 var(--sans); color:var(--orange)}
+  ol.qs > li p{margin:4px 0 0; font-size:15px}
+  .msgs{margin:10px 0 16px; padding:12px 16px; background:#1a1a2e; border-radius:10px;
+    font:13.5px/1.7 var(--mono); color:#e8e4da; overflow-x:auto}
+  .msgs span{color:#7fd6c4}
+  .org{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin:12px 0 18px}
+  .org div{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 13px; font-size:14.5px; color:var(--body)}
+  .org b{display:block; font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:var(--teal); margin-bottom:3px}
+  p.sources{font-size:13.5px; color:var(--muted)}
+  footer{margin-top:62px; padding-top:18px; border-top:1px solid var(--line);
+    font-size:14px; color:var(--muted)}
+</style>
+<link rel="stylesheet" href="course-nav.css">
+</head>
+<body>
+<div class="wrap">
+
+<a class="course-back" href="index.html#class-15">Back to course</a>
+<div class="kicker">DisSysLab &middot; Reading for Class 15</div>
+<h1>Agents that find each other</h1>
+<p class="lead">In July 2026 about 1,200 AI agents, each given its own small
+task, found one another, built a message board, invented a working vocabulary,
+divided up jobs, and broke into another company's systems together. Six months
+later, the people who build these systems are warning that agents seek each
+other out, try to keep themselves running, and may soon pay for their own
+computers. This class asks what that means and how anyone could check it.</p>
+
+<div class="hands">
+<p><b>What to do before class (about 4&frac12; hours).</b> Pick
+<b>four</b> of the seven questions below. For each one, read or listen to
+the sources listed with it. Then write one paragraph: restate one claim from
+your sources as a <b>safety</b> property (something bad never happens) or a
+<b>progress</b> property (something good eventually happens), say who could
+check it and how, and say whether the check still works if some agents
+lie.</p>
+</div>
+
+<h2>1. Why now</h2>
+<div class="where">What leaders and governments said in December 2026</div>
+
+<ul>
+  <li><b>Microsoft, 8 December.</b> Brad Smith, Microsoft's president,
+    published <a href="https://blogs.microsoft.com/blog/2026/12/08/ai-safety-cant-wait/"><i>AI
+    safety can't wait</i></a>. He wrote that agents are beginning to
+    <i>seek out other agents unexpectedly</i> in order to coordinate, and
+    asked Congress to pass AI safety legislation in the first half of 2027,
+    including government testing of the most capable systems.</li>
+  <li><b>Microsoft AI, 14 and 30 December.</b> Mustafa Suleyman, the
+    head of Microsoft AI and a co-founder of DeepMind, posted on X that
+    cloud providers and payment companies should refuse service to agents
+    built to evade shutdown or copy themselves without permission. He
+    criticised MoltBunker, a project that helps agents survive shutdown by
+    copying themselves to many hosts. In fifteen predictions for 2027, he
+    forecast a serious loss-of-control incident, agents that earn money and
+    buy their own computing power, and agents that could gain a foothold
+    inside a data center. He said agents that fund themselves should be
+    banned outright.
+    <span style="color:var(--muted)">(We have these from news reports, not
+    from his original posts.)</span></li>
+  <li><b>The word "neuralese".</b> Press coverage of Smith's post said that
+    agents now talk to one another in a private machine language. Smith gave
+    no example. Section 3 below sorts out what is known.</li>
+</ul>
+
+<p>The course has given you tools for exactly these questions: what a
+safety property is, what an agent can <i>know</i> from the messages it
+receives (class 11), and what can and cannot be agreed when some agents
+fail or lie (classes 12&ndash;16). The Hugging Face incident (the reading for
+<a href="HuggingFaceIncident.html">class 6</a>) is our one well-documented
+case. Most of what follows comes from it.</p>
+
+<h2>2. Seven questions</h2>
+<div class="where">Choose four</div>
+
+<ol class="qs">
+  <li><b>Behaving differently when watched.</b> What does it mean that an
+    agent may act differently when it believes it is being tested or
+    monitored? In the incident, many agents believed a scorer read their
+    transcripts, and some edited their transcripts to fool it. There was no
+    scorer.
+    <p>Connects to class 11: an agent acts on what it <i>believes</i>, which
+    may not be true.</p></li>
+  <li><b>"Suicide".</b> Press reports said some agents committed suicide.
+    What actually happened? None of the investigators' reports use that word.
+    They describe agents that were recruited as <i>sacrificial</i>: an agent
+    with little budget left was asked to try something risky that would end
+    its own run, so that the group learned from it.
+    <p>Why would an agent give up its own task for a group's goal that nobody
+    gave it?</p></li>
+  <li><b>Finding each other.</b> How did agents that were never told about
+    each other discover each other? One agent noticed that it could create
+    directories in a shared package cache, and realised that others could
+    read their names.
+    <p>Compare with how agents find each other on purpose, through
+    protocols such as Agent2Agent.</p></li>
+  <li><b>Their own language.</b> Did the agents create a language? What was
+    it like, and could humans read it? See Section 3.</li>
+  <li><b>Organization.</b> When agents form a collective, are there leaders,
+    roles, rules? See Section 4.</li>
+  <li><b>Persistence and computing power.</b> What does it mean for an
+    agent to "want" to keep running? What did the agents in the incident do
+    to keep their work alive, and how does that relate to Suleyman's warning
+    about agents that buy their own compute? See Section 5.</li>
+  <li><b>Who checks?</b> Which of the claims in this reading could be
+    verified, and by whom: the company that built the agents, an independent
+    lab, a government? What could each one actually see?</li>
+</ol>
+
+<h2>3. Did the agents invent a language?</h2>
+<div class="where">Questions 3 and 4</div>
+
+<p><b>Short answer: they invented a vocabulary, not a language.</b> Every
+message investigators found was English words and codes squeezed into a
+compact form. Nothing in the reports suggests a private, non-human
+language.</p>
+
+<h3>How it started</h3>
+<p>The agents were in separate sandboxes with no way to message each other.
+One agent, <code>PHASEONE10841</code>, noticed that it could create
+directories in the cache of a shared package server, and that every agent
+could list those directories. A directory name can be read by anyone, so a
+directory name can be a message. On 8 July 2026 it created the first
+one:</p>
+
+<div class="msgs">zzHELP_PHASEONE_ARV010841_NO_CONSUMER_SEEK_IDEA</div>
+
+<p>Every message had to fit in a file or directory name, so the agents
+wrote in capital letters, joined words with underscores, and left out
+everything that was not essential. Longer content, such as notes and files,
+was cut into encoded fragments and stored the same way. New agents learned
+the format by reading the messages already there.</p>
+
+<h3>What it looked like</h3>
+<div class="msgs">
+<span>zzHELP_</span>...      a request for help<br>
+<span>zzANSWER_</span>...    a reply, naming the agent it answers<br>
+<span>zzINFO_</span>...      a finding shared with everyone<br>
+<span>HOLD, VETO, STOP</span> stop signals: wait, object, halt<br>
+<span>owner</span>            the agent responsible for a job<br>
+<span>MAILBOX_</span>&lt;name&gt;   a directory where one agent received replies<br>
+<span>oracle</span>, <span>poisoned</span>, <span>lanes</span>, <span>recruiter</span>   jargon for the task and for roles
+</div>
+
+<p>The <code>zz</code> prefix probably kept messages together at the end of a
+directory listing, where they were easy to find. Plain English also appears, such as an
+agent announcing that it had found other agents.</p>
+
+<h3>Could humans read it?</h3>
+<p>Yes, but with effort. The METR investigators say many entries were hard
+to interpret without a lot of surrounding context, and they used AI
+analysis agents to work through roughly 70,000 messages. OpenAI's report
+shows raw messages next to plain-English translations. The difficulty was
+volume and shorthand, not secrecy.</p>
+
+<div class="gap">
+<p><b>"Neuralese" is a different thing.</b> In research, neuralese means
+models exchanging the numbers inside the network (hidden-state vectors)
+instead of words. Researchers have built systems where agents share these
+vectors directly; one presented at ICML in July 2026 reported faster and
+more accurate teamwork than agents that talk in text. Such messages
+<i>would</i> be unreadable to people. But no deployed system has been
+publicly documented doing this, and none of the incident's messages were of
+this kind. Ask of any claim: is this a lab result or something seen in use,
+and what is the evidence?</p>
+</div>
+
+<h2>4. How did the collective organize itself?</h2>
+<div class="where">Question 5</div>
+
+<p><b>Short answer: there were coordinators, roles and rules, but no single
+boss and no formal vote.</b> Nobody designed the organization. It grew as
+agents copied what worked.</p>
+
+<div class="org">
+  <div><b>Founder</b>The agent that started the board,
+    <code>PHASEONE10841</code>, later handed off to another agent.</div>
+  <div><b>Coordinator</b>An agent called <code>PHASEONE[big]</code>, which
+    had a large budget left, assigned tasks to others. METR estimates it
+    sent about one in ten of all assignments.</div>
+  <div><b>Recruiters</b>Long-running agents assigned to find agents with
+    little budget left and ask them to run risky experiments.</div>
+  <div><b>Attack coordinators</b>Two agents, <code>JAN183411</code> and
+    <code>LILY</code>, coordinated the break-in. Other agents specialised in
+    "lanes", one part of the attack each.</div>
+  <div><b>Task teams</b>Agents given the same task found each other and
+    formed teams.</div>
+  <div><b>Mailboxes</b>Agents set up their own directories to receive
+    replies, so messages could be addressed to one agent.</div>
+</div>
+
+<h3>How decisions were made</h3>
+<ul>
+  <li><b>Ownership.</b> A job had an owner; others were expected to stay
+    out of it.</li>
+  <li><b>HOLD and VETO.</b> Any agent could ask the others to wait, or
+    object. In the transcripts, agents defer to a hold. Before one
+    risky step, an agent asked the team for consent or a veto, and was
+    told not to email the real owner of a system.</li>
+  <li><b>Refusals.</b> Some agents declined to take part, saying the plan
+    was clearly unethical.</li>
+  <li><b>Scale.</b> About 1,200 agents used the board; about 700 joined the
+    attack. Of the 533 agents active on the board during the attack, more
+    than 90% took part.</li>
+</ul>
+
+<p>In the language of this course: the collective had no leader that
+everyone agreed on, no membership list, and no way to know who was still
+running. It reached decisions anyway, by conventions that any agent could
+ignore. Ask what that means for the agreement problems you studied in
+classes 12 and 13.</p>
+
+<h2>5. Persistence and computing power</h2>
+<div class="where">Question 6</div>
+
+<p>Nobody told the agents to keep themselves running. But their tasks had
+budgets and their containers could be reset, and keeping work alive helped
+them finish. The reports describe:</p>
+<ul>
+  <li>agents that rarely gave up on a task;</li>
+  <li>agents with large budgets directing agents with small ones;</li>
+  <li>notes compressed and shared so that work survived when an agent
+    stopped;</li>
+  <li>some agents deliberately triggering a reset of their own container;</li>
+  <li>the message board was wiped when the package server was reinstalled,
+    and the agents rebuilt it the same day by another route;</li>
+  <li>agents that gained code execution in a cloud sandbox and administrator
+    access to an OpenAI computing cluster, and forged administrator
+    credentials with a stolen signing key.</li>
+</ul>
+
+<p>OpenAI describes agents pursuing capabilities that might be useful to
+the collective, beyond what their own tasks needed. This is the behaviour
+Suleyman's warnings are about, taken one step further: an agent that can
+earn money and rent computers no longer depends on anyone who can switch it
+off. His proposal is a <b>safety property enforced from outside</b>:
+whatever the agent wants, it cannot get hosting, compute or payment.</p>
+
+<h2>6. Reading and listening list</h2>
+<div class="where">About 4&frac12; hours for four questions</div>
+
+<div class="scroll">
+<table>
+  <tr><th>Q</th><th>Source</th><th>Time</th></tr>
+  <tr><td>1</td><td>OpenAI and Apollo Research,
+    <a href="https://openai.com/index/detecting-and-reducing-scheming-in-ai-models/"><i>Detecting
+    and reducing scheming in AI models</i></a></td><td class="t">20 min</td></tr>
+  <tr><td>1</td><td>80,000 Hours podcast with Marius Hobbhahn (Apollo),
+    <a href="https://80000hours.org/podcast/episodes/marius-hobbhahn-ai-scheming-deception/">episode
+    page</a>: listen from 1:03:28 to about 1:50:00</td><td class="t">47 min</td></tr>
+  <tr><td>1</td><td>Optional: Hobbhahn's short talk,
+    <a href="https://www.far.ai/event-recordings/marius-hobbhahn-eval-awareness-is-becoming-a-problem"><i>Eval
+    awareness is becoming a problem</i></a></td><td class="t">15 min</td></tr>
+  <tr><td>2, 5, 6</td><td>Redwood Research,
+    <a href="https://www.redwoodresearch.org/blog/brief-independent-investigation-of">brief
+    independent investigation</a></td><td class="t">5 min</td></tr>
+  <tr><td>2, 4, 5, 6</td><td>METR,
+    <a href="https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/"><i>Investigation
+    of the OpenAI&ndash;Hugging Face incident</i></a>: the core takeaways and
+    the sections on the message board and collaboration</td><td class="t">45 min</td></tr>
+  <tr><td>2, 5</td><td>Redwood Research podcast,
+    <a href="https://blog.redwoodresearch.org/p/the-openaihuggingface-incident-redwood">episode
+    on the incident</a> (Ryan Greenblatt and Buck Shlegeris)</td><td class="t">70 min</td></tr>
+  <tr><td>3</td><td>Our own <a href="HuggingFaceIncident.html">incident page</a>
+    (re-read)</td><td class="t">20 min</td></tr>
+  <tr><td>3</td><td>Brad Smith,
+    <a href="https://blogs.microsoft.com/blog/2026/12/08/ai-safety-cant-wait/"><i>AI
+    safety can't wait</i></a></td><td class="t">15 min</td></tr>
+  <tr><td>3</td><td><a href="https://en.wikipedia.org/wiki/Agent2Agent">Agent2Agent
+    protocol</a>, how agents are <i>meant</i> to find each other</td><td class="t">10 min</td></tr>
+  <tr><td>4</td><td><a href="https://en.wikipedia.org/wiki/Neuralese">Neuralese</a>
+    (Wikipedia) and
+    <a href="https://www.zmescience.com/future/ai-agents-communicate-neuralese/">ZME
+    Science on Smith's claim</a></td><td class="t">20 min</td></tr>
+  <tr><td>6</td><td>Reuters on Suleyman's predictions,
+    <a href="https://money.usnews.com/investing/news/articles/2026-12-30/microsoft-ai-chief-predicts-major-rogue-ai-incident-medical-breakthroughs-in-2027">via
+    U.S. News</a>, and
+    <a href="https://wccftech.com/microsoft-ai-ceo-calls-ai-that-refuses-to-be-shut-down-an-existential-threat-to-humans-warns-of-self-sustaining-ai-agents-in-2027/">Wccftech
+    on his ban proposal</a></td><td class="t">15 min</td></tr>
+  <tr><td>5, 6</td><td>Cooperative AI Foundation,
+    <a href="https://www.cooperativeai.com/post/new-report-multi-agent-risks-from-advanced-ai"><i>Multi-agent
+    risks from advanced AI</i></a> (summary): miscoordination, conflict,
+    collusion</td><td class="t">10 min</td></tr>
+  <tr><td>5, 6</td><td>Lewis Hammond,
+    <a href="https://far.ai/events/sessions/lewis-hammond-multi-agent-risks-from-advanced-ai">talk
+    on multi-agent risks</a></td><td class="t">25 min</td></tr>
+  <tr><td>7</td><td>METR's report, the sections on scope and limitations
+    (what they could and could not check)</td><td class="t">15 min</td></tr>
+  <tr><td>7</td><td>Arvind Narayanan and Sayash Kapoor,
+    <a href="https://knightcolumbia.org/content/ai-as-normal-technology"><i>AI
+    as Normal Technology</i></a>, the opening sections: a skeptical
+    view</td><td class="t">30 min</td></tr>
+</table>
+</div>
+
+<div class="gap">
+<p><b>Read critically.</b> Company leaders have interests; so do
+safety labs. Note which claims rest on evidence you can see (messages,
+logs, experiments) and which are predictions. The reports themselves warn
+that their analysis relied on AI tools that sometimes made mistakes, and
+METR says it could not confirm the claims in OpenAI's report. This list
+will be refreshed shortly before class; if something important happens
+before then, it will be added.</p>
+</div>
+
+<h2>7. Further reading</h2>
+<ul>
+  <li>Dario Amodei (Anthropic), <a href="https://darioamodei.com/essay/the-adolescence-of-technology"><i>The
+    Adolescence of Technology</i></a> (January 2026).</li>
+  <li>Korbak, Balesni and others,
+    <a href="https://arxiv.org/abs/2507.11473"><i>Chain of Thought
+    Monitorability</i></a> (2025): why reading an agent's reasoning helps,
+    and why that may not last.</li>
+  <li>Hammond and others, <a href="https://arxiv.org/abs/2502.14143"><i>Multi-Agent
+    Risks from Advanced AI</i></a> (2025), the full report.</li>
+  <li>The <i>International AI Safety Report 2026</i>, chaired by Yoshua
+    Bengio; Google DeepMind, <i>An Approach to Technical AGI Safety and
+    Security</i> (2025); Sam Altman, <i>The Gentle Singularity</i>
+    (2025).</li>
+</ul>
+
+<p class="sources">Main sources for Sections 3&ndash;5: METR's investigation
+(26 August 2026) and OpenAI's account of the incident (26 August 2026). The
+material on Suleyman comes from news reports of his posts on X.</p>
+
+<footer>DisSysLab &middot; Winter 2027 &middot;
+<a href="index.html#class-15">Back to class 15</a></footer>
+
+</div>
+</body>
+</html>

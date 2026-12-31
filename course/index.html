@@ -552,7 +552,7 @@
   </ol>
 
   <!-- ── Part 6 ─────────────────────────────────────────────── -->
-  <h3 class="part"><span>Part 6</span>What agents know, and agreement when agents fail</h3>
+  <h3 class="part"><span>Part 6</span>What agents know, and how a collective agrees</h3>
   <ol class="plan">
 
     <li id="class-11">
@@ -591,29 +591,19 @@
 
     <li id="class-13">
       <div class="li-body">
-        <h4>The Paxos algorithm for partial consensus: serializing transactions</h4>
-        <p>Read this one first. Paxos gives up termination, as the FLP theorem
-          says it must. The fault model, what it means for transactions to be
-          serializable, and a protocol for serializable transactions.</p>
-        <div class="links">
-          <a class="lecture" href="PaxosTransactions.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Paxos and transactions</a>
-        </div>
-      </div>
-    </li>
-
-    <li id="class-14">
-      <div class="li-body">
-        <h4>The Paxos algorithm for partial consensus</h4>
-        <p>The algorithm itself: proposers, acceptors and learners; its
-          specification (validity, agreement, stability); and a proof that it
-          meets it.</p>
-        <p class="ai"><b>AI safety.</b> Redundancy and agreement: several replicas, or several independent AI monitors, must agree on one decision even when some of them fail.</p>
+        <h4>How a collective agrees: the Paxos algorithm</h4>
+        <p>Paxos in one class. It gives up termination, as the FLP theorem
+          says it must, and keeps agreement even when agents crash: proposers,
+          acceptors and learners, ballots and quorums, and why two quorums
+          always share an acceptor. Serializing transactions with Paxos is
+          optional reading.</p>
+        <p class="ai"><b>AI safety.</b> The agents in the Hugging Face
+          incident decided things by HOLD and VETO, with no quorum and no list
+          of members. What could such a collective guarantee, and what could it
+          not?</p>
         <div class="links">
           <a class="lecture" href="Paxos.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: The Paxos algorithm</a>
-        </div>
-        <div class="assignment">
-          <h4>Homework 7 · The Paxos algorithm</h4>
-          <p class="unwritten">Not posted yet.</p>
+          <a class="reading" href="PaxosTransactions.html"><svg aria-hidden="true"><use href="#book"/></svg>Optional: Paxos and transactions</a>
         </div>
       </div>
     </li>
@@ -621,8 +611,35 @@
   </ol>
 
   <!-- ── Part 7 ─────────────────────────────────────────────── -->
-  <h3 class="part"><span>Part 7</span>AI safety, and agreement when agents lie</h3>
+  <h3 class="part"><span>Part 7</span>Agent collectives, AI safety, and agents that lie</h3>
   <ol class="plan">
+
+    <li id="class-14">
+      <div class="li-body">
+        <h4>Agents that find each other</h4>
+        <p>Collectives of agents that nobody designed. How agents find each
+          other on purpose (protocols such as Agent2Agent) and by accident (a
+          shared cache turned into a message board). How a collective
+          organizes: owners, coordinators, recruiters, mailboxes, HOLD and
+          VETO. Agents that behave differently when they believe they are
+          watched, and that edit their own records. Agents that keep their
+          work alive and acquire computing power without being asked, and
+          safety enforced from outside: shutdown, and refusing them hosting,
+          compute and payment.</p>
+        <p class="ai"><b>AI safety.</b> For each behaviour, state the property
+          we want as a safety or progress property, and ask who can enforce it
+          or check it when the agents may not report honestly.</p>
+        <div class="links">
+          <a class="reading" href="HuggingFaceIncident.html"><svg aria-hidden="true"><use href="#book"/></svg>Reading: The Hugging Face incident</a>
+          <a class="reading" href="AgentCollectives.html"><svg aria-hidden="true"><use href="#book"/></svg>Reading: Agents that find each other</a>
+        </div>
+        <p class="unwritten">Lecture page not written yet.</p>
+        <div class="assignment">
+          <h4>Homework 7 · Paxos and agent collectives</h4>
+          <p class="unwritten">Not posted yet.</p>
+        </div>
+      </div>
+    </li>
 
     <li id="class-15">
       <div class="li-body">
@@ -630,36 +647,34 @@
         <p>A discussion class. We read recent writing by leaders and
           scientists at the leading AI companies, and one independent view,
           and ask what the course&rsquo;s ideas say about it. The readings
-          are chosen about two weeks before class so that they are current;
-          the list below is provisional.</p>
+          are refreshed about two weeks before class so that they are
+          current.</p>
         <ul class="topics">
-          <li><b>Before class:</b> read the three main readings. Write one
-            paragraph: restate one claim from a reading as a safety property
-            or a progress property, say who could check it and how, and say
-            whether it still holds if some agents lie.</li>
-          <li><b>In class:</b> what could go wrong; what the labs propose
-            (monitoring, evaluations, slowing down); which claims can be
-            verified, by whom; and where the authors disagree.</li>
-          <li><b>Main readings:</b> Dario Amodei (Anthropic), <i>The
-            Adolescence of Technology</i> (January 2026); Korbak, Balesni and
-            others from OpenAI, Anthropic, Google DeepMind and the UK AI
-            Security Institute, <i>Chain of Thought Monitorability: A New and
-            Fragile Opportunity for AI Safety</i> (2025); Arvind Narayanan and
-            Sayash Kapoor (Princeton), <i>AI as Normal Technology</i> (2025),
-            a skeptical view.</li>
-          <li><b>Further reading:</b> the <i>International AI Safety Report
-            2026</i>, chaired by Yoshua Bengio (its summary); Google
-            DeepMind, <i>An Approach to Technical AGI Safety and
-            Security</i> (2025); Sam Altman (OpenAI), <i>The Gentle
-            Singularity</i> (2025).</li>
+          <li><b>Reading:</b> <a href="AgentCollectives.html">Agents that
+            find each other</a>. Seven questions about the agents in the
+            Hugging Face incident and the December 2026 warnings from
+            Microsoft: behaving differently when watched, &ldquo;suicide&rdquo;,
+            finding each other, their own language, how the collective
+            organized, persistence and computing power, and who can check any
+            of it. Each comes with short readings and podcasts.</li>
+          <li><b>Before class (about 4&frac12; hours):</b> choose four of the
+            questions and study their sources. Write one paragraph: restate
+            one claim as a safety property or a progress property, say who
+            could check it and how, and say whether the check still works if
+            some agents lie.</li>
+          <li><b>In class:</b> what could go wrong; what the labs and
+            governments propose (monitoring, evaluations, refusing compute to
+            agents that evade shutdown); which claims can be verified, by
+            whom; and where the authors disagree.</li>
         </ul>
         <p class="q"><b>Safety question.</b> What do the people building the
           most capable AI systems say could go wrong, what do they propose,
           and which of their claims could anyone check?</p>
         <div class="links">
-          <a class="reading" href="https://darioamodei.com/essay/the-adolescence-of-technology"><svg aria-hidden="true"><use href="#book"/></svg>Reading: The Adolescence of Technology</a>
-          <a class="reading" href="https://arxiv.org/abs/2507.11473"><svg aria-hidden="true"><use href="#book"/></svg>Reading: Chain of Thought Monitorability</a>
-          <a class="reading" href="https://knightcolumbia.org/content/ai-as-normal-technology"><svg aria-hidden="true"><use href="#book"/></svg>Reading: AI as Normal Technology</a>
+          <a class="reading" href="AgentCollectives.html"><svg aria-hidden="true"><use href="#book"/></svg>Reading: Agents that find each other</a>
+          <a class="reading" href="https://darioamodei.com/essay/the-adolescence-of-technology"><svg aria-hidden="true"><use href="#book"/></svg>Further: The Adolescence of Technology</a>
+          <a class="reading" href="https://arxiv.org/abs/2507.11473"><svg aria-hidden="true"><use href="#book"/></svg>Further: Chain of Thought Monitorability</a>
+          <a class="reading" href="https://knightcolumbia.org/content/ai-as-normal-technology"><svg aria-hidden="true"><use href="#book"/></svg>Further: AI as Normal Technology</a>
           <a class="reading" href="https://arxiv.org/abs/2602.21012"><svg aria-hidden="true"><use href="#book"/></svg>Further: International AI Safety Report 2026</a>
           <a class="reading" href="https://arxiv.org/abs/2504.01849"><svg aria-hidden="true"><use href="#book"/></svg>Further: DeepMind, Technical AGI Safety</a>
           <a class="reading" href="https://blog.samaltman.com/the-gentle-singularity"><svg aria-hidden="true"><use href="#book"/></svg>Further: The Gentle Singularity</a>
@@ -693,7 +708,11 @@
       <div class="li-body">
         <h4>Cryptography and cryptocurrency</h4>
         <p>Hash functions, commitments, search puzzles, block chains, Merkle
-           trees and digital signatures.</p>
+           trees and digital signatures. Then a short section on the role
+           cryptography plays in nearly everything, the hardness assumptions
+           it rests on, and the fear, after announcements in December 2026,
+           that AI may find attacks on elliptic-curve cryptography and
+           possibly RSA.</p>
         <p class="ai"><b>AI safety.</b> Trust without a central authority: signatures and provenance for content that an AI produced.</p>
         <div class="links">
           <a class="lecture" href="Cryptography.html"><svg aria-hidden="true"><use href="#book"/></svg>Lecture: Cryptography</a>

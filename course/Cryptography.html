@@ -938,6 +938,74 @@ c = H(r &#8214; prediction)
     double-spending problem, and ends with Bitcoin itself.
   </p>
 
+<h2>5. Everything rests on an assumption, and a new fear</h2>
+
+  <p>Almost every secure thing a computer does depends on the tools on
+    this page. When a browser shows a padlock, the two sides agreed on a
+    secret key using public-key cryptography, usually on an elliptic curve.
+    Software updates are accepted only if they carry the maker's signature.
+    Logins, payments, messaging apps and Bitcoin all depend on signatures.
+    So does any system of agents that trusts a message because it is
+    signed.</p>
+
+  <p>None of these tools is <i>proved</i> secure. Each rests on a problem
+    that experts believe is hard because many people have tried for decades
+    and failed:</p>
+  <ul>
+    <li><b>RSA</b> rests on the difficulty of factoring a very large number
+      into its two prime factors.</li>
+    <li><b>Elliptic-curve cryptography</b> (ECDSA, used by Bitcoin, and the
+      key agreement used by most web traffic) rests on the difficulty of the
+      discrete logarithm problem on an elliptic curve.</li>
+  </ul>
+  <p>&ldquo;Unforgeable&rdquo; in Section 3 means &ldquo;unforgeable if this
+    problem is hard&rdquo;. If someone finds a fast way to solve it, every
+    signature made with that scheme can be forged.</p>
+
+  <p><b>The old fear: quantum computers.</b> A large enough quantum computer
+    could factor numbers and solve elliptic-curve discrete logarithms
+    quickly. No such computer exists yet, but governments and companies are
+    already moving to new <i>post-quantum</i> schemes, which rest on
+    different problems.</p>
+
+  <p><b>The new fear: AI.</b> In late 2026 the question became whether AI
+    systems could find new attacks on these problems.</p>
+  <ul>
+    <li>In late November 2026 Anthropic published theoretical results, found
+      with an AI model, on the mathematics behind lattice cryptography, the
+      basis of the new post-quantum standards. Cryptographers who reviewed
+      them concluded that they do not break the standards as used.</li>
+    <li>In early December 2026, AI companies said their researchers had
+      found weaknesses in some of the public-key cryptography used on the
+      internet, and US security agencies urged a faster move to post-quantum
+      cryptography. The agencies said the threat was not immediate or
+      widespread. No details were made public; one mathematician read the
+      announcements as pointing to elliptic curves.</li>
+    <li>As of the end of December 2026, nobody has published a practical
+      attack on RSA or on the elliptic curves in wide use. The fear is that
+      elliptic curves, and possibly RSA, will turn out to be weaker than
+      believed, and that it will be an AI that shows it.</li>
+  </ul>
+
+  <div class="case">
+  <p><b>Why this matters in this course.</b> A safety argument that says
+    &ldquo;only the holder of the key can sign&rdquo; is only as strong as
+    the hardness assumption under it. Good designs plan for an assumption to
+    fail: they can switch to a different scheme quickly (people call this
+    <i>crypto-agility</i>), and they do not let one broken tool break
+    everything. Ask of any system you build: which of its guarantees depend
+    on cryptography, and what happens to them if the cryptography is
+    broken?</p>
+  </div>
+
+  <p class="hint">Sources: Brown University,
+    <a href="https://www.brown.edu/news/2026-12-10/hoffstein-cryptography-cybersecurity-ai">interview
+    with Jeffrey Hoffstein</a> (10 December 2026); QuSecure,
+    <a href="https://www.qusecure.com/has-ai-broken-encryption/"><i>Has AI
+    broken encryption?</i></a> (a company that sells post-quantum products;
+    updated 7 December 2026). These summarise statements whose details were
+    not released. This section will be updated before class.</p>
+
 <h2>Summary</h2>
 
   <table class="cmp">
@@ -950,7 +1018,8 @@ c = H(r &#8214; prediction)
         difficulty we can set</td></tr>
     <tr><td><b>Hash pointer</b></td><td>Detects any change to the data</td>
         <td>Block chains and Merkle trees</td></tr>
-    <tr><td><b>Digital signature</b></td><td>Unforgeable</td>
+    <tr><td><b>Digital signature</b></td><td>Unforgeable, if the underlying
+        problem is hard</td>
         <td>Authorised payments; public keys as identities</td></tr>
   </table>
 
