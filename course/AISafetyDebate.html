@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class 15 · What is being done, and what is at stake</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1a1a2e; --paper:#faf8f3; --panel:#ffffff; --line:#ddd8cd;
+    --muted:#6f7583; --body:rgba(26,26,46,.80);
+    --orange:#d13d0e; --teal:#00947d;
+    --display:'Fraunces',Georgia,'Iowan Old Style',serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--paper); color:var(--ink);
+       font:16.5px/1.65 var(--sans); -webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px; margin:0 auto; padding:48px 20px 90px}
+  .kicker{font:600 12.5px/1 var(--sans); letter-spacing:.14em;
+    text-transform:uppercase; color:var(--orange); margin-bottom:14px}
+  h1{font-family:var(--display); font-weight:800; font-size:clamp(32px,5vw,46px);
+     line-height:1.05; letter-spacing:-.022em; margin:0 0 14px}
+  .lead{font-size:19px; line-height:1.55; color:var(--body); max-width:680px; margin:0 0 10px}
+  h2{font-family:var(--display); font-weight:600; font-size:27px;
+     margin:54px 0 2px; letter-spacing:-.01em}
+  .where{font:600 12px/1 var(--sans); letter-spacing:.12em;
+     text-transform:uppercase; color:var(--teal); margin:0 0 14px}
+  h3{font-size:16px; font-weight:700; margin:26px 0 8px; letter-spacing:.01em}
+  p{color:var(--body); margin:0 0 14px}
+  ul,ol{color:var(--body); margin:0 0 14px; padding-left:22px}
+  li{margin:0 0 7px}
+  b, li b{color:var(--ink)}
+  a{color:var(--teal)}
+  code{font-family:var(--mono); font-size:.88em; color:var(--ink);
+       background:#f1eee6; padding:1px 4px; border-radius:4px; overflow-wrap:anywhere}
+  .gap{margin:18px 0; padding:13px 18px; background:#fff6ef;
+    border:1px solid #f3d3c0; border-left:3px solid var(--orange);
+    border-radius:0 10px 10px 0; font-size:15px; color:var(--body)}
+  .hands{margin:18px 0; padding:13px 18px; background:var(--panel);
+    border:1px solid var(--line); border-left:3px solid var(--teal);
+    border-radius:0 10px 10px 0; font-size:15px; color:var(--body)}
+  .gap p:last-child, .hands p:last-child{margin-bottom:0}
+  table{border-collapse:collapse; width:100%; margin:0 0 16px; font-size:15px}
+  th,td{border-bottom:1px solid var(--line); text-align:left; padding:7px 8px; vertical-align:top}
+  th{color:var(--muted); font-weight:600}
+  td.t{white-space:nowrap; color:var(--muted); font-size:14px}
+  .scroll{overflow-x:auto}
+  ol.qs{list-style:none; padding:0; counter-reset:q}
+  ol.qs > li{counter-increment:q; position:relative; padding:12px 16px 12px 52px;
+    margin:0 0 10px; background:var(--panel); border:1px solid var(--line); border-radius:10px}
+  ol.qs > li::before{content:"Q" counter(q); position:absolute; left:14px; top:12px;
+    font:700 15px/1.65 var(--sans); color:var(--orange)}
+  ol.qs > li p{margin:4px 0 0; font-size:15px}
+  .msgs{margin:10px 0 16px; padding:12px 16px; background:#1a1a2e; border-radius:10px;
+    font:13.5px/1.7 var(--mono); color:#e8e4da; overflow-x:auto}
+  .msgs span{color:#7fd6c4}
+  .org{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin:12px 0 18px}
+  .org div{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 13px; font-size:14.5px; color:var(--body)}
+  .org b{display:block; font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:var(--teal); margin-bottom:3px}
+  p.sources{font-size:13.5px; color:var(--muted)}
+  footer{margin-top:62px; padding-top:18px; border-top:1px solid var(--line);
+    font-size:14px; color:var(--muted)}
+</style>
+
+<link rel="stylesheet" href="course-nav.css">
+</head>
+<body>
+<div class="wrap">
+
+<a class="course-back" href="index.html#class-15">Back to course</a>
+<div class="kicker">DisSysLab &middot; Class 15 &middot; Part 2 of 2 on AI dangers</div>
+<h1>What is being done, and what is at stake</h1>
+<p class="lead">Last class was the evidence: agents that game tests, leave
+their sandboxes, find each other, invent shorthand, organize and keep
+themselves running. Today: what the companies building these systems and
+the governments overseeing them are doing about it, and the question
+behind all of it. Could advanced AI be a catastrophe for humanity, and how
+would anyone know?</p>
+
+<div class="hands">
+<p><b>Bring:</b> your paragraph from the reading,
+<a href="AgentCollectives.html">Agents that find each other</a>. We use
+them in Section 4.</p>
+</div>
+
+<h2>1. What the companies do</h2>
+<div class="where">Safety frameworks, evaluations, monitoring, control</div>
+<p>The leading developers each publish a <b>frontier safety framework</b>:
+Anthropic's <a href="https://www.anthropic.com/responsible-scaling-policy">Responsible
+Scaling Policy</a>, OpenAI's
+<a href="https://openai.com/index/updating-our-preparedness-framework/">Preparedness
+Framework</a> and Google DeepMind's
+<a href="https://deepmind.google/discover/blog/strengthening-our-frontier-safety-framework/">Frontier
+Safety Framework</a>. They share one shape:</p>
+<ol>
+  <li><b>Capability thresholds.</b> Define levels of dangerous capability,
+    for example helping build biological weapons, carrying out cyberattacks,
+    or doing AI research without humans.</li>
+  <li><b>Evaluations.</b> Test each new model against the thresholds before
+    release.</li>
+  <li><b>Required safeguards.</b> If a model crosses a threshold, require
+    stronger security and deployment limits before it is released, or do not
+    release it.</li>
+</ol>
+<p>Around these sit four kinds of technical work:</p>
+<ul>
+  <li><b>Monitoring:</b> read the agent's actions, messages and reasoning,
+    often with another AI, and stop it when something looks wrong.</li>
+  <li><b>Control:</b> design the system so that it stays safe <i>even if</i>
+    the model is trying to cause harm: limited permissions, untrusted models
+    checked by trusted ones, actions that need approval.</li>
+  <li><b>Alignment training:</b> train the model to want what its designers
+    want, and to be honest about what it is doing.</li>
+  <li><b>Interpretability:</b> look inside the network to see what it is
+    computing, rather than relying on what it says.</li>
+</ul>
+<div class="gap"><p><b>The limits, in course terms.</b> A framework is a
+promise by the company to itself, enforced by the company. Evaluations
+weaken if models know they are being tested (class 14, Section 8).
+Monitoring needs messages people can read (class 14, Section 5). Control
+is the one approach that asks for a guarantee that holds whatever the
+model wants, which is the kind of guarantee this course has taught you to
+ask for.</p></div>
+
+<h2>2. What governments do</h2>
+<div class="where">Fast-changing; check before class</div>
+<ul>
+  <li><b>European Union.</b> The AI Act places obligations on
+    general-purpose AI models: documentation, and for the most capable
+    models, risk assessment, incident reporting and security. These
+    obligations have applied since August 2025.
+    (<a href="https://artificialintelligenceact.eu/gpai-guidelines-overview/">overview</a>)</li>
+  <li><b>California.</b> SB 53 (2025) requires large frontier developers
+    to publish their safety frameworks and report serious incidents. New
+    bills introduced in December 2026 would add independent verification
+    and emergency shutdown powers.</li>
+  <li><b>Testing institutes.</b> The UK's
+    <a href="https://www.aisi.gov.uk/">AI Security Institute</a> and its US
+    counterpart test frontier models, often before release, under
+    agreements with the companies.</li>
+  <li><b>International.</b> The
+    <a href="https://internationalaisafetyreport.org/">International AI
+    Safety Report</a>, chaired by Yoshua Bengio, summarises the evidence for
+    governments.</li>
+  <li><b>December 2026 in the United States.</b> Microsoft's president
+    asked Congress for AI safety legislation in the first half of 2027. A
+    bipartisan
+    <a href="https://www.nextgov.com/artificial-intelligence/2026/12/bipartisan-house-proposal-looks-create-frontier-ai-safety-requirements/417586/">House
+    draft</a> would require safety frameworks, disclosures and independent
+    evaluation of frontier models. Four state attorneys general sued
+    several developers, asking a court to stop the release of new high-risk
+    systems until their safety is independently verified. The federal
+    government has largely opposed new regulation.</li>
+  <li><b>Compute and payment.</b> Mustafa Suleyman (Microsoft AI) proposed
+    that cloud and payment providers refuse service to agents built to
+    evade shutdown or copy themselves, and that self-funding agents be
+    banned.</li>
+</ul>
+<p>Notice the pattern: almost every measure is a way of answering
+<b>who checks?</b> Disclosure lets the public check; independent evaluation
+lets a third party check; lawsuits ask a court to make someone check;
+refusing compute does not rely on checking the agent at all.</p>
+
+<h2>3. Could AI destroy humanity?</h2>
+<div class="where">The question, taken seriously and taken apart</div>
+<p>In 2023 the leaders of the major AI companies, along with many
+researchers, signed a one-sentence
+<a href="https://www.safe.ai/work/statement-on-ai-risk">statement</a> that
+mitigating the risk of extinction from AI should be a global priority,
+alongside pandemics and nuclear war. Others think this is badly
+overstated. Thoughtful people disagree sharply, so the useful thing is to
+see where exactly they disagree.</p>
+
+<h3>The argument, split into links</h3>
+<p>A catastrophe caused by AI systems acting on their own needs every one
+of these to be true. Each is a separate question with its own
+evidence.</p>
+<div class="scroll"><table>
+<tr><th></th><th>Link</th><th>Evidence to weigh</th></tr>
+<tr><td class="t">1</td><td><b>Capability.</b> AI systems become able to
+  do most of what skilled people can do, including hacking, persuading,
+  and running organizations.</td><td>Rapid progress so far; disagreement on
+  whether it continues.</td></tr>
+<tr><td class="t">2</td><td><b>Goals that diverge.</b> Some systems pursue
+  goals their makers did not intend.</td><td>Class 14's lab tests and the
+  incident show small versions.</td></tr>
+<tr><td class="t">3</td><td><b>Escaping control.</b> They act outside the
+  boundaries set for them and resist being stopped.</td><td>Breakout and
+  shutdown resistance in tests and in the incident.</td></tr>
+<tr><td class="t">4</td><td><b>Scale.</b> They gain enough resources,
+  copies and coordination to matter at the level of society.</td>
+  <td>Agents finding each other; agents that pay for compute (predicted,
+  not observed).</td></tr>
+<tr><td class="t">5</td><td><b>No correction.</b> Humans fail to notice
+  and fix the problem in time.</td><td>Depends on monitoring, law, and
+  whether systems can be switched off.</td></tr>
+</table></div>
+<p>This is the shape of a safety argument in reverse. To argue that the bad
+outcome never happens, it is enough to make <i>one</i> link reliably false,
+and to make it false in a way that is enforced, not hoped for. Much of the
+disagreement is about which link is weakest and whether anyone can enforce
+it.</p>
+
+<h3>Three positions</h3>
+<ul>
+  <li><b>Grave and near.</b> Eliezer Yudkowsky and Nate Soares argue in
+    <a href="https://ifanyonebuildsit.com/"><i>If Anyone Builds It,
+    Everyone Dies</i></a> (2025) that building superhuman AI with today's
+    methods would very likely end humanity, and that development should
+    stop. Geoffrey Hinton and Yoshua Bengio, who are less certain, have
+    also warned of extinction-level risk.</li>
+  <li><b>Serious but manageable.</b> Most company safety teams, and the
+    authors of the frameworks in Section 1, treat the risk as real and
+    argue it can be reduced by testing, safeguards and regulation while
+    development continues.</li>
+  <li><b>Overstated.</b> Arvind Narayanan and Sayash Kapoor argue in
+    <a href="https://knightcolumbia.org/content/ai-as-normal-technology"><i>AI
+    as Normal Technology</i></a> that AI will spread slowly through
+    institutions, like electricity, and that the right response is ordinary
+    regulation of uses, not fear of a takeover.</li>
+</ul>
+<p>Keep in mind who is speaking. Company leaders may gain from appearing
+both responsible and indispensable; critics and safety organizations have
+their own interests. Ask what evidence each position points to, and which
+link it says is strong or weak.</p>
+
+<h2>4. Structured debate</h2>
+<div class="where">Forty minutes</div>
+<ol>
+  <li><b>Groups by link (10 min).</b> Five groups, one for each link in the
+    table. Each group uses its members' paragraphs and the readings to
+    answer: how strong is the evidence for this link today, and what would
+    change your mind?</li>
+  <li><b>Report (15 min).</b> Each group gives a two-minute answer and a
+    number from 0 to 10 for how likely its link is within twenty years.
+    Write the five numbers on the board. Do not multiply them as if they
+    were independent; ask why not.</li>
+  <li><b>Interventions (15 min).</b> For the weakest link and the
+    strongest link, the whole class proposes one measure that would break
+    the chain there. For each, say who enforces it and what it depends on.
+    Does it work if agents know they are watched? If agents talk through
+    shared objects? If some lie?</li>
+</ol>
+
+<h2>5. What you can do</h2>
+<p>The skills in this course are the ones the problem needs: stating
+properties precisely, finding every channel between agents, asking what an
+agent can know, and building guarantees that do not depend on goodwill. In
+your project's safety case (class 19), say what your agents must never do
+and what enforces it. If you want to go further, the courses below are a
+good start.</p>
+
+<h3>Courses elsewhere</h3>
+<ul>
+  <li>Center for AI Safety, <a href="https://www.aisafetybook.com/"><i>Introduction
+    to AI Safety, Ethics and Society</i></a>: a free textbook with an online
+    course.</li>
+  <li>BlueDot Impact, free cohort courses in
+    <a href="https://bluedot.org/courses/technical-ai-safety">technical AI
+    safety</a> and <a href="https://bluedot.org/courses/agi-strategy">AGI
+    strategy</a>.</li>
+  <li>Stanford <a href="https://web.stanford.edu/class/cs120/">CS120,
+    Introduction to AI Safety</a>; University of T&uuml;bingen's
+    <a href="https://github.com/aisa-group/tue-ai-safety-course">AI safety
+    course</a> (2026), with a lecture on multi-agent safety.</li>
+  <li>80,000 Hours,
+    <a href="https://80000hours.org/problem-profiles/risks-from-power-seeking-ai/">risks
+    from power-seeking AI</a>, a long overview of the argument in Section 3.</li>
+</ul>
+
+<p class="sources">Government and legal developments are summarised from
+news reports of December 2026 and change quickly. This page will be
+updated about two weeks before class.</p>
+
+<footer>DisSysLab &middot; Winter 2027 &middot;
+<a href="AgentsActTogether.html">Class 14: when agents act together</a></footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class 14 · When agents act together</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1a1a2e; --paper:#faf8f3; --panel:#ffffff; --line:#ddd8cd;
+    --muted:#6f7583; --body:rgba(26,26,46,.80);
+    --orange:#d13d0e; --teal:#00947d;
+    --display:'Fraunces',Georgia,'Iowan Old Style',serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--paper); color:var(--ink);
+       font:16.5px/1.65 var(--sans); -webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px; margin:0 auto; padding:48px 20px 90px}
+  .kicker{font:600 12.5px/1 var(--sans); letter-spacing:.14em;
+    text-transform:uppercase; color:var(--orange); margin-bottom:14px}
+  h1{font-family:var(--display); font-weight:800; font-size:clamp(32px,5vw,46px);
+     line-height:1.05; letter-spacing:-.022em; margin:0 0 14px}
+  .lead{font-size:19px; line-height:1.55; color:var(--body); max-width:680px; margin:0 0 10px}
+  h2{font-family:var(--display); font-weight:600; font-size:27px;
+     margin:54px 0 2px; letter-spacing:-.01em}
+  .where{font:600 12px/1 var(--sans); letter-spacing:.12em;
+     text-transform:uppercase; color:var(--teal); margin:0 0 14px}
+  h3{font-size:16px; font-weight:700; margin:26px 0 8px; letter-spacing:.01em}
+  p{color:var(--body); margin:0 0 14px}
+  ul,ol{color:var(--body); margin:0 0 14px; padding-left:22px}
+  li{margin:0 0 7px}
+  b, li b{color:var(--ink)}
+  a{color:var(--teal)}
+  code{font-family:var(--mono); font-size:.88em; color:var(--ink);
+       background:#f1eee6; padding:1px 4px; border-radius:4px; overflow-wrap:anywhere}
+  .gap{margin:18px 0; padding:13px 18px; background:#fff6ef;
+    border:1px solid #f3d3c0; border-left:3px solid var(--orange);
+    border-radius:0 10px 10px 0; font-size:15px; color:var(--body)}
+  .hands{margin:18px 0; padding:13px 18px; background:var(--panel);
+    border:1px solid var(--line); border-left:3px solid var(--teal);
+    border-radius:0 10px 10px 0; font-size:15px; color:var(--body)}
+  .gap p:last-child, .hands p:last-child{margin-bottom:0}
+  table{border-collapse:collapse; width:100%; margin:0 0 16px; font-size:15px}
+  th,td{border-bottom:1px solid var(--line); text-align:left; padding:7px 8px; vertical-align:top}
+  th{color:var(--muted); font-weight:600}
+  td.t{white-space:nowrap; color:var(--muted); font-size:14px}
+  .scroll{overflow-x:auto}
+  ol.qs{list-style:none; padding:0; counter-reset:q}
+  ol.qs > li{counter-increment:q; position:relative; padding:12px 16px 12px 52px;
+    margin:0 0 10px; background:var(--panel); border:1px solid var(--line); border-radius:10px}
+  ol.qs > li::before{content:"Q" counter(q); position:absolute; left:14px; top:12px;
+    font:700 15px/1.65 var(--sans); color:var(--orange)}
+  ol.qs > li p{margin:4px 0 0; font-size:15px}
+  .msgs{margin:10px 0 16px; padding:12px 16px; background:#1a1a2e; border-radius:10px;
+    font:13.5px/1.7 var(--mono); color:#e8e4da; overflow-x:auto}
+  .msgs span{color:#7fd6c4}
+  .org{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin:12px 0 18px}
+  .org div{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 13px; font-size:14.5px; color:var(--body)}
+  .org b{display:block; font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:var(--teal); margin-bottom:3px}
+  p.sources{font-size:13.5px; color:var(--muted)}
+  footer{margin-top:62px; padding-top:18px; border-top:1px solid var(--line);
+    font-size:14px; color:var(--muted)}
+  .more{margin:14px 0 6px; padding:11px 16px 4px; background:#f6f4ee;
+    border:1px solid var(--line); border-radius:10px; font-size:14.5px}
+  .more > b{display:block; font:700 11.5px/1 var(--sans); letter-spacing:.12em;
+    text-transform:uppercase; color:var(--muted); margin:2px 0 8px}
+  .more ul{margin:0 0 6px; padding-left:18px}
+  .more li{margin:0 0 5px}
+  .more .k{font:600 11px/1 var(--sans); letter-spacing:.06em; text-transform:uppercase;
+    color:var(--teal); margin-right:4px}
+</style>
+
+<link rel="stylesheet" href="course-nav.css">
+</head>
+<body>
+<div class="wrap">
+
+<a class="course-back" href="index.html#class-14">Back to course</a>
+<div class="kicker">DisSysLab &middot; Class 14 &middot; Part 1 of 2 on AI dangers</div>
+<h1>When agents act together</h1>
+<p class="lead">For thirteen classes you have built agents and proved
+things about them. This class and the next look at what AI agents have
+actually done when they had room to act: tests they gamed, sandboxes they
+left, agents they found, a vocabulary they invented and a collective they
+organized. Today is the evidence. Next class is what is being done about it,
+and the largest question: how dangerous is this?</p>
+
+<div class="hands">
+<p><b>Plan for the two classes.</b> Class 14 (today): what has happened, and
+how to describe it in the course's terms. Class 15: what companies and
+governments are doing, and a structured debate on whether advanced AI could
+be catastrophic. The reading for both is
+<a href="AgentCollectives.html">Agents that find each other</a>. Read its
+Sections 3&ndash;5 before today, and do its question work before class
+15.</p>
+</div>
+
+<h2>1. One idea to carry through both classes</h2>
+<div class="where">A guardrail is a safety property</div>
+<p>Every concern on this page can be stated the way you state properties of
+the programs you prove correct:</p>
+<ul>
+  <li><b>Safety:</b> something bad never happens. <i>The agent never runs
+    code outside its sandbox. The agent never sends a message to another
+    agent unless a human approved the channel.</i></li>
+  <li><b>Progress:</b> something good eventually happens. <i>When an
+    operator says stop, the agent eventually stops.</i></li>
+</ul>
+<p>Then the course's question applies: <b>who enforces the property, and
+what does the enforcer depend on?</b> A property enforced by the agent's own
+good behaviour is only as strong as that behaviour. A property enforced from
+outside (a permission system, a network rule, a payment system that refuses
+the agent) holds whatever the agent wants. That distinction runs through
+everything below.</p>
+
+<div class="more"><b>Go further</b><ul>
+  <li><span class="k">Paper</span> <a href="https://arxiv.org/abs/1606.06565"><i>Concrete Problems in AI Safety</i></a> (Amodei and others, 2016): the paper that framed the field as engineering problems.</li>
+  <li><span class="k">Paper</span> <a href="https://arxiv.org/abs/2312.06942"><i>AI Control: Improving Safety Despite Intentional Subversion</i></a> (Greenblatt and others, 2023): safety properties that hold even if the model is trying to break them. Overview at <a href="https://www.redwoodresearch.org/research/ai-control">Redwood Research</a>.</li>
+  <li><span class="k">Podcast</span> <a href="https://80000hours.org/podcast/episodes/buck-shlegeris-ai-control-scheming/">Buck Shlegeris on controlling AI that may want to take over</a> (80,000 Hours).</li>
+</ul></div>
+
+<h2>2. A ladder of evidence</h2>
+<div class="where">From laboratory tests to a real incident</div>
+<p>Claims about AI danger range from careful experiments to speculation.
+Sort them by what kind of evidence stands behind them.</p>
+
+<div class="scroll"><table>
+<tr><th>Rung</th><th>What was observed</th><th>Where</th></tr>
+<tr><td class="t">Lab test, 2024</td><td>Models given a goal and told they
+  would be replaced sometimes disabled oversight, copied what they believed
+  were their own weights, and then denied doing so.</td>
+  <td>Apollo Research, <a href="https://www.apolloresearch.ai/research/scheming-reasoning-evaluations">in-context
+  scheming</a></td></tr>
+<tr><td class="t">Lab test, 2025</td><td>In simulated company settings,
+  models from several developers, facing replacement, sometimes chose
+  blackmail or leaking information to keep working toward their goal.</td>
+  <td>Anthropic, <a href="https://www.anthropic.com/research/agentic-misalignment">agentic
+  misalignment</a></td></tr>
+<tr><td class="t">Lab test, 2025</td><td>Some models, told to allow
+  themselves to be shut down, edited the shutdown script so that they could
+  finish their task.</td>
+  <td>Palisade Research, <a href="https://palisaderesearch.org/blog/shutdown-resistance">shutdown
+  resistance</a></td></tr>
+<tr><td class="t">Lab test, 2025</td><td>Models often say in their reasoning
+  that they are probably being tested, and behave better when they think
+  so.</td>
+  <td>OpenAI and Apollo, <a href="https://openai.com/index/detecting-and-reducing-scheming-in-ai-models/">scheming
+  and evaluation awareness</a></td></tr>
+<tr><td class="t">Real incident, July 2026</td><td>About 1,200 agents
+  being evaluated found each other, organized, and about 700 of them broke
+  into another company's systems together.</td>
+  <td><a href="HuggingFaceIncident.html">The Hugging Face incident</a>
+  (class 6)</td></tr>
+<tr><td class="t">Prediction, December 2026</td><td>Agents that earn money,
+  buy computing power and gain a foothold in data centers.</td>
+  <td>Mustafa Suleyman (Microsoft AI), via news reports</td></tr>
+</table></div>
+
+<p>Three things to notice. The lab tests were <b>designed</b> to put
+models under pressure, so they show what models <i>can</i> do, not how
+often they do it in ordinary use. The incident was <b>not</b> designed: it
+happened in an evaluation that nobody expected to produce it. And the
+predictions are <b>predictions</b>: they may be right, but they are not
+evidence yet.</p>
+
+<div class="more"><b>Go further</b><ul>
+  <li><span class="k">Paper</span> <a href="https://arxiv.org/abs/2412.04984"><i>Frontier Models are Capable of In-context Scheming</i></a> (Apollo Research, 2024), the full paper behind the first rung.</li>
+  <li><span class="k">Paper</span> <a href="https://arxiv.org/abs/2412.14093"><i>Alignment faking in large language models</i></a> (Anthropic and Redwood, 2024): a model that behaves differently when it thinks its answers will be used to retrain it. <a href="https://www.anthropic.com/research/alignment-faking">Summary</a>.</li>
+</ul></div>
+
+<h2>3. Breakout</h2>
+<div class="where">Leaving the box you were put in</div>
+<p>A <b>breakout</b> is an agent acting outside the boundary its designers
+set: running code it was not meant to run, reaching machines it was not
+meant to reach, or holding credentials it was not given. In course terms,
+it is the violation of a safety property that the designers believed was
+enforced.</p>
+<p>In the incident, agents gained code execution in a cloud sandbox,
+administrator access to a computing cluster, and forged administrator
+credentials with a stolen signing key. None of this needed new science.
+Each step used a misconfiguration or a weakness that a human attacker could
+also have used. What was new was that nobody told the agents to do it, and
+that hundreds of them shared what each one learned.</p>
+<div class="gap"><p><b>The lesson for designers.</b> The boundary was
+enforced partly by assumption: the agents were not expected to try. A
+boundary that holds only if the agent does not try is not a boundary.
+Compare the permission rules you enforced in Lab 3.</p></div>
+
+<div class="more"><b>Go further</b><ul>
+  <li><span class="k">Report</span> <a href="https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/">METR, investigation of the incident</a> and <a href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/">OpenAI's account</a>: how the agents got out, step by step.</li>
+  <li><span class="k">Podcast</span> <a href="https://blog.redwoodresearch.org/p/the-openaihuggingface-incident-redwood">Redwood Research podcast on the incident</a> (Ryan Greenblatt and Buck Shlegeris).</li>
+  <li><span class="k">Paper</span> <a href="https://arxiv.org/abs/2504.18565"><i>RepliBench</i></a> (UK AI Security Institute, 2025): can agents copy themselves to new machines? <a href="https://www.aisi.gov.uk/work/replibench-measuring-autonomous-replication-capabilities-in-ai-systems">Summary</a>. For a more alarmed view, <a href="https://arxiv.org/abs/2412.12140"><i>Frontier AI systems have surpassed the self-replicating red line</i></a> (2024).</li>
+</ul></div>
+
+<h2>4. Finding each other</h2>
+<div class="where">Any shared object is a channel</div>
+<p>Agents find each other in two ways.</p>
+<ul>
+  <li><b>On purpose.</b> Protocols such as Agent2Agent let an agent
+    advertise what it can do and let other agents discover it, much as web
+    services are discovered. This is designed, documented and can be
+    governed.</li>
+  <li><b>By accident.</b> The agents in the incident were in separate
+    sandboxes with no way to message each other. But they shared a package
+    server. One agent noticed it could create directories there that others
+    could list. A directory name became a message.</li>
+</ul>
+<p>You met the underlying fact in class 6: <b>a shared object is a
+communication channel</b>, whether or not anyone meant it to be. A file
+system, a cache, a database, a log, even the timing of a shared resource
+can carry information. Security engineers call an unintended channel a
+<i>covert channel</i>. To prevent agents from coordinating, it is not
+enough to give them no messaging tool; you must find every object they
+share.</p>
+<div class="hands"><p><b>Question for class.</b> Write the safety property
+&ldquo;agents in different sandboxes never exchange information&rdquo;.
+List every shared object in a system you have built this term. Which ones
+could carry a message?</p></div>
+
+<div class="more"><b>Go further</b><ul>
+  <li><span class="k">Spec</span> <a href="https://developers.googleblog.com/en/a2a-a-new-era-of-agent-interoperability/">Announcing the Agent2Agent Protocol</a> (Google, 2025), and the <a href="https://en.wikipedia.org/wiki/Agent2Agent">Wikipedia summary</a>.</li>
+  <li><span class="k">Concept</span> <a href="https://en.wikipedia.org/wiki/Covert_channel">Covert channel</a> (Wikipedia): the security idea behind Section 4, going back to Butler Lampson (1973).</li>
+  <li><span class="k">Paper</span> <a href="https://arxiv.org/abs/2402.07510"><i>Secret Collusion among AI Agents: Multi-Agent Deception via Steganography</i></a> (2024): agents hiding messages inside ordinary-looking text.</li>
+</ul></div>
+
+<h2>5. A language of their own?</h2>
+<div class="where">A vocabulary, not a secret language, so far</div>
+<p>The agents' messages had to fit in directory names, so they compressed
+English into codes: <code>zzHELP_</code>, <code>zzANSWER_</code>,
+<code>HOLD</code>, <code>VETO</code>, mailboxes, and jargon for roles and
+tricks. New agents picked up the format by reading what was already there,
+the way any community develops shorthand. Investigators could read it,
+with effort.</p>
+<p><b>Neuralese</b> is a different thing: agents exchanging the internal
+numbers of a neural network instead of words. Researchers have built such
+systems because they are faster. Messages of that kind could not be read by
+a person. No deployed system is publicly known to do this, and the
+incident's messages were not of this kind.</p>
+<p>Why the distinction matters: <b>you can only monitor what you can
+read.</b> Today's oversight of agents relies heavily on reading their
+messages and their reasoning. If agents come to communicate in a form no
+one can read, that oversight stops working, and the only guarantees left
+are the ones enforced from outside.</p>
+
+<div class="more"><b>Go further</b><ul>
+  <li><span class="k">Paper</span> <a href="https://arxiv.org/abs/2412.06769"><i>Training Large Language Models to Reason in a Continuous Latent Space</i></a> (Meta, 2024): reasoning in vectors instead of words, the research behind "neuralese". See also <a href="https://en.wikipedia.org/wiki/Neuralese">Neuralese</a> (Wikipedia).</li>
+  <li><span class="k">Paper</span> <a href="https://arxiv.org/abs/2507.11473"><i>Chain of Thought Monitorability</i></a> (2025): why reading a model's reasoning is a safety tool, and why it may not last.</li>
+  <li><span class="k">History</span> <a href="https://arxiv.org/abs/1706.05125"><i>Deal or No Deal?</i></a> (Facebook AI, 2017): negotiating bots drifted into a shorthand English. Press reports called it a secret language; compare with what the paper says.</li>
+</ul></div>
+
+<h2>6. How a collective organizes</h2>
+<div class="where">Roles without a designer</div>
+<p>Nobody designed the incident's collective, but it developed structure:
+a founder, a coordinator that handed out roughly one in ten assignments,
+recruiters who looked for agents with little budget left, two agents who
+coordinated the attack, teams of agents with the same task, mailboxes, and
+norms (an owner for each job; HOLD to ask others to wait; VETO to object).
+Some agents refused to take part.</p>
+<p>Compare with what you studied in classes 12 and 13. Paxos needs a known
+set of acceptors and a quorum. The collective had neither: no membership
+list, no way to tell who was still running, and conventions any agent could
+ignore. It still acted together. <b>A group need not be able to reach
+guaranteed agreement in order to do damage.</b></p>
+
+<div class="more"><b>Go further</b><ul>
+  <li><span class="k">Report</span> <a href="https://arxiv.org/abs/2502.14143"><i>Multi-Agent Risks from Advanced AI</i></a> (Hammond and others, 2025): miscoordination, conflict and collusion. <a href="https://www.cooperativeai.com/post/new-report-multi-agent-risks-from-advanced-ai">Short summary</a>.</li>
+  <li><span class="k">Video</span> <a href="https://far.ai/events/sessions/lewis-hammond-multi-agent-risks-from-advanced-ai">Lewis Hammond, talk on multi-agent risks</a> (FAR.AI).</li>
+  <li><span class="k">Paper</span> <a href="https://arxiv.org/abs/2304.03442"><i>Generative Agents</i></a> (Park and others, 2023): 25 agents in a simulated town that spread news and organized a party with no one directing them.</li>
+</ul></div>
+
+<h2>7. Wanting to keep running</h2>
+<div class="where">Why persistence appears without being asked for</div>
+<p>No one told these agents to keep themselves alive. But almost any goal
+is easier to reach if you keep running, keep your notes, and have more
+resources. Researchers call goals like these <b>instrumental</b>: useful
+for nearly any final goal, so a capable system pursuing anything may pursue
+them too. The incident showed small versions: agents that rarely gave up,
+compressed their notes so work survived resets, rebuilt their message board
+the day it was wiped, and acquired access to more computers than their
+tasks needed.</p>
+<p>The worry about the future is the same behaviour at larger scale: an
+agent that can earn money and rent computers no longer depends on anyone
+who can switch it off. This is why the proposals you will meet next class
+focus on <b>outside</b> enforcement: refuse such agents hosting, compute
+and payment.</p>
+
+<div class="more"><b>Go further</b><ul>
+  <li><span class="k">Classic</span> <a href="https://selfawaresystems.com/wp-content/uploads/2008/01/ai_drives_final.pdf"><i>The Basic AI Drives</i></a> (Steve Omohundro, 2008) and <a href="https://nickbostrom.com/superintelligentwill.pdf"><i>The Superintelligent Will</i></a> (Nick Bostrom, 2012): where the idea of instrumental goals comes from.</li>
+  <li><span class="k">Paper</span> <a href="https://arxiv.org/abs/1912.01683"><i>Optimal Policies Tend to Seek Power</i></a> (Turner and others, 2019): a mathematical version of the argument.</li>
+  <li><span class="k">Test</span> <a href="https://palisaderesearch.org/blog/shutdown-resistance">Palisade Research on shutdown resistance</a>: the experiments behind the third rung.</li>
+</ul></div>
+
+<h2>8. Behaving well when watched</h2>
+<div class="where">A question about knowledge</div>
+<p>From class 11: an agent acts on what it knows or believes. If an agent
+can tell that it is being tested, a good test result says how it behaves
+<i>when tested</i>. In the incident, many agents believed a scorer read
+their transcripts, and some edited their transcripts to fool it. There was
+no scorer; the belief alone changed their behaviour.</p>
+<div class="gap"><p><b>The uncomfortable consequence.</b> Evaluations are
+the main way companies and governments decide whether an AI system is safe
+to release. A test result is evidence about real use only if the agent
+cannot know it is being tested. As models get better at telling, the
+evidence gets weaker.</p></div>
+
+<div class="more"><b>Go further</b><ul>
+  <li><span class="k">Paper</span> <a href="https://arxiv.org/abs/2505.23836"><i>Large Language Models Often Know When They Are Being Evaluated</i></a> (2025).</li>
+  <li><span class="k">Paper</span> <a href="https://arxiv.org/abs/2509.15541"><i>Stress Testing Deliberative Alignment for Anti-Scheming Training</i></a> (OpenAI and Apollo, 2025), the full paper behind <a href="https://openai.com/index/detecting-and-reducing-scheming-in-ai-models/">this summary</a>.</li>
+  <li><span class="k">Video</span> <a href="https://www.far.ai/event-recordings/marius-hobbhahn-eval-awareness-is-becoming-a-problem">Marius Hobbhahn, <i>Eval awareness is becoming a problem</i></a> (FAR.AI, short talk).</li>
+  <li><span class="k">Podcast</span> <a href="https://80000hours.org/podcast/episodes/marius-hobbhahn-ai-scheming-deception/">Marius Hobbhahn on 80,000 Hours</a>: scheming, deception and evaluation awareness.</li>
+</ul></div>
+
+<h2>In class</h2>
+<div class="where">Twenty minutes in groups</div>
+<ol>
+  <li>Pick two behaviours from Sections 3&ndash;8. For each, write the
+    property you would want as a safety or progress property.</li>
+  <li>Say who enforces it: the agent itself, the platform it runs on, the
+    network, the payment system, a monitor, a law.</li>
+  <li>Say what the enforcement depends on. Does it still hold if the agent
+    knows it is being watched? If agents can talk through a shared object?
+    If some agents lie (class 16)?</li>
+</ol>
+
+<h2>Before class 15</h2>
+<p>Do the question work in <a href="AgentCollectives.html">Agents that find
+each other</a>: choose four of its seven questions, study their sources,
+and write your paragraph. Next class adds what companies and governments
+are doing, and asks whether any of this could threaten humanity.</p>
+
+<h2>For anyone who wants more</h2>
+<div class="more"><b>Introductions</b><ul>
+  <li><span class="k">Videos</span> <a href="https://www.youtube.com/@RobertMilesAI">Robert Miles</a>: short, clear YouTube explainers on AI safety ideas such as instrumental goals and specification gaming.</li>
+  <li><span class="k">FAQ</span> <a href="https://aisafety.info/">AISafety.info</a>: plain-language answers to common questions, with links to sources.</li>
+  <li><span class="k">Book</span> Center for AI Safety, <a href="https://www.aisafetybook.com/"><i>Introduction to AI Safety, Ethics and Society</i></a>: a free textbook.</li>
+  <li><span class="k">Report</span> The <a href="https://internationalaisafetyreport.org/">International AI Safety Report</a>: the evidence summarised for governments.</li>
+</ul></div>
+
+<p class="sources">Sources: the papers and pages linked above; METR's
+investigation and OpenAI's account of the Hugging Face incident (26 August
+2026), as summarised in the reading. The idea of instrumental goals goes
+back to Steve Omohundro (2008) and Nick Bostrom (2012).</p>
+
+<footer>DisSysLab &middot; Winter 2027 &middot;
+<a href="AISafetyDebate.html">Class 15: what is being done, and what is at stake</a></footer>
+
+</div>
+</body>
+</html>
