@@ -89,9 +89,9 @@
       Agents that share resources must sometimes wait for each other. This
       class builds, step by step, an algorithm by which agents that compete
       for shared resources take turns fairly, with no central coordinator.
-      Each step is shown by an animation, and the arguments that the
-      algorithm is correct are informal: the animations show why each
-      claim holds.
+      Each step is shown by an animation, and each claim is proved with
+      the rules of <a href="UNITY.html">the UNITY model</a>: invariants
+      for safety, and ensures and induction on a measure for progress.
     </p>
   </header>
 
@@ -164,10 +164,27 @@
   </p>
 
   <div class="thm">
-    <span class="lead-in">Safety, informally</span>
-    <p>If <code>u</code> is eating, it holds the fork it shares with
-      <code>v</code>. There is only one such fork, so <code>v</code> does not
-      hold it, and so <code>v</code> is not eating.</p>
+    <span class="lead-in">Safety, as two invariants</span>
+    <p><code>ONE</code>: for each edge <code>(u,v)</code> there is exactly
+      one fork, at <code>u</code>, at <code>v</code>, or in a message
+      between them.</p>
+    <p><code>HOLD</code>: <code>eating(u) &rArr; u</code> holds every fork
+      it shares with a neighbor.</p>
+    <p>Together: if <code>u</code> and <code>v</code> are neighbors and both
+      eat, both hold the one fork on their edge, which is impossible. So
+      <code>invariant ONE &and; HOLD</code> and
+      <code>[ONE &and; HOLD &rArr; &not;(eating(u) &and; eating(v))]</code>,
+      and the safety rule of the UNITY page gives safety.</p>
+  </div>
+  <div class="proof">
+    <span class="lead-in">Proof</span>
+    <p><b><code>ONE</code></b> holds initially, one fork per edge. It is
+      stable: actions only move a fork, from a philosopher into a message
+      or from a message to a philosopher; none creates or destroys one.</p>
+    <p><b><code>HOLD</code></b> holds initially, since no one eats. It is
+      stable: a philosopher starts eating only when it holds all its forks,
+      and it sends a fork only when it is not eating. Every other action
+      leaves <code>HOLD</code> alone.</p>
   </div>
 
   <p>
@@ -263,11 +280,20 @@
   </figure>
 
   <div class="thm">
-    <span class="lead-in">Why the graph stays acyclic, informally</span>
-    <p>Only the edges at <code>v</code> change, so a new cycle would have to
-      pass through <code>v</code>. But after <code>v</code> eats, every edge
-      at <code>v</code> points into <code>v</code>: a path that reaches
-      <code>v</code> cannot leave it. So there is no new cycle.</p>
+    <span class="lead-in">The priority graph stays acyclic</span>
+    <p><code>stable acyclic</code>, where <code>acyclic</code> says the
+      priority graph has no cycle.</p>
+  </div>
+  <div class="proof">
+    <span class="lead-in">Proof: one Hoare triple per action</span>
+    <p>An action that does not change priorities keeps
+      <code>acyclic</code>. The only action that does is &ldquo;<code>v</code>
+      starts eating&rdquo;, so we need
+      <code>{acyclic} v eats {acyclic}</code>. Only the edges at
+      <code>v</code> change, so a new cycle would have to pass through
+      <code>v</code>. But afterwards every edge at <code>v</code> points into
+      <code>v</code>: a path that reaches <code>v</code> cannot leave it. So
+      there is no new cycle.</p>
   </div>
 
 <h2>5. Forks carry the priorities</h2>
@@ -312,6 +338,38 @@
   <p>
     Each edge carries one request, like a second token: the philosopher
     without the fork can send it once, and the fork comes back in reply.
+    In UNITY the algorithm is the following program.
+  </p>
+
+  <div class="defn">
+    <span class="lead-in">The program</span>
+    <p><b>Initially</b> every philosopher thinks. On each edge the fork is
+      dirty and held by the philosopher of lower priority, and the request
+      is held by the other one, in a fixed order with no cycle.</p>
+    <p><b>Actions</b>, for each philosopher <code>u</code> and each
+      neighbor <code>v</code>:</p>
+    <ol>
+      <li><code>hungry<sub>u</sub></code>: a thinking <code>u</code> becomes
+        hungry. <i>Not fair</i>: <code>u</code> may think for ever.</li>
+      <li><code>request<sub>u,v</sub></code>: a hungry <code>u</code> that
+        holds the request but not the fork sends the request to
+        <code>v</code>.</li>
+      <li><code>give<sub>u,v</sub></code>: a <code>u</code> that is not
+        eating and holds the request, and a dirty fork, sends the fork,
+        cleaned, to <code>v</code>.</li>
+      <li><code>eat<sub>u</sub></code>: a hungry <code>u</code> that holds
+        all its forks and owes no dirty fork starts eating; its forks become
+        dirty.</li>
+      <li><code>done<sub>u</sub></code>: an eating <code>u</code> starts
+        thinking.</li>
+      <li>Delivery of a request or a fork in a message.</li>
+    </ol>
+    <p>Every action except <code>hungry<sub>u</sub></code> is fair. That
+      <code>done<sub>u</sub></code> is fair is the assumption that a
+      philosopher eats for only a finite time.</p>
+  </div>
+
+  <p>
     Figure 4 runs the algorithm with every event chosen at random, and
     checks three properties after every step.
   </p>
@@ -343,12 +401,51 @@
   </figure>
 
   <p>
-    The checks in Figure 4 are the facts behind the algorithm. Safety holds
-    because of the forks. The priority graph stays acyclic because only
-    eating changes it. And a thinking philosopher holds only dirty forks:
-    it can hold a clean fork only after asking for it while hungry, and it
-    stops being hungry only by eating, which dirties every fork it holds.
-    That is why a thinking philosopher always gives a fork when asked.
+    The checks in Figure 4 are the invariants behind the algorithm.
+    Safety is <code>ONE &and; HOLD</code>, from section 2. The other two:
+  </p>
+
+  <div class="thm">
+    <span class="lead-in">Invariant: acyclic</span>
+    <p>The priority graph, read off the forks, has no cycle.</p>
+  </div>
+  <div class="proof">
+    <span class="lead-in">Proof</span>
+    <p>Initially the forks are placed in an order with no cycle. For
+      stability, check each action. <code>give</code> and fork delivery move
+      a fork without changing what it says: a dirty fork at <code>u</code>
+      and the same fork, clean, on its way to <code>v</code> or at
+      <code>v</code>, all say <code>v</code> is higher. Requests, hunger and
+      <code>done</code> do not touch forks. Only <code>eat<sub>u</sub></code>
+      changes priorities: by <code>HOLD</code>, <code>u</code> holds all its
+      forks, and making them dirty points every edge at <code>u</code>
+      towards <code>u</code>. That is the triple of section 4.</p>
+  </div>
+
+  <div class="thm">
+    <span class="lead-in">Invariant: thinkers hold dirty forks</span>
+    <p><code>DIRTY</code>: a thinking philosopher holds no clean fork, and
+      no fork is on its way to it.</p>
+  </div>
+  <div class="proof">
+    <span class="lead-in">Proof</span>
+    <p>Initially every fork is dirty and none is in a message. For
+      stability, the actions that could break it are these.
+      <code>give<sub>v,u</sub></code> sends a fork to <code>u</code> only
+      after <code>u</code> has requested it, which <code>u</code> does only
+      while hungry; and a hungry philosopher stays hungry until it eats,
+      which it cannot do while one of its forks is still on the way. So a
+      fork is never on its way to a thinker.
+      <code>done<sub>u</sub></code> makes <code>u</code> a thinker, but
+      <code>eat<sub>u</sub></code> made all its forks dirty, and while it
+      eats it gets no fork. (This step uses a helper invariant: a request
+      sent by <code>u</code> and not yet answered means <code>u</code> is
+      hungry. It is checked the same way, action by action.)</p>
+  </div>
+
+  <p>
+    <code>DIRTY</code> is why a thinking philosopher always gives a fork
+    when asked: every fork it holds is dirty, and it is not eating.
   </p>
 
 <h2>6. Every hungry philosopher eats</h2>
@@ -360,43 +457,85 @@
     others? The argument below shows that neither can happen.
   </p>
   <p>
-    Fix a hungry philosopher <code>v</code>. Look at the philosophers
+    We prove <code>hungry(v) &#x21A6; eating(v)</code> for every philosopher
+    <code>v</code>, by induction on a measure. Look at the philosophers
     <b>above</b> <code>v</code>: those with a path to <code>v</code> in the
     priority graph. Count how many of them are thinking,
-    <code>nT</code>, and how many are hungry, <code>nH</code>. We show that
-    the pair <code>(nT, nH)</code> goes down, comparing first
-    <code>nT</code>, then <code>nH</code>, until <code>v</code> eats.
+    <code>nT</code>, and how many are hungry, <code>nH</code>. With
+    <code>N</code> philosophers in all, the measure is
   </p>
+  <div class="thm">
+    <span class="lead-in">The measure</span>
+    <p><code>M = (N+1)&middot;nT + nH</code></p>
+    <p>Since <code>nH &le; N</code>, <code>M</code> goes down exactly when
+      <code>nT</code> goes down, or <code>nT</code> stays the same and
+      <code>nH</code> goes down. It is a natural number, so the induction
+      rule applies.</p>
+  </div>
+
+  <p>The proof has four steps. The first two are about single steps of the
+    program; the last two use the progress rules.</p>
 
   <ol class="facts">
-    <li><b>Nothing new gets above <code>v</code>.</b> The only change to
-      the priority graph points the edges of an eater towards it. That
-      creates no new path to <code>v</code> while <code>v</code> is hungry.
-      So <code>nT</code> never goes up, and <code>nH</code> goes up only
-      when a thinking philosopher above <code>v</code> becomes hungry, and
-      then <code>nT</code> goes down.</li>
-    <li><b>Someone is on top.</b> Follow edges backwards from
-      <code>v</code> through hungry philosophers: since the graph is acyclic,
-      this ends at a hungry philosopher <code>y</code> with no hungry
-      philosopher above it (perhaps <code>v</code> itself). A neighbor above
-      <code>y</code> is thinking: it is not hungry, by the choice of
-      <code>y</code>, and it is not eating, since an eater's forks are dirty
-      and so an eater is below its neighbors.</li>
-    <li><b>The one on top eats.</b> Thinking neighbors give <code>y</code>
-      their forks when asked. A neighbor below <code>y</code> holds a dirty
-      fork, which it gives up when asked, at the latest when it finishes
-      eating. So <code>y</code> gets all its forks and eats, unless, before
-      that, a thinking neighbor above it becomes hungry, which makes
-      <code>nT</code> go down.</li>
-    <li><b>The eater drops out.</b> When <code>y</code> eats, all its edges
-      point towards it, so it is no longer above <code>v</code>:
-      <code>nH</code> goes down and <code>nT</code> stays the same.</li>
+    <li><b>Nothing new gets above <code>v</code>.</b>
+      <code>(hungry(v) &and; M &le; k) unless eating(v)</code>.
+      The only change to the priority graph points the edges of an eater
+      towards it, which creates no new path to <code>v</code>; a hungry
+      <code>v</code> stays hungry until it eats. So no action raises
+      <code>M</code>. A thinker above <code>v</code> that becomes hungry
+      moves from <code>nT</code> to <code>nH</code>, which lowers
+      <code>M</code> by <code>N</code>.</li>
+    <li><b>Someone is on top.</b> Call <code>y</code> <b>top</b> if it is
+      hungry, it is <code>v</code> or above <code>v</code>, and no hungry
+      philosopher is above <code>y</code>. If <code>v</code> is hungry, some
+      <code>y</code> is top: follow edges backwards from <code>v</code>
+      through hungry philosophers; since the graph is acyclic, this stops.
+      A neighbor above a top <code>y</code> is thinking: it is not hungry,
+      and it is not eating, since an eater is below all its
+      neighbors.</li>
+    <li><b>The one on top eats, or <code>M</code> goes down.</b> Let
+      <code>P<sub>y</sub> &equiv; hungry(v) &and; M = k &and; top(y)</code>.
+      We show
+      <code>P<sub>y</sub> &#x21A6; eating(y) &or; (hungry(v) &and; M &lt; k)</code>.
+      <ul>
+        <li><b>Each missing fork arrives.</b> Take a neighbor
+          <code>x</code> holding a fork that <code>y</code> needs. Each of
+          these is an ensures step, each by one fair action:
+          <code>y</code> sends the request (<code>request<sub>y,x</sub></code>);
+          it is delivered; if <code>x</code> is eating, it finishes
+          (<code>done<sub>x</sub></code>); <code>x</code> gives the fork
+          (<code>give<sub>x,y</sub></code>), which it may, since the fork is
+          dirty: by <code>DIRTY</code> if <code>x</code> is thinking, and
+          because <code>x</code> is below <code>y</code> otherwise; the fork
+          is delivered. Each step uses basis: until it happens, the state
+          stays in <code>P<sub>y</sub></code>, or <code>M</code> drops by
+          step 1. Transitivity chains the steps.</li>
+        <li><b><code>y</code> keeps the forks it has.</b> A dirty fork at
+          <code>y</code> belongs to an edge from a neighbor above
+          <code>y</code>, who is thinking and so does not ask for it. A
+          fork at <code>y</code> from a neighbor below is clean.</li>
+        <li><b><code>y</code> eats.</b> Induction on the number of forks
+          <code>y</code> lacks gets all of them. Then
+          <code>y</code> owes no dirty fork, so <code>eat<sub>y</sub></code>
+          is enabled and fair: ensures gives <code>eating(y)</code>.</li>
+      </ul></li>
+    <li><b>The eater drops out.</b> If <code>y &ne; v</code>, then when
+      <code>y</code> eats all its edges point towards it, so it is no longer
+      above <code>v</code>: <code>nH</code> goes down by one and
+      <code>nT</code> is unchanged. So
+      <code>{P<sub>y</sub> &and; y &ne; v} eat<sub>y</sub> {hungry(v) &and; M &lt; k}</code>,
+      and step 3 becomes
+      <code>P<sub>y</sub> &#x21A6; eating(v) &or; (hungry(v) &and; M &lt; k)</code>.</li>
   </ol>
-  <p>
-    So <code>(nT, nH)</code> keeps going down. A pair of natural numbers
-    cannot go down for ever, so eventually no hungry philosopher is above
-    <code>v</code>; then <code>v</code> is on top, and by step 3 it eats.
-  </p>
+
+  <div class="thm">
+    <span class="lead-in">Putting it together</span>
+    <p><b>Disjunction</b> over all <code>y</code>, using step 2:
+      <code>(hungry(v) &and; M = k) &#x21A6; eating(v) &or; (hungry(v) &and; M &lt; k)</code>.</p>
+    <p><b>Induction</b> on <code>M</code>, with <code>P = hungry(v)</code>
+      and <code>Q = eating(v)</code>:
+      <code>hungry(v) &#x21A6; eating(v)</code>.</p>
+  </div>
 
   <figure class="fig wideout">
     <svg id="d5_g" viewBox="0 0 1240 540" role="img"
@@ -466,17 +605,34 @@
   </p>
 
   <div class="thm">
-    <span class="lead-in">Progress, informally</span>
-    <p>Among all hungry philosophers, take the one with the earliest
-      timestamp. Its thinking neighbors give it their forks, its hungry
-      neighbors have later timestamps and also give, and its eating
-      neighbors give when they finish. So it eats. Now fix a hungry
-      philosopher <code>v</code>. Its timestamp does not change while it
-      waits, and every clock eventually passes it, so after a while every
-      philosopher that becomes hungry has a later timestamp than
-      <code>v</code>. Only finitely many hungry philosophers are ahead of
-      <code>v</code>, each of them eats in turn, and then <code>v</code> has
-      the earliest timestamp and eats.</p>
+    <span class="lead-in">Progress</span>
+    <p><code>hungry(v) &#x21A6; eating(v)</code>, in two stages.</p>
+  </div>
+  <div class="proof">
+    <span class="lead-in">Proof</span>
+    <p><b>Stage 1: every clock passes <code>v</code>'s timestamp.</b>
+      Let <code>t</code> be <code>v</code>'s timestamp, which does not change
+      while <code>v</code> is hungry. For each clock, <code>clock(x) &gt; t</code>
+      is stable, because clocks only go forward, and
+      <code>true &#x21A6; clock(x) &gt; t</code>, because every clock ticks for
+      ever. Induction on the number of clocks that have not yet passed
+      <code>t</code> gives
+      <code>hungry(v) &#x21A6; eating(v) &or; (hungry(v) &and; LATE)</code>, where
+      <code>LATE</code> says every clock has passed <code>t</code>. From then
+      on, anyone who becomes hungry has a later timestamp than
+      <code>v</code>.</p>
+    <p><b>Stage 2: the earliest eats.</b> Let <code>M</code> be the number
+      of hungry philosophers with a timestamp earlier than <code>t</code>.
+      Under <code>LATE</code>, <code>M</code> never goes up. The hungry
+      philosopher <code>y</code> with the earliest timestamp gets every
+      fork: thinking neighbors give at once, hungry neighbors have later
+      timestamps and give, eating neighbors give when they finish
+      (<code>done</code> is fair). Each fork arrives by a chain of ensures
+      steps, as in section 6, and then <code>y</code> eats. If
+      <code>y &ne; v</code>, <code>M</code> goes down. So
+      <code>(hungry(v) &and; LATE &and; M = k) &#x21A6; eating(v) &or; (hungry(v) &and; LATE &and; M &lt; k)</code>,
+      and induction on <code>M</code>, then transitivity with stage 1,
+      gives <code>hungry(v) &#x21A6; eating(v)</code>.</p>
   </div>
 
   <p>
