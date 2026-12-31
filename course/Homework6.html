@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homework 6 · Agent knowledge, FLP and the midterm project report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1a1a2e; --paper:#faf8f3; --panel:#ffffff; --line:#ddd8cd;
+    --muted:#6f7583; --body:rgba(26,26,46,.80);
+    --orange:#d13d0e; --teal:#00947d;
+    --display:'Fraunces',Georgia,'Iowan Old Style',serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--paper); color:var(--ink);
+       font:16.5px/1.65 var(--sans); -webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px; margin:0 auto; padding:48px 20px 90px}
+  .kicker{font:600 12.5px/1 var(--sans); letter-spacing:.14em;
+    text-transform:uppercase; color:var(--orange); margin-bottom:14px}
+  h1{font-family:var(--display); font-weight:800; font-size:clamp(32px,5vw,46px);
+     line-height:1.05; letter-spacing:-.022em; margin:0 0 14px}
+  .lead{font-size:19px; line-height:1.55; color:var(--body); max-width:680px; margin:0 0 10px}
+  h2{font-family:var(--display); font-weight:600; font-size:27px;
+     margin:54px 0 2px; letter-spacing:-.01em}
+  .where{font:600 12px/1 var(--sans); letter-spacing:.12em;
+     text-transform:uppercase; color:var(--teal); margin:0 0 14px}
+  h3{font-size:16px; font-weight:700; margin:26px 0 8px; letter-spacing:.01em}
+  p{color:var(--body); margin:0 0 14px}
+  ul,ol{color:var(--body); margin:0 0 14px; padding-left:22px}
+  li{margin:0 0 7px}
+  b, li b{color:var(--ink)}
+  a{color:var(--teal)}
+  code{font-family:var(--mono); font-size:.88em; color:var(--ink);
+       background:#f1eee6; padding:1px 4px; border-radius:4px}
+  pre{font-family:var(--mono); font-size:13.5px; line-height:1.5; background:#1f2330;
+      color:#e8e6df; padding:14px 16px; border-radius:10px; overflow-x:auto; margin:0 0 16px}
+  pre.out{background:var(--panel); color:var(--ink); border:1px solid var(--line)}
+  pre[data-file]::before{content:attr(data-file); display:block; color:#9aa3b5;
+      font-size:12px; margin:-4px 0 8px}
+  .facts{display:flex; gap:10px; flex-wrap:wrap; margin:18px 0 6px}
+  .facts span{background:var(--panel); border:1px solid var(--line); border-radius:999px;
+      padding:4px 12px; font-size:14px; color:var(--body)}
+  .hands{margin:18px 0; padding:13px 18px; background:var(--panel);
+    border:1px solid var(--line); border-left:3px solid var(--teal);
+    border-radius:0 10px 10px 0; font-size:15px; color:var(--body)}
+  .gap{margin:18px 0; padding:13px 18px; background:#fff6ef;
+    border:1px solid #f3d3c0; border-left:3px solid var(--orange);
+    border-radius:0 10px 10px 0; font-size:15px; color:var(--body)}
+  table{border-collapse:collapse; width:100%; margin:0 0 16px; font-size:15px}
+  th,td{border-bottom:1px solid var(--line); text-align:left; padding:7px 8px; vertical-align:top}
+  th{color:var(--muted); font-weight:600}
+  ol.rules > li{margin:0 0 9px}
+  ul.cases{list-style:none; padding-left:18px; margin:6px 0 0}
+  ul.cases li{margin:0 0 4px}
+  ul.cases li::before{content:"\2013"; margin-right:8px; color:var(--muted)}
+  ol.qs{list-style:lower-alpha}
+  ol.mc{list-style:none; padding-left:0; margin:0 0 6px}
+  ol.mc > li.q{margin:0 0 24px; padding:14px 18px; background:var(--panel);
+    border:1px solid var(--line); border-radius:10px}
+  ol.mc .qn{font:700 12px/1 var(--sans); letter-spacing:.12em; text-transform:uppercase;
+    color:var(--teal); display:block; margin:0 0 8px}
+  ol.mc .stem{color:var(--ink); margin:0 0 10px}
+  ol.opts{list-style:upper-alpha; margin:0; padding-left:26px}
+  ol.opts li{margin:0 0 5px}
+  footer{margin-top:40px; font-size:14px; color:var(--muted)}
+</style>
+<link rel="stylesheet" href="homework-math.css">
+<link rel="stylesheet" href="course-nav.css">
+</head>
+<body>
+<div class="wrap">
+
+<a class="course-back" href="index.html#class-12">Back to course</a>
+<div class="kicker">DisSysLab &middot; Homework 6</div>
+<h1>Agent knowledge, FLP and the midterm project report</h1>
+<p class="lead">Seventeen multiple-choice questions on classes 11 and 12,
+and a short midterm report on your project. For each question, choose one
+answer.</p>
+
+<h2>Part 1</h2>
+<p class="where">What agents know</p>
+<p>See <a href="WhatAgentsKnow.html">what agents know</a>. Throughout, <var>P</var> and <var>Q</var> are predicates about the rest of the system: the other agents and the channels between them.</p>
+<ol class="mc" start="1">
+  <li class="q"><span class="qn">Question 1</span>
+    <p class="stem">What does &ldquo;<var>X</var> knows <var>P</var> when <var>X</var>'s state is <var>s</var>&rdquo; mean?</p>
+    <ol class="opts">
+      <li><var>P</var> holds in every global state in which <var>X</var>'s state is <var>s</var>.</li>
+      <li><var>X</var> has received a message saying that <var>P</var> holds.</li>
+      <li><var>P</var> held at some point in the past.</li>
+      <li><var>P</var> holds in the current global state.</li>
+    </ol></li>
+  <li class="q"><span class="qn">Question 2</span>
+    <p class="stem">If <var>X</var> knows <var>P</var> at a point on <var>X</var>'s line, then:</p>
+    <ol class="opts">
+      <li>Every other agent also knows <var>P</var>.</li>
+      <li><var>P</var> holds in every global state of the computation.</li>
+      <li><var>P</var> holds in the global state of every consistent cut through that point.</li>
+      <li><var>P</var> holds in at least one consistent cut through that point.</li>
+    </ol></li>
+  <li class="q"><span class="qn">Question 3</span>
+    <p class="stem">The controller <var>C</var> knows the furnace is on, and sends it the message <i>turn off</i>. Right after sending, what does <var>C</var> know?</p>
+    <ol class="opts">
+      <li><var>C</var> knows the furnace is off.</li>
+      <li><var>C</var> knows the furnace is on.</li>
+      <li><var>C</var> knows its message has arrived.</li>
+      <li>Neither: <var>C</var> does not know whether the furnace is on or off.</li>
+    </ol></li>
+  <li class="q"><span class="qn">Question 4</span>
+    <p class="stem">Two agents pass two tokens. <var>X</var> holds both tokens and sends one to <var>Y</var>. What does <var>X</var> now know about <var>Y</var>?</p>
+    <ol class="opts">
+      <li><var>Y</var> holds no token.</li>
+      <li><var>Y</var> holds no token or one token.</li>
+      <li><var>Y</var> holds two tokens.</li>
+      <li><var>Y</var> holds exactly one token.</li>
+    </ol></li>
+  <li class="q"><span class="qn">Question 5</span>
+    <p class="stem">An agent does not <b>lose</b> knowledge at a step in which it:</p>
+    <ol class="opts">
+      <li>sends no messages to other agents.</li>
+      <li>receives a message from another agent.</li>
+      <li>receives no messages from other agents.</li>
+      <li>is uncertain.</li>
+    </ol></li>
+  <li class="q"><span class="qn">Question 6</span>
+    <p class="stem">An agent does not <b>gain</b> knowledge at a step in which it:</p>
+    <ol class="opts">
+      <li>sends a message to itself.</li>
+      <li>receives no messages from other agents.</li>
+      <li>sends no messages to other agents.</li>
+      <li>sends a message to another agent.</li>
+    </ol></li>
+  <li class="q"><span class="qn">Question 7</span>
+    <p class="stem"><span class="math">NOT <var>Q</var></span> holds before a step <var>e</var> at agent <var>V</var>, and agent <var>C</var> knows <var>Q</var> after a step <span class="math"><var>e</var>′</span>. What must exist?</p>
+    <ol class="opts">
+      <li>Synchronized clocks at <var>V</var> and <var>C</var>.</li>
+      <li>A channel directly from <var>V</var> to <var>C</var>.</li>
+      <li>A path in the dataflow graph from <var>e</var> to <span class="math"><var>e</var>′</span>: a chain of messages carrying the news.</li>
+      <li>A path in the dataflow graph from <span class="math"><var>e</var>′</span> to <var>e</var>.</li>
+    </ol></li>
+  <li class="q"><span class="qn">Question 8</span>
+    <p class="stem">Which statement about &ldquo;<span class="math">NOT (<var>C</var> knows <var>Q</var>)</span>&rdquo; and &ldquo;<span class="math"><var>C</var> knows NOT <var>Q</var></span>&rdquo; is correct?</p>
+    <ol class="opts">
+      <li>The first implies the second.</li>
+      <li>Neither implies the other.</li>
+      <li>The second implies the first, but not the other way round: <var>C</var> may simply be uncertain.</li>
+      <li>They mean the same thing.</li>
+    </ol></li>
+</ol>
+<h2>Part 2</h2>
+<p class="where">Consensus and FLP</p>
+<p>See <a href="DistributedConsensus.html">consensus and FLP</a>.</p>
+<ol class="mc" start="9">
+  <li class="q"><span class="qn">Question 9</span>
+    <p class="stem">Which requirement of consensus is <b>validity</b>?</p>
+    <ol class="opts">
+      <li>The value the agents agree on was proposed by at least one agent.</li>
+      <li>Every agent eventually decides, and never changes its decision.</li>
+      <li>All agents agree on the same value.</li>
+      <li>The value chosen is the majority of the proposals.</li>
+    </ol></li>
+  <li class="q"><span class="qn">Question 10</span>
+    <p class="stem">What does the FLP theorem say?</p>
+    <ol class="opts">
+      <li>Consensus needs a majority of agents to propose the same value.</li>
+      <li>No algorithm solves consensus, even when no agent halts.</li>
+      <li>Consensus is impossible when messages can be lost.</li>
+      <li>No deterministic algorithm solves consensus in every execution if even one agent may halt.</li>
+    </ol></li>
+  <li class="q"><span class="qn">Question 11</span>
+    <p class="stem">In the no-fault algorithm, each agent waits for proposals from all other agents, then takes the majority. One agent halts before sending its proposal. Which requirement fails?</p>
+    <ol class="opts">
+      <li>Validity.</li>
+      <li>Agreement.</li>
+      <li>None: the algorithm still works.</li>
+      <li>Termination: the other agents wait for ever.</li>
+    </ol></li>
+  <li class="q"><span class="qn">Question 12</span>
+    <p class="stem">To avoid waiting for an agent that halts, each agent decides after hearing from <span class="math"><var>N</var> &minus; 2</span> other agents. Which requirement can now fail?</p>
+    <ol class="opts">
+      <li>Termination.</li>
+      <li>Validity.</li>
+      <li>Agreement: two agents can hear from different sets and decide different values.</li>
+      <li>None.</li>
+    </ol></li>
+  <li class="q"><span class="qn">Question 13</span>
+    <p class="stem">When is a state <b>bivalent</b>?</p>
+    <ol class="opts">
+      <li>Every computation from it reaches consensus 0.</li>
+      <li>Two agents have already decided different values.</li>
+      <li>Some computation from it reaches consensus 0, and some reaches consensus 1.</li>
+      <li>It is an initial state.</li>
+    </ol></li>
+  <li class="q"><span class="qn">Question 14</span>
+    <p class="stem">In the FLP model, what does the <b>fairness</b> requirement say?</p>
+    <ol class="opts">
+      <li>Every agent eventually halts.</li>
+      <li>If a message is in an inbox of agent <var>p</var>, then in every infinite computation <var>p</var> eventually gets it.</li>
+      <li>Messages are delivered in the order they were sent.</li>
+      <li>Every agent proposes the same value.</li>
+    </ol></li>
+  <li class="q"><span class="qn">Question 15</span>
+    <p class="stem">In the fault model, what is required of an agent that halts?</p>
+    <ol class="opts">
+      <li>Its proposal must not be chosen.</li>
+      <li>Nothing: the requirements apply only to the agents that do not halt.</li>
+      <li>It must tell the other agents that it is halting.</li>
+      <li>It must decide before it halts.</li>
+    </ol></li>
+  <li class="q"><span class="qn">Question 16</span>
+    <p class="stem">The proof that some initial state is bivalent takes two initial states that differ only in the proposal of one agent <var>u</var>. What is the key step?</p>
+    <ol class="opts">
+      <li>The two initial states have the same majority.</li>
+      <li>Messages from <var>u</var> arrive first.</li>
+      <li>Agent <var>u</var> always has the highest id.</li>
+      <li>If <var>u</var> halts at the start, the other agents cannot tell the two computations apart, so they reach the same decision in both.</li>
+    </ol></li>
+  <li class="q"><span class="qn">Question 17</span>
+    <p class="stem">The lecture says Paxos, studied in classes 13 and 14, guarantees which requirements?</p>
+    <ol class="opts">
+      <li>Agreement and validity, but not termination.</li>
+      <li>Only validity.</li>
+      <li>Termination, but not agreement.</li>
+      <li>All three: agreement, validity and termination.</li>
+    </ol></li>
+</ol>
+
+<h2>Part 3</h2>
+<p class="where">Midterm project report</p>
+<p>Halfway through the term, the <a href="project.html">project guide</a> asks
+for a working example and initial results. Turn in a short report, one or two
+pages, with four sections:</p>
+<ol>
+  <li><b>A working example.</b> What runs now, and the command that runs it.</li>
+  <li><b>Initial results.</b> Your system compared with a simpler approach on
+    the same inputs, including at least one input designed to make it fail. A
+    small table is enough.</li>
+  <li><b>A first draft of your safety case.</b> At least two things your
+    system must never do, and one thing it must eventually do, as in the
+    <a href="safety_case.html">safety case guide</a>. For each, say how you
+    plan to enforce it.</li>
+  <li><b>What comes next.</b> What you will change, and what you are unsure
+    about.</li>
+</ol>
+<p>For a group project, say who has done what so far.</p>
+
+<footer>DisSysLab &middot; <a href="index.html">course index</a> &middot;
+<a href="WhatAgentsKnow.html">what agents know</a> &middot;
+<a href="DistributedConsensus.html">consensus and FLP</a> &middot;
+<a href="project.html">project guide</a></footer>
+
+</div>
+</body>
+</html>
