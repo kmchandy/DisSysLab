@@ -63,6 +63,12 @@
     border:1px solid var(--line); border-left:5px solid var(--teal);
     border-radius:0 10px 10px 0}
   .thm .lead-in{color:var(--teal)}
+  .proof{margin:6px 0 24px; padding:2px 0 2px 22px; border-left:2px solid var(--line)}
+  .proof > p:last-child{margin-bottom:0}
+  .proof .lead-in{display:block; font:700 11.5px/1 var(--sans); letter-spacing:.14em;
+    text-transform:uppercase; color:var(--muted); margin:0 0 9px}
+  .proof ul{color:var(--body); padding-left:22px}
+  .proof li{margin:0 0 8px}
   .thm ol{margin:4px 0 0; padding-left:22px; color:var(--ink)}
   .thm ol li{margin:0 0 7px}
   ol.facts{margin:10px 0 18px; padding-left:24px}
@@ -92,8 +98,9 @@
       ideas for sharing resources fairly. The first decides conflicts by
       <b>time</b>: the agent that started waiting earliest wins. The second
       puts the resources in <b>order</b> and makes every agent ask for them
-      in that order. As in the dining philosophers, the arguments are
-      informal, and the animations show why they hold.
+      in that order. As in the dining philosophers, the animations show why each idea
+      works, and each claim is proved with the rules of
+      <a href="UNITY.html">the UNITY model</a>.
     </p>
   </header>
 
@@ -270,6 +277,13 @@
     </ol>
   </div>
 
+  <p>
+    As a UNITY program, each numbered step is an action, and so is the
+    delivery of each message. Every action is <b>fair</b> except becoming
+    thirsty: an agent may stay tranquil for ever. That finishing a drink
+    is fair is the assumption that drinking takes a finite time.
+  </p>
+
   <figure class="fig wideout">
     <svg id="f5_g" viewBox="0 0 1240 580" role="img"
          aria-label="Maya asks for tea and milk with stamp (4, Maya); Liu asks for milk and coffee later, but with the earlier stamp (2, Liu); the milk manager asks Maya to return milk, Liu drinks first, then Maya"></svg>
@@ -299,26 +313,69 @@
   </p>
 
   <div class="thm">
-    <span class="lead-in">Safety, informally</span>
-    <p>A resource is a token: managers and agents pass it on, but never copy
-      it. So at most one agent holds it.</p>
+    <span class="lead-in">Safety: an invariant</span>
+    <p><code>ONE</code>: each resource is in exactly one place, at its
+      manager, at an agent, or in a message. So at most one agent holds
+      it.</p>
+  </div>
+  <div class="proof">
+    <span class="lead-in">Proof</span>
+    <p>Initially each resource is at its manager. <code>ONE</code> is
+      stable: every action that touches a resource moves it, from a manager
+      or an agent into a message, or from a message to its destination. No
+      action copies or destroys one.</p>
   </div>
 
   <div class="thm">
-    <span class="lead-in">Progress, informally</span>
-    <p>Take a thirsty agent with stamp <code>(T, id)</code>. The argument
-      has two parts.</p>
-    <p><b>Part 1: every clock passes T, and stays past it</b> (Figure 4).
-      Clocks tick forward and never go back. So after a while every new
-      request has a stamp later than <code>T</code>, and only finitely many
-      requests have stamps up to <code>T</code>.</p>
-    <p><b>Part 2: the requests with stamps up to T run out</b> (Figure 6).
-      Look at the earliest of them that is still waiting. Every manager it
-      asks puts it first, and takes the resource back from any later agent
-      that is only thirsty; an agent that is drinking gives the resource
-      back when it finishes. So the earliest request gets everything it
-      wants, and drinks. Then the next earliest does, and so on, until our
-      agent drinks.</p>
+    <span class="lead-in">Progress</span>
+    <p><code>thirsty(a) &#x21A6; drinking(a)</code> for every agent
+      <code>a</code>. Let <code>(T, id)</code> be <code>a</code>'s stamp; it
+      does not change while <code>a</code> is thirsty.</p>
+  </div>
+  <div class="proof">
+    <span class="lead-in">Proof, stage 1: every clock passes T</span>
+    <p>For each agent <code>x</code>, <code>clock(x) &gt; T</code> is
+      stable, because clocks never go back, and
+      <code>true &#x21A6; clock(x) &gt; T</code>, because every clock ticks for
+      ever. Let <code>LATE</code> say that every clock has passed
+      <code>T</code>. Induction on the number of clocks that have not yet
+      passed <code>T</code> gives</p>
+    <p><code>thirsty(a) &#x21A6; drinking(a) &or; (thirsty(a) &and; LATE)</code>.</p>
+    <p>Under <code>LATE</code>, every new stamp is later than
+      <code>a</code>'s (Figure 4).</p>
+  </div>
+  <div class="proof">
+    <span class="lead-in">Proof, stage 2: the early requests run out</span>
+    <p>Let <code>M</code> be the number of thirsty agents whose stamp is
+      not later than <code>a</code>'s, <code>a</code> included. Under
+      <code>LATE</code>, no action increases <code>M</code>:</p>
+    <p><code>(thirsty(a) &and; LATE &and; M &le; k) unless drinking(a)</code>.</p>
+    <p>Let <code>e</code> be the thirsty agent with the earliest stamp, and
+      <code>P<sub>e</sub> &equiv; thirsty(a) &and; LATE &and; M = k &and; earliest(e)</code>.</p>
+    <ul>
+      <li><b><code>e</code> gets each resource it lacks.</b> For a resource
+        <code>r</code> that <code>e</code> wants, each of these is an
+        ensures step by one fair action: the request reaches
+        <code>r</code>'s manager, which puts it first; if the holder is
+        thirsty, the manager asks for <code>r</code> back, the holder
+        returns it, and it arrives; if the holder is drinking, it finishes
+        and returns <code>r</code>; the manager sends <code>r</code> to
+        <code>e</code>, and it arrives. Until each step happens, the state
+        stays in <code>P<sub>e</sub></code> or <code>M</code> goes down, so
+        basis applies, and transitivity chains the steps.</li>
+      <li><b><code>e</code> keeps what it gets.</b> No request is earlier
+        than <code>e</code>'s, so no manager asks <code>e</code> to return
+        anything.</li>
+      <li><b><code>e</code> drinks.</b> Induction on the number of resources
+        <code>e</code> lacks gets all of them; then drinking is enabled and
+        fair, and ensures gives <code>drinking(e)</code>. If
+        <code>e &ne; a</code>, <code>M</code> goes down.</li>
+    </ul>
+    <p>So <code>P<sub>e</sub> &#x21A6; drinking(a) &or; (thirsty(a) &and; LATE &and; M &lt; k)</code>.
+      <b>Disjunction</b> over <code>e</code>, then <b>induction</b> on
+      <code>M</code>, gives
+      <code>(thirsty(a) &and; LATE) &#x21A6; drinking(a)</code>, and
+      <b>transitivity</b> with stage 1 finishes the proof (Figure 6).</p>
   </div>
 
   <figure class="fig wideout">
@@ -353,6 +410,13 @@
     tea asks for tea, and asks for coffee only once it has tea. Managers
     serve requests first come, first served, and never take a resource
     back.
+  </p>
+
+  <p>
+    The UNITY program is like the one for idea 1, without clocks or
+    recalls: asking for the next resource, serving the head of a queue,
+    returning resources after drinking, and delivering messages are fair
+    actions; becoming thirsty is not.
   </p>
 
   <figure class="fig wideout">
@@ -395,19 +459,61 @@
     </figcaption>
   </figure>
 
+  <p>Safety is the invariant <code>ONE</code> again, with the same proof.</p>
+
   <div class="thm">
-    <span class="lead-in">Why no one waits for ever, informally</span>
-    <p>A thirsty agent waiting for a resource <code>r</code> holds only
-      resources above <code>r</code>, because it asks highest first. So an
-      agent never waits for a resource higher than one it holds, and a cycle
-      of agents each waiting for the next is impossible.</p>
-    <p>Go up the order, starting from the lowest resource, coffee. An agent
-      holding coffee waits for nothing below it, so it has everything it
-      wants: it drinks and returns coffee, and since the queue is first come,
-      first served, everyone waiting for coffee gets it in turn. An agent
-      holding milk waits at most for coffee, which it gets; so it drinks and
-      returns milk, and everyone in the milk queue gets milk in turn. Then
-      the same for tea. So every thirsty agent drinks.</p>
+    <span class="lead-in">Invariant: wait only downwards</span>
+    <p><code>DOWN</code>: an agent waiting for a resource <code>r</code>
+      holds only resources above <code>r</code>.</p>
+  </div>
+  <div class="proof">
+    <span class="lead-in">Proof</span>
+    <p>Initially no one waits. An agent asks for <code>r</code> only when
+      it holds every resource it wants above <code>r</code>, and nothing
+      below, because it asks highest first. While it waits, it gets nothing
+      else, and managers never take anything back. So <code>DOWN</code> is
+      stable. It is the check under the list in Figure 9.</p>
+  </div>
+
+  <div class="thm">
+    <span class="lead-in">Progress</span>
+    <p>For every resource <code>r</code> and agent <code>a</code>, two
+      leads-to properties:</p>
+    <p><code>RET(r)</code>: <code>holds(a, r) &#x21A6; &not;holds(a, r)</code> &ensp;(a holder gives <code>r</code> back)</p>
+    <p><code>GET(r)</code>: <code>waits(a, r) &#x21A6; holds(a, r)</code> &ensp;(a waiting agent gets <code>r</code>)</p>
+    <p>Together they give <code>thirsty(a) &#x21A6; drinking(a)</code>.</p>
+  </div>
+  <div class="proof">
+    <span class="lead-in">Proof: induction up the order, from the lowest resource</span>
+    <p><b><code>RET(r)</code>, assuming <code>GET(s)</code> for every
+      <code>s</code> below <code>r</code>.</b> An agent holding
+      <code>r</code> is drinking or thirsty. If thirsty, by
+      <code>DOWN</code> it waits only for resources below <code>r</code>,
+      one at a time, and gets each by <code>GET(s)</code>; transitivity, and
+      induction on the number it still lacks, bring it to holding everything
+      it wants. Then drinking is enabled and fair, finishing is fair, and
+      returning is fair: three ensures steps, chained by transitivity. For
+      the lowest resource, coffee, there is nothing below, so the assumption
+      is empty.</p>
+    <p><b><code>GET(r)</code>, from <code>RET(r)</code>.</b> Let
+      <code>n</code> be the number of agents ahead of <code>a</code> in
+      <code>r</code>'s queue, and let <code>d</code> say where
+      <code>r</code> is: 3 on its way to another agent, 2 held by another
+      agent, 1 on its way back to the manager, 0 at the manager or on its
+      way to <code>a</code>. The measure is <code>M = 4n + d</code>. Queues
+      are first come, first served, so later requests go behind
+      <code>a</code> and <code>M</code> never goes up. Each step of the
+      cycle lowers it: the manager serves the head of the queue (fair;
+      <code>n</code> drops by 1 and <code>d</code> becomes 3), the resource
+      is delivered (fair), the holder returns it (by <code>RET(r)</code>),
+      and it arrives back (fair). When <code>M = 0</code>, <code>a</code>
+      is at the head with <code>r</code> at the manager or on its way to
+      it: two more ensures steps give <code>holds(a, r)</code>. Induction
+      on <code>M</code> and transitivity give
+      <code>waits(a, r) &#x21A6; holds(a, r)</code>.</p>
+    <p><b>Every thirsty agent drinks.</b> A thirsty agent asks for its
+      wants highest first and gets each by <code>GET</code>; then it
+      drinks.</p>
   </div>
 
   <figure class="fig wideout">
