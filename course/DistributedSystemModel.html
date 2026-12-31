@@ -202,6 +202,11 @@
     system as an office of agents.
   </p>
 
+  <p>
+    There are many models of distributed systems. This one is structured so
+    that you can make networks of agents that use LLM services.
+  </p>
+
   <h3>Types of agents</h3>
   <p>
   There are five types of agents: sources, sinks, routers, coordinators, and basic
@@ -795,32 +800,8 @@ Z -&gt; Y</pre>
     </details>
   </div>
 
-  <h2><span class="n">SECTION 5</span>Four facts, which are really axioms</h2>
-  <p>Section 1 stated the model; the four tasks let you watch it. These four
-    facts are what you should now have seen, and they are the form in which the
-    model gets used. Write them down: everything later in the term is derived
-    from them, and when a proof feels like magic it is usually because one of
-    these was used without being named.</p>
 
-  <ol class="axioms">
-    <li>Every message is somewhere definite.
-      <span>A message is in exactly one outbox, one connection, or one inbox,
-        and nowhere else. Broadcast is the one thing that makes more of them:
-        an outbox connected to two channels yields one copy in each, and from
-        that moment they are two messages with two independent fates. Nothing
-        is ever <em>shared</em>, and no message is in two places at once.</span></li>
-    <li>Messages on one connection keep their order.
-      <span>Per connection. Not across connections, and not across paths.</span></li>
-    <li>There is no clock the agents share.
-      <span>Each action happens when it happens. "At the same time" is not a
-        statement you are entitled to make about two different agents.</span></li>
-    <li>An agent knows only what is in its own boxes.
-      <span>It cannot see inside a connection, and it cannot see inside another
-        agent. Anything else it wants to know, it must be told — by a message,
-        which is subject to axioms 1 to 3.</span></li>
-  </ol>
-
-  <h2><span class="n">SECTION 6</span>Now the question</h2>
+  <h2><span class="n">SECTION 5</span>Now a question</h2>
   <p class="lead">Here is the office of <b>Figure 2</b> again, frozen. X's outbox
     is empty. Y's inbox is empty. Both agents have finished everything they were
     given.</p>
@@ -876,23 +857,43 @@ Z -&gt; Y</pre>
     observer. The <b>distributed snapshot</b> answers "what state was it in?"
     without ever stopping it — and the reason a snapshot algorithm is subtle at
     all, rather than being four lines of code, is precisely that it must record
-    the contents of the connections. Look at the picture again. That is where the
-    difficulty lives, and you can see it.</p>
+    the contents of the connections. </p>
 
-  <p>There is a postscript worth having. Getting termination detection wrong does
-    not produce a wrong answer; it produces an office that runs for ever. That
-    happened in this framework: an agent's thread ended without reaching the
-    shutdown protocol, detection waited for an agent that was gone, and the whole
-    office hung. Checking the wiring before running could not have caught it: the
-    wiring was fine. It was a fact about the execution, not about the
-    structure.</p>
 
-  <h2><span class="n">SECTION 7</span>Before the first class</h2>
-  <ol>
-    <li>The four axioms written down somewhere you will find again.</li>
-    <li>One sentence: <em>the thing I would like to have watched.</em> It will
-      become your own office. It does not have to be right — it has to be yours.</li>
-  </ol>
+  <h3>How AI changes what a distributed system may do</h3>
+  <p>
+  Much of the course deals with specifying individual agents and multi-agent
+  systems precisely using logic. Our goal is to specify <b>safety</b> - constraints
+  on agent behavior and <b>progress</b> - goals that we can prove will be reached
+  eventually.
+  </p>
+  
+  <p>
+  We use English to specify constraints and goals of AI agents.
+  We do not prove that AI agents will satisfy constraints or that they
+  will meet their goals.
+  Indeed one of the problems with AI agents is their behavior when they
+  cannot meet their goals which may be extremely difficult or impossible;
+  in this case the agents have to determine whether to violate their
+  constraints or to give up on their goals.
+  </p>
+
+  <p>
+    Formal methods and program proofs first specify a box (the specification) 
+    and guarantee that systems operate within the box.
+    With AI, the description of the box is often ambiguous
+    and behavior outside the box is desired when it provides unexpected 
+    and useful results.
+    You may want to study emergent behavior in swarms of agents; however,
+    the methods are different from those used in proving programs correct.
+  </p>
+
+  <p>
+    Throughout this course we will deal with tension between ensuring that programs
+    behave within clearly-specified boxes versus natural language descriptions
+    of boxes and possibly interesting behavior outside the box.
+  </p>
+  
 
   <footer>
     DisSysLab · <a href="index.html">course index</a> ·
