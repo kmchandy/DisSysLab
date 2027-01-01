@@ -880,29 +880,34 @@ Z -&gt; Y</pre>
   <p>
   We use English to specify constraints and goals of AI agents, as you will
   in <a href="lab1.html">Lab 1</a> and <a href="AgentsThatAct.html">Lab 3</a>.
-  We do not prove that AI agents will satisfy constraints or that they
-  will meet their goals.
-  Indeed, one of the problems with AI agents is their behavior when they
-  cannot meet their goals, because the goals are extremely difficult or
-  impossible; in this case the agents have to determine whether to violate their
-  constraints or to give up on their goals.
+  We do not prove that AI agents satisfy constraints or meet goals.
+  AI agents that are unable to reach goals while obeying constraints have
+  violated constraints; this has resulted in serious problems
   </p>
 
   <p>
     Formal methods and program proofs first specify a box (the specification) 
     and guarantee that systems operate within the box.
-    With AI, the description of the box is often ambiguous
-    and behavior outside the box is desired when it provides unexpected 
-    and useful results.
+    Any behavior outside the box is a bug.
+    With AI, the description of the box is ambiguous
+    and behavior outside the box is desired when it provides unexpected,
+    but useful results.
     You may want to study emergent behavior in swarms of agents
     (<a href="AgentsActTogether.html">class 14</a>); however,
     the methods are different from those used in proving programs correct.
   </p>
 
   <p>
-    Throughout this course we will deal with the tension between ensuring that
-    programs behave within clearly specified boxes, and natural-language
-    descriptions of boxes with possibly interesting behavior outside them.
+    Throughout this course we will deal with the tension between 
+    formalisms and flexibility:
+    <ol>
+      <li>proving that systems behave as specified,
+      </li>
+      <li>
+        natural-language descriptions of agents;
+        and runtime monitoring of agents.
+      </li>
+    </ol> 
   </p>
   
 
