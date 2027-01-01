@@ -189,7 +189,65 @@
     </div>
   </header>
 
-  <h2><span class="n">SECTION 1</span>A model of a distributed system</h2>
+  <h2 id="top-ai"><span class="n">SECTION 1</span>How AI changes distributed system development</h2>
+  <p>
+  Much of the course deals with specifying individual agents and multi-agent
+  systems precisely using logic. Our goal is to specify <b>safety</b>
+  (constraints on agent behavior) and <b>progress</b> (goals that we can
+  prove will be reached eventually), as in
+  <a href="UNITY.html">class 7</a>.
+  </p>
+  
+  <p>
+  We use English to specify constraints and goals of AI agents, as you will
+  in <a href="lab1.html">Lab 1</a> and <a href="AgentsThatAct.html">Lab 3</a>.
+  We do not prove that AI agents satisfy constraints or meet goals.
+  AI agents may violate constraints when they are unable to reach goals
+  and cause serious problems.
+  </p>
+
+  <p>
+    Formal methods and program proofs first specify a box (the specification) 
+    and guarantee that systems operate within the box.
+    Any behavior outside the box is a bug.
+    With AI, the description of the box is ambiguous
+    and behavior outside the box is desired when it provides unexpected,
+    but useful results.
+    You may want to study emergent behavior in swarms of agents
+    (<a href="AgentsActTogether.html">class 14</a>); however,
+    the methods are different from those used in proving programs correct.
+  </p>
+
+  <p>
+    Throughout this course we will deal with the tension between 
+    formalisms and flexibility.</p>
+    <ol>
+      <li><b>Formal Methods</b>: Specify systems precisely using a logic.
+        This requires effort and a facility with logic.
+        Then prove that systems behave as specified;
+        this also requires effort.
+      </li>
+      <li>
+        <b>AI</b>: Describe systems in English.
+        Detect and manage unsafe behavior if it occurs.
+      </li>
+    </ol>
+
+    <p>
+    There are many intermediate approaches between formal proofs
+    and describing entire systems in English.
+    You can specify the network structure formally and
+    use AI to generate individual agents.
+    You can annotate the sequential program implementation
+    of an agent (that is, specify conditions that are expected
+    to hold at specific points in the program) and then check
+    that the conditions hold as the program runs.
+    The intent of the course is to help you explore options and to 
+    understand the consequences of each option.
+  </p>
+
+
+  <h2><span class="n">SECTION 2</span>A model of a distributed system</h2>
 
   <p class="lead">A <em class="term">system</em> is a set of agents and a
     set of connections. Each agent runs in its own thread of execution, and
@@ -605,7 +663,7 @@
 
 
 
-<h2><span class="n">SECTION 2</span>A Model of Computation</h2>
+<h2><span class="n">SECTION 3</span>A Model of Computation</h2>
 
 <h3>The Actions of a System</h3>
 <p>
@@ -694,7 +752,7 @@ The system has three types of actions: agent actions, outbox actions, and channe
 </p>
 
 
-<h2><span class="n">SECTION 3</span>Correctness and Performance</h2>
+<h2><span class="n">SECTION 4</span>Correctness and Performance</h2>
 <p>
 In this course, the specification of a distributed system does not include
 anything to do with time, and so we do not prove properties about system
@@ -726,7 +784,7 @@ performance.
 
 
 
-  <h2><span class="n">SECTION 4</span>Exercises</h2>
+  <h2><span class="n">SECTION 5</span>Exercises</h2>
 
   <div class="task">
     <h4>Task 1 · Message Ordering</h4>
@@ -807,7 +865,7 @@ Z -&gt; Y</pre>
   </div>
 
 
-  <h2><span class="n">SECTION 5</span>Now a question</h2>
+  <h2><span class="n">SECTION 6</span>Now a question</h2>
   <p class="lead">Here is the office of <b>Figure 2</b> again, frozen. X's outbox
     is empty. Y's inbox is empty. Both agents have finished everything they were
     given.</p>
@@ -867,49 +925,7 @@ Z -&gt; Y</pre>
     all, rather than being four lines of code, is precisely that it must record
     the contents of the connections.</p>
 
-
-  <h2><span class="n">SECTION 6</span>How AI changes what a distributed system may do</h2>
-  <p>
-  Much of the course deals with specifying individual agents and multi-agent
-  systems precisely using logic. Our goal is to specify <b>safety</b>
-  (constraints on agent behavior) and <b>progress</b> (goals that we can
-  prove will be reached eventually), as in
-  <a href="UNITY.html">class 7</a>.
-  </p>
-  
-  <p>
-  We use English to specify constraints and goals of AI agents, as you will
-  in <a href="lab1.html">Lab 1</a> and <a href="AgentsThatAct.html">Lab 3</a>.
-  We do not prove that AI agents satisfy constraints or meet goals.
-  AI agents that are unable to reach goals while obeying constraints have
-  violated constraints; this has resulted in serious problems
-  </p>
-
-  <p>
-    Formal methods and program proofs first specify a box (the specification) 
-    and guarantee that systems operate within the box.
-    Any behavior outside the box is a bug.
-    With AI, the description of the box is ambiguous
-    and behavior outside the box is desired when it provides unexpected,
-    but useful results.
-    You may want to study emergent behavior in swarms of agents
-    (<a href="AgentsActTogether.html">class 14</a>); however,
-    the methods are different from those used in proving programs correct.
-  </p>
-
-  <p>
-    Throughout this course we will deal with the tension between 
-    formalisms and flexibility:
-    <ol>
-      <li>proving that systems behave as specified,
-      </li>
-      <li>
-        natural-language descriptions of agents;
-        and runtime monitoring of agents.
-      </li>
-    </ol> 
-  </p>
-  
+  <p>Both algorithms are formal guarantees, the kind of guarantee described in <a href="#top-ai">Section 1</a>.</p>
 
   <footer>
     DisSysLab · <a href="index.html">course index</a> ·
@@ -1979,7 +1995,7 @@ Z -&gt; Y</pre>
   };
   panel.querySelector('[data-act=reset]').onclick=()=>{ A.clear(); A.note('Reset.'); };
 
-  // ── instance B: the frozen scenario behind Section 5 ───────────────
+  // ── instance B: the frozen scenario behind Section 6 ───────────────
   const B = makeSim(document.getElementById('simB'), {
     autoplay:false,
     rates:{produce:0,send:0,deliver:0,consume:0},
