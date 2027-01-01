@@ -246,3 +246,24 @@ def test_a_folder_that_is_not_an_office_says_so(healthy_home, capsys, tmp_path):
     code, lines = _office_section(capsys, tmp_path)
     assert lines[-1] == f"Not ready to run: {tmp_path} is not an office folder."
     assert code == 1
+
+
+def test_a_dotenv_without_the_anthropic_line_is_fine_if_the_key_is_set(
+    healthy_home, capsys, monkeypatch, tmp_path
+):
+    """A ~/.env holding only OpenAI keys drew a red FAIL on a projector
+    while the key was exported in the shell and `dsl run` used it."""
+    (tmp_path / ".env").write_text("OPENAI_API_KEY=sk-test\n", encoding="utf-8")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test")
+    out = _doctor(capsys, ["doctor", "--full"])
+    assert "[FAIL] .env format" not in out
+    assert "[OK] .env format" in out
+
+
+def test_a_dotenv_without_the_key_fails_when_the_key_is_nowhere(
+    healthy_home, capsys, monkeypatch, tmp_path
+):
+    (tmp_path / ".env").write_text("OPENAI_API_KEY=sk-test\n", encoding="utf-8")
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    out = _doctor(capsys, ["doctor", "--full"])
+    assert "[FAIL] .env format" in out

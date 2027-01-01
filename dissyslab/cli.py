@@ -1601,6 +1601,15 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         print()
         print("Local .env:")
         env_status, env_detail = _diagnose_env_file()
+        # A .env without an Anthropic line is not a fault when the key the
+        # backend needs is set anyway -- exported in the shell, or read from
+        # this .env under another name (OPENROUTER_API_KEY). A ~/.env that
+        # held only OpenAI keys drew a red FAIL while `dsl run` worked.
+        _, _needed = _required_key()
+        if env_status == "no_key" and (_needed is None or os.environ.get(_needed)):
+            env_status = "ok"
+            env_detail += (" (fine: the key is set elsewhere)" if _needed
+                           else " (fine: this backend needs no key)")
         env_ok = env_status in ("ok", "absent")
         check(".env format", env_ok, env_detail)
         # "absent" is not a hard failure *if* the key is in the environment;
