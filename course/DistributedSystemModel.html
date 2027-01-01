@@ -195,10 +195,11 @@
     set of connections. Each agent runs in its own thread of execution, and
     each agent has its own private state. Agents share no memory. The only
     way in which agents can interact is that an agent can send a message to
-    another agent.</p>
+    another agent. (<a href="Whiteboard.html">Class 6</a>
+    adds shared objects.)</p>
   
   <p>
-    A system is also referred to an <b>office</b> because you can think of a
+    A system is also referred to as an <b>office</b> because you can think of a
     system as an office of agents.
   </p>
 
@@ -219,8 +220,9 @@
     in its outboxes.
     Inboxes and outboxes are queues of messages. 
     Most agents have exactly one inbox, <code>in</code>, and exactly one
-    outbox, <code>out</code>. There are two exceptions, and they are the
-    only places in a system where an agent has a choice of boxes:
+    outbox, <code>out</code>. Sources, sinks, routers and coordinators are
+    the exceptions; routers and coordinators are the only agents that choose
+    among their boxes:
   </p>
   <ul>
     <li>A <em class="term">source</em> has no inboxes and exactly one outbox.</li>
@@ -231,8 +233,8 @@
     </li>
     <li>A <em class="term">coordinator</em> has multiple inboxes, and exactly
       one outbox.
-      the coordinator state determines which inbox to receive messages
-       from next.
+      The coordinator&rsquo;s state determines which inbox it receives a
+      message from next.
     </li>
     <li>
       A <b>basic agent</b> has exactly one inbox and exactly one outbox.
@@ -457,6 +459,7 @@
   There are different types of coordinators. One of them is the
   <em class="term">gate</em>, which has inboxes <code>in</code> and <code>done</code>.
   A gate repeatedly carries out the following two operations.
+</p>
   <ol>
     <li>
       Wait for inbox <code>in</code> to become non-empty and then remove
@@ -616,7 +619,7 @@ The system has three types of actions: agent actions, outbox actions, and channe
     <li>
       <b>Outbox action</b> If the outbox is empty then the action does nothing.
       If the outbox is not empty then the action removes one message from
-      the outbox and put copies of the messages in all the channels to which the
+      the outbox and puts a copy of the message in every channel to which the
       outbox is connected.
     </li>
     <li>
@@ -633,7 +636,7 @@ The system has three types of actions: agent actions, outbox actions, and channe
 
 <p>
   The figure below illustrates how a computation proceeds.
-  Think of actions of the system (see Figure 2),represented as
+  Think of the actions of the system (see Figure 2), represented as
   balls in a jar. Each step of a computation draws any one ball
   from the jar, executes that action, and puts the ball back 
   in the jar. Do that step forever.
@@ -675,7 +678,7 @@ The system has three types of actions: agent actions, outbox actions, and channe
       watch what an unfair selection looks like for a finite number of steps — 
       one bar climbing for ever while the office does nothing. 
       Press <b>still producing</b> to stop
-      the source, and eventually every action becomes a skip: the terminated state --
+      the source, and eventually every action becomes a skip: the <em>terminated</em> state,
       a state that remains unchanged as computation proceeds.
     </figcaption>
   </figure>
@@ -684,9 +687,10 @@ The system has three types of actions: agent actions, outbox actions, and channe
 <p>
   You have probably already asked yourself at least
   two questions: (1) Can some actions
-  be never selected? (2) If actions are selected infinitely often
-  then how is program termination represented? We give answers
-  to both questions later.
+  never be selected? (2) If actions are selected infinitely often,
+  then how is program termination represented? We answer the first with
+  <em>fairness</em> (<a href="UNITY.html">class 7</a>) and the second with
+  termination detection (<a href="LogicalTime.html">class 5</a>).
 </p>
 
 
@@ -701,8 +705,8 @@ performance.
   We use a weak model of computation because our reasoning
   applies to all systems that satisfy the model. Our model
   allows us to reason about systems in which agents execute in Python threads
-  or processes, or Go subroutines, or Erlang processes, and which don't 
-  require RTOS (real-time operating systems). We discuss 
+  or processes, goroutines in Go, or Erlang processes, and which do not
+  require a real-time operating system (RTOS). We discuss 
   system performance informally without using a computation model.
 </p>
 
@@ -710,7 +714,7 @@ performance.
 <p>
   An example of how we treat performance is a type of agent called an
   <b>alarm</b>. An alarm has an inbox and an outbox; its action is to
-  remove the message from the inbox, wait for a time specified in the
+  remove a message from the inbox, wait for a time specified in the
   alarm, and then send a message on the outbox. We assume that the 
   implementation attempts to wait for the specified time but we don't 
   rely on that assumption. So, when we reason about a system we specify the action 
@@ -762,7 +766,9 @@ Z -&gt; Y</pre>
       whether every message it ever sent has already been read. A full outbox is
       consistent with all of those. <b>An agent's knowledge is the contents of
       its own boxes and nothing else</b> — and that single sentence is the reason
-      the algorithms in this course are hard rather than obvious.</p>
+      the algorithms in this course are hard rather than obvious.
+      Class 11 (<a href="WhatAgentsKnow.html">What agents know</a>) makes
+      this precise.</p>
     </details>
   </div>
 
@@ -806,8 +812,8 @@ Z -&gt; Y</pre>
     is empty. Y's inbox is empty. Both agents have finished everything they were
     given.</p>
   <p>Your office is running. You would like to know whether it has finished, so
-    that you can print the results and stop. No agent can see the whole system —
-    axiom 4 — so you do the obvious thing and ask each agent whether it is idle.
+    that you can print the results and stop. No agent can see the whole system
+    (an agent knows only what is in its own boxes), so you do the obvious thing and ask each agent whether it is idle.
     Press the button.</p>
 
   <figure class="fig wideout">
@@ -840,7 +846,7 @@ Z -&gt; Y</pre>
 
   <p>and the second conjunct mentions exactly the state that no agent has access
     to. That is not a detail of this framework. It is a property of the model,
-    and it would be true of any system built on axioms 1 to 4.</p>
+    and it would be true of any system built on this model.</p>
 
   <p>It gets worse, and the second problem is sharper than the first. Suppose
     every connection <em>is</em> empty. You still have to ask the agents one at a
@@ -853,28 +859,32 @@ Z -&gt; Y</pre>
     moving by photographing them one at a time.</div>
 
   <p>Two of this term's central algorithms are answers to that sentence.
-    <b>Termination detection</b> answers "has it finished?" without a global
-    observer. The <b>distributed snapshot</b> answers "what state was it in?"
+    <b>Termination detection</b> (<a href="LogicalTime.html">class 5</a>)
+    answers "has it finished?" without a global
+    observer. The <b>distributed snapshot</b>
+    (<a href="GlobalSnapshots.html">class 4</a>) answers "what state was it in?"
     without ever stopping it — and the reason a snapshot algorithm is subtle at
     all, rather than being four lines of code, is precisely that it must record
-    the contents of the connections. </p>
+    the contents of the connections.</p>
 
 
-  <h3>How AI changes what a distributed system may do</h3>
+  <h2><span class="n">SECTION 6</span>How AI changes what a distributed system may do</h2>
   <p>
   Much of the course deals with specifying individual agents and multi-agent
-  systems precisely using logic. Our goal is to specify <b>safety</b> - constraints
-  on agent behavior and <b>progress</b> - goals that we can prove will be reached
-  eventually.
+  systems precisely using logic. Our goal is to specify <b>safety</b>
+  (constraints on agent behavior) and <b>progress</b> (goals that we can
+  prove will be reached eventually), as in
+  <a href="UNITY.html">class 7</a>.
   </p>
   
   <p>
-  We use English to specify constraints and goals of AI agents.
+  We use English to specify constraints and goals of AI agents, as you will
+  in <a href="lab1.html">Lab 1</a> and <a href="AgentsThatAct.html">Lab 3</a>.
   We do not prove that AI agents will satisfy constraints or that they
   will meet their goals.
-  Indeed one of the problems with AI agents is their behavior when they
-  cannot meet their goals which may be extremely difficult or impossible;
-  in this case the agents have to determine whether to violate their
+  Indeed, one of the problems with AI agents is their behavior when they
+  cannot meet their goals, because the goals are extremely difficult or
+  impossible; in this case the agents have to determine whether to violate their
   constraints or to give up on their goals.
   </p>
 
@@ -884,14 +894,15 @@ Z -&gt; Y</pre>
     With AI, the description of the box is often ambiguous
     and behavior outside the box is desired when it provides unexpected 
     and useful results.
-    You may want to study emergent behavior in swarms of agents; however,
+    You may want to study emergent behavior in swarms of agents
+    (<a href="AgentsActTogether.html">class 14</a>); however,
     the methods are different from those used in proving programs correct.
   </p>
 
   <p>
-    Throughout this course we will deal with tension between ensuring that programs
-    behave within clearly-specified boxes versus natural language descriptions
-    of boxes and possibly interesting behavior outside the box.
+    Throughout this course we will deal with the tension between ensuring that
+    programs behave within clearly specified boxes, and natural-language
+    descriptions of boxes with possibly interesting behavior outside them.
   </p>
   
 
