@@ -155,12 +155,26 @@
     <symbol id="folder" viewBox="0 0 24 24"><path d="M2 18V6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"/></symbol>
     <symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
   </svg>
+  <div class="slide">
+    <div class="stitle">CS 172 Distributed Systems</div>
+    <div class="slide-sub">Caltech · Winter 2027 · 4 January – 10 March</div>
+    <table class="slidetab staff">
+      <tr><td>K. Mani Chandy</td><td><code>mani@caltech.edu</code></td></tr>
+      <tr><td>Jeffrey Zhou</td><td><code>jzhou3@caltech.edu</code></td></tr>
+      <tr><td>Kaleb Dy</td><td><code>kaleb@caltech.edu</code></td></tr>
+    </table>
+  </div>
+
   <div class="kicker">Caltech &middot; Winter 2027 &middot; 4 January – 10 March</div>
   <h1>Distributed Systems</h1>
   <p class="lead">
     This course is about enhancing safety of multi-agent systems in which
     agents may use LLMs.
   </p>
+  <div class="slide">
+    <div class="stitle">Distributed Systems</div>
+    <div class="slide-sub">This course is about enhancing the safety of multi-agent systems in which agents may use LLMs.</div>
+  </div>
 
   <nav class="jump" aria-label="On this page">
     <a href="#course-outline">Course outline</a>
@@ -187,6 +201,27 @@
   </div>
 
   <h2>This course</h2>
+  <div class="slide"><h3>This course</h3>
+    <ul>
+      <li>AI has changed computer science and many aspects of life.</li>
+      <li>When you leave Caltech you will help <b>determine the safety of multi-agent systems</b>, at a critical time.</li>
+      <li>You are here to think for yourselves, explore, and prepare for a changing world.</li>
+      <li>Help the TAs and me to structure the course to meet your goals.</li>
+    </ul>
+  </div>
+  <div class="slide"><h3>How the course works</h3>
+    <ul>
+      <li>Graded <b>pass/fail</b>. Homework, labs and a project; no midterm, no final.</li>
+      <li>You pass if you turn in your homework and your project report.</li>
+      <li>Collaboration is encouraged. Form study groups of 3 or 4. Each group
+        will do a project. 
+      </li>
+      <li>
+        Use anything that helps you learn: AI, documents, videos, podcasts.</li>
+      <li>Use no data that impinges on anybody’s privacy. Follow the Caltech honor code.</li>
+    </ul>
+  </div>
+
   <p>AI has changed computer science and many aspects of life.
     When you leave Caltech you are going
     to help <b>determine the safety of multi-agent systems</b> at this critical
@@ -213,6 +248,17 @@
 
 
   <h2 id="term-project">Term Project</h2>
+  <div class="slide"><h3>Term project</h3>
+    <ul>
+      <li>Build an application in an area that interests you: single-agent, multi-agent, or a comparison of the two.</li>
+      <li>First talk to the people you are building it for. Consider people outside computer science: your family, biologists, economists, humanists.</li>
+      <li><b>Homework 2:</b> a short document on your app’s goals. <b>Homework 6:</b> a progress report. <b>Class 19:</b> final report and presentation.</li>
+      <li>
+        Use Amazon Bedrock for using LLMs. Details to follow.
+      </li>
+    </ul>
+  </div>
+
   <p>Build an application in an area that interests you.
     The app can be multi-agent or single agent; you can also compare
     multi-agent and single agent apps.
@@ -231,7 +277,16 @@
     <a class="project" href="project.html"><svg aria-hidden="true"><use href="#folder"/></svg>Project: Outline, ideas and papers</a>
   </div>
 
-  <h2>The project's safety case</h2>
+  <h2>The project's safety case: prepare for attacks</h2>
+  <div class="slide"><h3>Design your app to resist attacks</h3>
+    <ul>
+      <li><b>Specify</b> the application clearly; think of it as a user manual. 
+        A successful attack is behavior that violates your specification.</li>
+      <li>Describe <b>possible attacks</b>, and how your app prevents some or all of them.</li>
+      <li>Give <b>the evidence</b>: the attacks you tried, the tests you ran, and how many attacks succeeded.</li>
+    </ul>
+  </div>
+
   <p>
     Alongside your application, describe how your application could
     be attacked and safety features of the application.
@@ -256,6 +311,23 @@
   </div>
 
   <h2 id="preparation">Preparation for the class</h2>
+  <div class="slide"><h3>Preparation</h3>
+    <ul>
+      <li>The course uses <b>DisSysLab</b>, a framework built for this course. You can run your first office without an API key.</li>
+      <li>Allow about 90 minutes: the setup guide, steps 1–4. Wait for the API key instructions before step 5.</li>
+      <li>The Office toolkit lists every command, role, source and sink.</li>
+      <li>Also use frameworks such as Claude Code and OpenAI running on Amazon Bedrock.</li>
+    </ul>
+  </div>
+  <div class="slide"><h3>Micro-courses</h3>
+    <table class="slidetab">
+      <tr><th>Micro-course</th><th>Screens</th><th>Goes with</th></tr>
+      <tr><td>Building a network of agents</td><td>29</td><td>Class 2</td></tr>
+      <tr><td>Contracts for LLM agents</td><td>15</td><td>Class 2 and Lab 1</td></tr>
+      <tr><td>A team on a whiteboard</td><td>18</td><td>Class 6 and Lab 2</td></tr>
+    </table>
+  </div>
+
   <p>
     The course uses a distributed systems framework called DisSysLab
     designed specifically for this course.
@@ -294,6 +366,18 @@
     <b>Presentation mode.</b> On pages with a <b>Present</b> button,
     press <b>P</b> to display the material as slides. Use the arrow keys to
     move between slides and <b>Esc</b> to return to the full page.
+  </div>
+
+  <div class="slide"><h3>Your first week</h3>
+    <ul>
+      <li>Set up DisSysLab: setup guide, steps 1–4.</li>
+      <li>Class 1: the distributed systems model.</li>
+      <li>Class 2: both micro-courses, starting with <em>Building a network of agents</em>.</li>
+      <li>Homework 1: the car dealership chatbot lab, about two hours once you have API access.
+        Due Tuesday, January 19.
+      </li>
+      <li>Explore project ideas; your proposal is part of Homework 2.</li>
+    </ul>
   </div>
 
   <div class="outline-title">
@@ -781,5 +865,153 @@
     &middot; K. Mani Chandy
   </footer>
 </div>
+<!-- ─────────────────────────────────────────────────────────────────────
+     Present mode. Append this block verbatim to any course page whose
+     content sits inside <div class="wrap">.
+
+     The page stays a scrolling document. Pressing P (or the button)
+     shows one chunk at a time at projector size; arrows move between
+     chunks; Esc leaves. Chunks are worked out at load time from the
+     page's own headings and figures, so nothing in the prose has to be
+     marked up, and adding a section needs no change here.
+
+     The wrapper divs are display:contents while not presenting, so
+     layout in reading mode is byte-for-byte what it was before.
+
+     Slide layer (optional). A <div class="slide"> is hidden while
+     reading and is a slide of its own while presenting. If a page has
+     any, present mode shows only those slides plus the elements marked
+     data-present (the header and chosen figures); the prose stays on
+     the page for reading.
+     ───────────────────────────────────────────────────────────────── -->
+<style>
+  .pslide{display:contents}
+  .slide{display:none}
+  body.present .pslide.on .slide{display:block}
+  body.present .pslide.on .slide h3{font-size:1.6em; margin:0 0 .8em; line-height:1.2}
+  body.present .pslide.on .slide ul{padding-left:1.1em; margin:0}
+  body.present .pslide.on .slide li{font-size:1.15em; line-height:1.45;
+    margin:.55em 0; max-width:30em}
+  body.present .pslide.on .slide p{font-size:1.15em; max-width:30em}
+  body.present .pslide.on .slide pre{font-size:.95em}
+  body.present .pslide.on .stitle{font-family:var(--display,Georgia,serif);
+    font-size:2.8em; font-weight:600; line-height:1.1; margin-top:12vh}
+  body.present .pslide.on .staff{margin-top:2em; font-size:1.15em}
+  body.present .pslide.on .staff td{border:0; padding:.3em 2em .3em 0}
+  body.present .pslide.on .slide-sub{font-size:1.2em; color:var(--muted,#6f7583);
+    margin-top:1.2em; max-width:30em}
+  body.present .pslide.on .slidetab{border-collapse:collapse; font-size:1.05em}
+  body.present .pslide.on .slidetab th,
+  body.present .pslide.on .slidetab td{text-align:left; padding:.35em 1em .35em 0;
+    border-bottom:1px solid var(--line,#ddd8cd)}
+  body.present .pslide.on .slidetab th{font-size:.8em; text-transform:uppercase;
+    letter-spacing:.06em; color:var(--muted,#6f7583)}
+  .presentbar{position:fixed; right:16px; bottom:14px; z-index:60;
+    display:flex; gap:8px; align-items:center}
+  .presentbar button{font:600 13px var(--sans,sans-serif); color:var(--ink,#1a1a2e);
+    background:#fff; border:1px solid var(--line,#ddd8cd); border-radius:8px;
+    padding:6px 12px; cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .presentbar button:hover{border-color:var(--muted,#6f7583)}
+  .presentbar .pnum{font:600 12px var(--mono,monospace); color:var(--muted,#6f7583)}
+
+  body.present{overflow:hidden}
+  body.present .wrap{max-width:none; padding:0; margin:0}
+  body.present .pslide{display:none}
+  body.present .pslide.on{
+    display:block; position:fixed; inset:0; overflow:auto;
+    padding:5vh 6vw 9vh; font-size:clamp(17px,1.55vw,25px);
+  }
+  /* Everything inside a shown chunk grows with it. */
+  body.present .pslide.on p,
+  body.present .pslide.on li{font-size:1em; line-height:1.5; max-width:34em}
+  body.present .pslide.on h1{font-size:2.5em}
+  body.present .pslide.on h2{font-size:1.9em; margin-top:0}
+  body.present .pslide.on h3{font-size:1.35em}
+  body.present .pslide.on figure.fig{margin:1.4vh 0; padding:14px 16px 12px}
+  /* A figure already breaks out of the text column; in present mode the
+     column is the screen, so the trick has to be switched off or it
+     shifts the figure sideways. */
+  body.present .pslide.on figure.fig.wideout{
+    width:auto; max-width:none; position:static; left:auto; transform:none}
+  body.present .pslide.on figcaption{font-size:.62em; line-height:1.5}
+  body.present .pslide.on .task{font-size:.9em}
+  body.present .presentbar{background:rgba(250,248,243,.9); border-radius:10px;
+    padding:4px 6px}
+</style>
+<script>
+(function(){
+  const wrap=document.querySelector('.wrap');
+  if(!wrap) return;
+
+  // ── group the page's own children into chunks ──────────────────────
+  // A heading, a figure or a task starts a chunk; a run of prose longer
+  // than five blocks starts one too, so no chunk overflows the screen.
+  const STARTS=el=>{
+    const t=el.tagName;
+    return t==='HEADER'||t==='H1'||t==='H2'||t==='H3'||t==='FIGURE'||
+           el.classList.contains('task')||el.classList.contains('slide');
+  };
+  const ALONE=el=>el.tagName==='FIGURE'||el.classList.contains('task')||
+                  el.classList.contains('slide');
+
+  const kids=[...wrap.children];
+  const groups=[]; let cur=null;
+  for(const el of kids){
+    if(!cur || STARTS(el) || cur.length>=5 || (cur.length&&ALONE(cur[cur.length-1])))
+      groups.push(cur=[]);
+    cur.push(el);
+  }
+  const all=groups.filter(g=>g.length).map(g=>{
+    const d=document.createElement('div');
+    d.className='pslide';
+    wrap.insertBefore(d,g[0]);
+    g.forEach(el=>d.appendChild(el));
+    return d;
+  });
+  // With a slide layer, present only the slides and the marked elements.
+  const layered=!!wrap.querySelector('.slide');
+  const slides=layered
+    ? all.filter(d=>d.querySelector('.slide,[data-present]')||d.matches('[data-present]')||
+                    [...d.children].some(c=>c.matches('[data-present]')))
+    : all;
+
+  // ── the bar ────────────────────────────────────────────────────────
+  const bar=document.createElement('div');
+  bar.className='presentbar';
+  bar.innerHTML='<span class="pnum" hidden></span>'+
+                '<button type="button">Present</button>';
+  document.body.appendChild(bar);
+  const num=bar.querySelector('.pnum'), btn=bar.querySelector('button');
+
+  let on=false, i=0;
+  function show(){
+    slides.forEach((s,n)=>s.classList.toggle('on', on && n===i));
+    num.hidden=!on;
+    num.textContent=(i+1)+' / '+slides.length;
+    btn.textContent=on?'Exit':'Present';
+    // A canvas that was hidden may need a nudge to repaint.
+    if(on) window.dispatchEvent(new Event('resize'));
+  }
+  function enter(){ on=true;  document.body.classList.add('present');    show(); }
+  function leave(){ on=false; document.body.classList.remove('present');
+                    show(); slides[i].scrollIntoView({block:'start'}); }
+  btn.onclick=()=>on?leave():enter();
+
+  addEventListener('keydown',e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return;
+    if(!on){ if(e.key==='p'||e.key==='P'){ e.preventDefault(); enter(); } return; }
+    if(e.key==='Escape'){ e.preventDefault(); leave(); }
+    else if(['ArrowRight',' ','PageDown','n'].includes(e.key)){
+      e.preventDefault(); i=Math.min(slides.length-1,i+1); show(); }
+    else if(['ArrowLeft','PageUp','b'].includes(e.key)){
+      e.preventDefault(); i=Math.max(0,i-1); show(); }
+    else if(e.key==='Home'){ e.preventDefault(); i=0; show(); }
+    else if(e.key==='End'){ e.preventDefault(); i=slides.length-1; show(); }
+  });
+
+  show();
+})();
+</script>
+
 </body>
 </html>
